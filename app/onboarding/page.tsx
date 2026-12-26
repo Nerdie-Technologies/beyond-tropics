@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { RoleSelector } from './role-selector'
 
 export default async function OnboardingPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   const {
     data: { user },
