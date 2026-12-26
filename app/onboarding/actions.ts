@@ -13,7 +13,7 @@ const emptyState: OnboardingActionState = {}
 
 /** Records which role the user picked, before the detail form is filled in. */
 export async function setRole(role: 'tour_guide' | 'explorer') {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -31,7 +31,7 @@ export async function submitTourGuideOnboarding(
   _prevState: OnboardingActionState,
   formData: FormData
 ): Promise<OnboardingActionState> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -85,7 +85,7 @@ export async function submitExplorerOnboarding(
   _prevState: OnboardingActionState,
   formData: FormData
 ): Promise<OnboardingActionState> {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
