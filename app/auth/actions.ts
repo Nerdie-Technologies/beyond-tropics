@@ -22,7 +22,7 @@ export async function loginWithPassword(
     return { fieldErrors: parsed.error.flatten().fieldErrors }
   }
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword(parsed.data)
 
   if (error) {
@@ -46,7 +46,7 @@ export async function signupWithPassword(
     return { fieldErrors: parsed.error.flatten().fieldErrors }
   }
 
-  const supabase = createClient()
+  const supabase = await createClient()
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -63,7 +63,7 @@ export async function signupWithPassword(
 }
 
 export async function signInWithOAuth(provider: 'google' | 'apple') {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
@@ -80,7 +80,7 @@ export async function signInWithOAuth(provider: 'google' | 'apple') {
 }
 
 export async function signOut() {
-  const supabase = createClient()
+  const supabase = await createClient()
   await supabase.auth.signOut()
   redirect('/auth/login')
 }
