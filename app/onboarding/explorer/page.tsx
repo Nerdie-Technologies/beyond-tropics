@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { ExplorerForm } from './explorer-form'
 
 export default async function ExplorerOnboardingPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
