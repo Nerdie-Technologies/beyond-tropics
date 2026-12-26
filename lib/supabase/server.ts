@@ -6,11 +6,11 @@ import type { Database } from '@/lib/supabase/database.types'
  * Supabase client for use in Server Components, Server Actions, and
  * Route Handlers. Reads/writes auth cookies via the Next.js cookie store.
  *
- * NOTE: On Next.js 15+, `cookies()` is async — change this to
- * `const cookieStore = await cookies()` if you upgrade.
+ * Async because Next.js 15+ (including 16) made `cookies()` async. Every
+ * caller must `await createClient()`.
  */
-export function createClient() {
-  const cookieStore = cookies()
+export async function createClient() {
+  const cookieStore = await cookies()
 
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
