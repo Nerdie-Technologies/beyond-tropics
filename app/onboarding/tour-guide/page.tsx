@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { TourGuideForm } from './tour-guide-form'
 
 export default async function TourGuideOnboardingPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
