@@ -1,8 +1,12 @@
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { ExplorerForm } from './explorer-form'
 
+export const instant = false
+
 export default async function ExplorerOnboardingPage() {
+  await connection()
   const supabase = await createClient()
   const {
     data: { user },

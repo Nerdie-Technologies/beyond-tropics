@@ -24,7 +24,7 @@ export const tourGuideSchema = z.object({
   tgLicenseNumber: z.string().trim().min(3, 'Enter your TG license number.'),
   badgeLanguages: z.array(z.enum(BADGE_LANGUAGES)).min(1, 'Select at least one language.'),
   employmentType: z.enum(['part_time', 'full_time'], {
-    required_error: 'Select your employment type.',
+    error: 'Select your employment type.',
   }),
   targetMarkets: z.array(z.enum(TARGET_MARKETS)).min(1, 'Select at least one target market.'),
   bio: z.string().trim().max(1000).optional().or(z.literal('')),
@@ -36,7 +36,7 @@ export const explorerSchema = z.object({
   age: z.coerce.number().int().min(0).max(120),
   country: z.string().trim().min(2, 'Enter your country.'),
   travelStyle: z.enum(['solo', 'group', 'family', 'couple'], {
-    required_error: 'Select a travel style.',
+    error: 'Select a travel style.',
   }),
   plannedVisitDate: z.string().min(1, 'Select a planned visit date.'),
 })

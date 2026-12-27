@@ -1,8 +1,12 @@
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { RoleSelector } from './role-selector'
 
+export const instant = false
+
 export default async function OnboardingPage() {
+  await connection()
   const supabase = await createClient()
 
   const {

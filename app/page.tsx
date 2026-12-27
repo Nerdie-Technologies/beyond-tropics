@@ -6,6 +6,8 @@ import { TropicalMotif } from '@/components/tropical-motif'
 import { PackageCard } from '@/components/package-card'
 import { getFeaturedPackages } from '@/lib/supabase/queries'
 
+export const instant = false
+
 const VALUE_PROPS = [
   {
     icon: ShieldCheck,

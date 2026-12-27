@@ -4,6 +4,8 @@ import { PackageCard } from '@/components/package-card'
 import { PackageFilters } from '@/components/package-filters'
 import { getFilteredPackages, getDistinctLocations } from '@/lib/supabase/queries'
 
+export const instant = false
+
 type SearchParams = Promise<{
   q?: string
   location?: string
