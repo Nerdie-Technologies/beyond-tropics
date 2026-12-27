@@ -18,3 +18,10 @@ supabase/.temp
 # Misc
 .DS_Store
 *.log
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Netlify
+.netlify
