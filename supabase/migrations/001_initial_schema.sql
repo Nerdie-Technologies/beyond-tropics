@@ -158,7 +158,7 @@ returns bytea
 language sql
 immutable
 as $$
-  select pgp_sym_encrypt(ic_plain, key);
+  select extensions.pgp_sym_encrypt(ic_plain, key);
 $$;
 
 create or replace function public.decrypt_ic_number(ic_cipher bytea, key text)
@@ -166,7 +166,7 @@ returns text
 language sql
 immutable
 as $$
-  select pgp_sym_decrypt(ic_cipher, key);
+  select extensions.pgp_sym_decrypt(ic_cipher, key);
 $$;
 
 -- ----------------------------------------------------------------------------
