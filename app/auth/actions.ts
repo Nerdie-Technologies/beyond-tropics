@@ -17,6 +17,10 @@ export async function loginWithPassword(
     email: formData.get('email'),
     password: formData.get('password'),
   })
+  const nextValue = formData.get('next')
+  const nextPath = typeof nextValue === 'string' && nextValue.startsWith('/') && !nextValue.startsWith('//')
+    ? nextValue
+    : '/onboarding'
 
   if (!parsed.success) {
     return { fieldErrors: parsed.error.flatten().fieldErrors }
@@ -29,7 +33,7 @@ export async function loginWithPassword(
     return { error: error.message }
   }
 
-  redirect('/onboarding')
+  redirect(nextPath)
 }
 
 export async function signupWithPassword(
@@ -62,13 +66,14 @@ export async function signupWithPassword(
   redirect('/auth/signup/check-email')
 }
 
-export async function signInWithOAuth(provider: 'google' | 'apple') {
+export async function signInWithOAuth(provider: 'google' | 'apple', nextPath = '/onboarding') {
   const supabase = await createClient()
+  const safeNextPath = nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/onboarding'
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=${encodeURIComponent(safeNextPath)}`,
     },
   })
 

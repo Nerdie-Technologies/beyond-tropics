@@ -1,7 +1,15 @@
 import Link from 'next/link'
 import { LoginForm } from './login-form'
 
-export default function LoginPage() {
+export const instant = false
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>
+}) {
+  const sp = await searchParams
+  const nextPath = sp.next?.startsWith('/') && !sp.next.startsWith('//') ? sp.next : '/onboarding'
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-sm space-y-6">
@@ -12,7 +20,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <LoginForm />
+        <LoginForm nextPath={nextPath} />
 
         <p className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{' '}

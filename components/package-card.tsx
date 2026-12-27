@@ -1,6 +1,21 @@
 import { MapPin, Star, Clock } from 'lucide-react'
 import type { PackageListing } from '@/lib/supabase/queries'
 
+const REGION_COLORS: Record<string, string> = {
+  Johor: '#5B7A67',
+  Kedah: '#B58A4A',
+  Kelantan: '#A65D52',
+  'Kuala Lumpur': '#5D6878',
+  Malacca: '#C06C47',
+  'Negeri Sembilan': '#3D7A78',
+  Pahang: '#557A4C',
+  Penang: '#B66B78',
+  Perak: '#6D7F9A',
+  Perlis: '#8A7653',
+  Selangor: '#537B8C',
+  Terengganu: '#4C8A80',
+}
+
 function stopLabel(stop: PackageListing['itinerary_summary'][number]): string {
   if (typeof stop === 'string') return stop
   return stop.label ?? stop.name ?? ''
@@ -19,8 +34,12 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pkg.cover_image_url} alt={pkg.title} className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-sm text-[#163A2E]/50">
-            No photo yet
+          <div
+            className="flex h-full w-full flex-col justify-end p-5 text-white"
+            style={{ backgroundColor: REGION_COLORS[pkg.location] ?? '#5B7A67' }}
+          >
+            <p className="text-xs font-medium uppercase text-white/70">Beyond Tropics</p>
+            <p className="mt-1 text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>{pkg.location}</p>
           </div>
         )}
         {pkg.is_active && (

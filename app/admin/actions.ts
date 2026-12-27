@@ -27,10 +27,10 @@ export async function setGuideVerificationStatus(
   status: 'verified' | 'rejected',
 ) {
   const supabase = await requireAdmin()
-  const { error } = await supabase
-    .from('tour_guides')
-    .update({ verification_status: status })
-    .eq('id', guideId)
+  const { error } = await supabase.rpc('set_tour_guide_verification_status', {
+    p_guide_id: guideId,
+    p_status: status,
+  })
 
   if (error) throw new Error(error.message)
   revalidatePath('/admin')

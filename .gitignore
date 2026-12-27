@@ -18,4 +18,3 @@ supabase/.temp
 # Misc
 .DS_Store
 *.log
-supabase/migrations/005_make_nerdietechies_admin.sql

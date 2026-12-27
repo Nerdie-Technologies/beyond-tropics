@@ -163,6 +163,10 @@ export type Database = {
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       current_user_role: { Args: Record<PropertyKey, never>; Returns: UserRole }
+      set_tour_guide_verification_status: {
+        Args: { p_guide_id: string; p_status: 'verified' | 'rejected' }
+        Returns: undefined
+      }
     }
   }
 }

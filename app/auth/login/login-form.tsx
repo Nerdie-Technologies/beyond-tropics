@@ -9,12 +9,13 @@ import { loginWithPassword, signInWithOAuth, type ActionState } from '@/app/auth
 
 const initialState: ActionState = {}
 
-export function LoginForm() {
+export function LoginForm({ nextPath = '/onboarding' }: { nextPath?: string }) {
   const [state, formAction, isPending] = useActionState(loginWithPassword, initialState)
 
   return (
     <div className="space-y-4">
       <form action={formAction} className="space-y-4">
+        <input type="hidden" name="next" value={nextPath} />
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input id="email" name="email" type="email" autoComplete="email" required />
@@ -45,12 +46,12 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <form action={async () => signInWithOAuth('google')}>
+        <form action={async () => signInWithOAuth('google', nextPath)}>
           <Button type="submit" variant="outline" className="w-full">
             Continue with Google
           </Button>
         </form>
-        <form action={async () => signInWithOAuth('apple')}>
+        <form action={async () => signInWithOAuth('apple', nextPath)}>
           <Button type="submit" variant="outline" className="w-full">
             Continue with Apple
           </Button>
