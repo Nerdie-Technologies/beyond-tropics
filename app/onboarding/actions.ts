@@ -9,7 +9,6 @@ export type OnboardingActionState = {
   fieldErrors?: Record<string, string[]>
 }
 
-const emptyState: OnboardingActionState = {}
 
 /** Records which role the user picked, before the detail form is filled in. */
 export async function setRole(role: 'tour_guide' | 'explorer') {
@@ -122,5 +121,3 @@ export async function submitExplorerOnboarding(
 
   redirect('/dashboard/explorer')
 }
-
-export { emptyState }
