@@ -83,6 +83,22 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['tour_packages']['Row']>
         Relationships: []
       }
+      tour_guide_availability: {
+        Row: {
+          id: string
+          tg_id: string
+          available_date: string
+          is_available: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['tour_guide_availability']['Row']> & {
+          tg_id: string
+          available_date: string
+        }
+        Update: Partial<Database['public']['Tables']['tour_guide_availability']['Row']>
+        Relationships: []
+      }
       bookings: {
         Row: {
           id: string
@@ -130,6 +146,17 @@ export type Database = {
       }
     }
     Views: {
+      tour_guide_public_details: {
+        Row: {
+          id: string
+          full_name: string | null
+          avatar_url: string | null
+          average_rating: number
+          total_reviews: number
+          badge_languages: string[]
+        }
+        Relationships: []
+      }
       tour_guide_public_profiles: {
         Row: { id: string; full_name: string | null; avatar_url: string | null }
         Relationships: []

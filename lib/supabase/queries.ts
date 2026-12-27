@@ -22,32 +22,35 @@ export type PackageListing = {
 
 const PACKAGE_COLUMNS = `
   id, title, description, location, base_price_rmy, duration_hours,
-  max_group_size, itinerary_summary, cover_image_url, is_active, tg_id,
-  tour_guides ( average_rating, total_reviews, badge_languages )
+  max_group_size, itinerary_summary, cover_image_url, is_active, tg_id
 `
 
-type RawPackageRow = Omit<PackageListing, 'guideName' | 'averageRating' | 'totalReviews' | 'badgeLanguages'> & {
-  tour_guides: { average_rating: number; total_reviews: number; badge_languages: string[] } | null
-}
+type RawPackageRow = Omit<PackageListing, 'guideName' | 'averageRating' | 'totalReviews' | 'badgeLanguages'>
 
-/** Attaches each package's guide display name via the public-safe view (see 004_public_guide_profiles.sql). */
+/** Adds only fields explicitly exposed by the verified-guide public projection. */
 async function withGuideNames(rows: RawPackageRow[]): Promise<PackageListing[]> {
   const supabase = await createClient()
   const guideIds = [...new Set(rows.map((r) => r.tg_id))]
 
   const { data: guides } = guideIds.length
-    ? await supabase.from('tour_guide_public_profiles').select('id, full_name').in('id', guideIds)
-    : { data: [] as { id: string; full_name: string | null }[] }
+    ? await supabase
+        .from('tour_guide_public_details')
+        .select('id, full_name, average_rating, total_reviews, badge_languages')
+        .in('id', guideIds)
+    : { data: [] as { id: string; full_name: string | null; average_rating: number; total_reviews: number; badge_languages: string[] }[] }
 
-  const nameById = new Map((guides ?? []).map((g) => [g.id, g.full_name]))
+  const guideById = new Map((guides ?? []).map((guide) => [guide.id, guide]))
 
-  return rows.map((r) => ({
-    ...r,
-    guideName: nameById.get(r.tg_id) ?? null,
-    averageRating: r.tour_guides?.average_rating ?? 0,
-    totalReviews: r.tour_guides?.total_reviews ?? 0,
-    badgeLanguages: r.tour_guides?.badge_languages ?? [],
-  }))
+  return rows.map((row) => {
+    const guide = guideById.get(row.tg_id)
+    return {
+      ...row,
+      guideName: guide?.full_name ?? null,
+      averageRating: guide?.average_rating ?? 0,
+      totalReviews: guide?.total_reviews ?? 0,
+      badgeLanguages: guide?.badge_languages ?? [],
+    }
+  })
 }
 
 /** Homepage "Featured packages" — most recently listed active packages. */
