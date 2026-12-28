@@ -7,6 +7,8 @@ import { ArrowUpRight, MapPin, Star } from 'lucide-react'
 import { CreatePackageForm, PackageManagerItem, type PackageItem } from '../tour-guide/tour-guide-dashboard'
 import { SignOutButton } from '@/components/sign-out-button'
 import { createGuideRequest, type AgencyActionState } from './actions'
+import { MetricCard } from '@/components/metric-card'
+import { PackageCarousel } from '@/components/package-carousel'
 
 export type GuideOption = {
   id: string
@@ -74,24 +76,26 @@ export function AgencyDashboard({
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
-        <section className="grid grid-cols-2 divide-x divide-[#D5D2C7] border-b border-[#D5D2C7] py-5 sm:grid-cols-6">
-          <Metric label="Packages" value={packages.length} detail={`${publishedPackages} published`} />
-          <Metric label="Guide requests" value={requests.length} detail={`${pendingRequests} waiting for a response`} />
-          <Metric label="Guide network" value={guides.length} detail="Verified guides" />
-          <Metric label="Reviews" value={reviews.length} detail="Recent guest feedback" />
-        </section>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <MetricCard label="Packages" value={packages.length} detail={`${publishedPackages} published`} />
+          <MetricCard label="Guide requests" value={requests.length} detail={`${pendingRequests} waiting for a response`} />
+          <MetricCard label="Guide network" value={guides.length} detail="Verified guides" />
+          <MetricCard label="Reviews" value={reviews.length} detail="Recent guest feedback" />
+        </div>
 
         <div className="grid gap-10 pt-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-          <section aria-labelledby="agency-packages-title">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div><p className="text-xs font-semibold uppercase text-[#A25D49]">Agency listings</p><h2 id="agency-packages-title" className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour packages</h2></div>
-              <CreatePackageForm />
+          <section aria-labelledby="agency-packages-title" className="mt-8 border border-[#CFCFC4] bg-white">
+            <div className="border-b border-[#E1E0D9] px-5 py-4">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <div><p className="text-xs font-semibold uppercase text-[#A25D49]">Agency listings</p><h2 id="agency-packages-title" className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour packages</h2></div>
+                <CreatePackageForm />
+              </div>
             </div>
-            <div className="divide-y divide-[#CFCFC4] border-y border-[#CFCFC4]">
+            <PackageCarousel showAllLink="/packages">
               {packages.length ? packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />) : (
-                <div className="py-12 text-center"><MapPin className="mx-auto h-6 w-6 text-[#7D9585]" /><p className="mt-3 font-medium text-[#264B38]">No packages listed yet</p><p className="mt-1 text-sm text-[#677169]">Create an experience for your travelers.</p></div>
+                <div className="px-5 py-8 text-center"><MapPin className="mx-auto h-6 w-6 text-[#7D9585]" /><p className="mt-3 font-medium text-[#264B38]">No packages listed yet</p><p className="mt-1 text-sm text-[#677169]">Create an experience for your travelers.</p></div>
               )}
-            </div>
+            </PackageCarousel>
           </section>
 
           <div className="space-y-10">
@@ -167,10 +171,6 @@ function Avatar({ name, src, small = false }: { name: string; src: string | null
     return <img src={src} alt={`${name} profile`} className={`${size} shrink-0 rounded-full object-cover`} />
   }
   return <span aria-hidden="true" className={`${size} grid shrink-0 place-items-center rounded-full bg-[#3F7560] font-semibold text-white`}>{name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase()}</span>
-}
-
-function Metric({ label, value, detail }: { label: string; value: string | number; detail: string }) {
-  return <div className="px-4 first:pl-0 last:pr-0 sm:px-5"><p className="text-xs text-[#737B72]">{label}</p><p className="mt-1 text-2xl font-semibold text-[#193B2B]">{value}</p><p className="mt-1 text-xs text-[#8A8D84]">{detail}</p></div>
 }
 
 const inputClass = 'w-full border border-[#CFD4CC] bg-white px-3 py-2 text-sm text-[#25392C] placeholder:text-[#A0A69E] focus:border-[#3B765B] focus:outline-none focus:ring-2 focus:ring-[#3B765B]/15'

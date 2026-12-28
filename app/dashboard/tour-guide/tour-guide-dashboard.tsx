@@ -27,6 +27,8 @@ import {
   type DashboardActionState,
 } from '../package-actions'
 import { SignOutButton } from '@/components/sign-out-button'
+import { MetricCard } from '@/components/metric-card'
+import { PackageCarousel } from '@/components/package-carousel'
 
 export type PackageItem = {
   id: string
@@ -87,6 +89,7 @@ export function TourGuideDashboard({
   today,
   totalRevenue,
   totalGuests,
+  sparklines,
 }: {
   packages: PackageItem[]
   bookings: Booking[]
@@ -97,6 +100,12 @@ export function TourGuideDashboard({
   today: string
   totalRevenue: number
   totalGuests: number
+  sparklines?: {
+    revenue: number[]
+    bookings: number[]
+    available: number[]
+    reviews: number[]
+  }
 }) {
   const activePackages = packages.filter((pkg) => pkg.is_active).length
   const availableDays = availability.filter((slot) => slot.isAvailable).length
@@ -153,14 +162,42 @@ export function TourGuideDashboard({
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
-        <section className="grid grid-cols-2 divide-x divide-[#D5D2C7] border-b border-[#D5D2C7] py-5 sm:grid-cols-6">
-          <Metric label="Packages" value={packages.length} detail={`${activePackages} published`} />
-          <Metric label="Upcoming bookings" value={bookings.length} detail={bookings[0] ? `Next ${shortDate.format(new Date(`${bookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'} />
-          <Metric label="Available dates" value={availableDays} detail="Marked on calendar" />
-          <Metric label="Total revenue" value={`RM ${money.format(totalRevenue)}`} detail="From upcoming bookings" />
-          <Metric label="Total guests" value={totalGuests} detail="Across upcoming bookings" />
-          <Metric label="Guest reviews" value={reviews.length} detail="Recent feedback" />
-        </section>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <MetricCard
+            label="Packages"
+            value={packages.length}
+            detail={`${activePackages} published`}
+          />
+          <MetricCard
+            label="Upcoming bookings"
+            value={bookings.length}
+            detail={bookings[0] ? `Next ${shortDate.format(new Date(`${bookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'}
+            points={sparklines?.bookings}
+          />
+          <MetricCard
+            label="Available dates"
+            value={availableDays}
+            detail="Marked on calendar"
+            points={sparklines?.available}
+          />
+          <MetricCard
+            label="Total revenue"
+            value={`RM ${money.format(totalRevenue)}`}
+            detail="From upcoming bookings"
+            points={sparklines?.revenue}
+          />
+          <MetricCard
+            label="Total guests"
+            value={totalGuests}
+            detail="Across upcoming bookings"
+          />
+          <MetricCard
+            label="Guest reviews"
+            value={reviews.length}
+            detail="Recent feedback"
+            points={sparklines?.reviews}
+          />
+        </div>
 
         <section className="mt-8 border border-[#CFCFC4] bg-white">
           <div className="border-b border-[#E1E0D9] px-5 py-4">
@@ -236,12 +273,14 @@ export function TourGuideDashboard({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-[#263B2E]">{booking.packageTitle}</p>
                     <p className="mt-1 text-xs text-[#737A73]">{shortDate.format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
-                    <Link
-                      href={`/dashboard/tour-guide/guests/${booking.explorerId}`}
-                      className="mt-1 inline-flex items-center gap-1 text-xs text-[#2E7D5B] hover:underline"
-                    >
-                      View guest <Users className="h-3 w-3" />
-                    </Link>
+{booking.explorerId && (
+                      <Link
+                        href={`/dashboard/tour-guide/guests/${booking.explorerId}`}
+                        className="mt-1 inline-flex items-center gap-1 text-xs text-[#2E7D5B] hover:underline"
+                      >
+                        View guest <Users className="h-3 w-3" />
+                      </Link>
+                    )}
                   </div>
                   <span className={`shrink-0 text-xs capitalize ${booking.status === 'confirmed' ? 'text-[#2E7D5B]' : 'text-[#A25D49]'}`}>{booking.status}</span>
                 </div>
@@ -325,7 +364,7 @@ export function TourGuideDashboard({
               <CreatePackageForm />
             </div>
           </div>
-          <div className="divide-y divide-[#CFCFC4] border-y border-[#D5D2C7]">
+          <PackageCarousel showAllLink="/packages">
             {packages.length ? packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />) : (
               <div className="px-5 py-8 text-center">
                 <MapPin className="mx-auto h-6 w-6 text-[#7D9585]" />
@@ -333,7 +372,7 @@ export function TourGuideDashboard({
                 <p className="mt-1 text-sm text-[#677169]">Create your first experience to start building your listing.</p>
               </div>
             )}
-          </div>
+          </PackageCarousel>
         </section>
       </main>
     </div>
@@ -441,10 +480,6 @@ function Field({ label, htmlFor, className = '', children }: { label: string; ht
 function ActionMessage({ state }: { state: DashboardActionState }) {
   if (!state.error && !state.success) return null
   return <p role={state.error ? 'alert' : 'status'} className={`text-sm ${state.error ? 'text-[#A43A2E]' : 'text-[#2E7D5B]'}`}>{state.error ?? state.success}</p>
-}
-
-function Metric({ label, value, detail }: { label: string; value: string | number; detail: string }) {
-  return <div className="px-4 first:pl-0 last:pr-0 sm:px-5"><p className="text-xs text-[#737B72]">{label}</p><p className="mt-1 text-2xl font-semibold text-[#193B2B]">{value}</p><p className="mt-1 text-xs text-[#8A8D84]">{detail}</p></div>
 }
 
 function Legend({ color, label }: { color: string; label: string }) {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Fraunces, Work_Sans } from 'next/font/google'
 import './globals.css'
+import { GlassSurfaceProvider } from '@/components/liquid-glass'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -22,7 +23,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${workSans.variable}`}>
-      <body style={{ fontFamily: 'var(--font-work-sans)' }}>{children}</body>
+      <body style={{ fontFamily: 'var(--font-work-sans)' }}>
+        <GlassSurfaceProvider surface="hybrid">{children}</GlassSurfaceProvider>
+      </body>
     </html>
   )
 }

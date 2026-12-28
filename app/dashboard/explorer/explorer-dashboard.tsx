@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useActionState } from 'react'
 import { ArrowRight, Compass, MapPin, Pencil, Users } from 'lucide-react'
 import { PackageCard } from '@/components/package-card'
+import { PackageCarousel } from '@/components/package-carousel'
 import type { PackageListing } from '@/lib/supabase/queries'
 import { SignOutButton } from '@/components/sign-out-button'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
@@ -79,7 +80,15 @@ export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProf
             <div><p className="text-xs font-semibold uppercase text-[#A25D49]">Picked for your next trip</p><h2 className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour ideas</h2></div>
             <Link href="/packages" className="text-sm font-medium text-[#2E7D5B] hover:underline">Browse all tours</Link>
           </div>
-          {packages.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}</div> : <p className="border-y border-dashed border-[#CFCFC4] py-10 text-center text-sm text-[#6A756C]">Tours will appear here as local guides publish packages.</p>}
+          <PackageCarousel title="Tour ideas" subtitle={packages.length > 0 ? `${packages.length} tours match your brief` : undefined} showAllLink="/packages">
+            {packages.length ? packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />) : (
+              <div className="px-5 py-8 text-center">
+                <p className="rounded-lg border border-dashed border-[#CFCFC4] p-8 text-center text-sm text-[#6A756C] inline-block">
+                  Tours will appear here as local guides publish packages.
+                </p>
+              </div>
+            )}
+          </PackageCarousel>
         </section>
 
         <section className="mt-10 flex flex-col gap-3 border-t border-[#C7C4B8] pt-6 sm:flex-row sm:items-center sm:justify-between">

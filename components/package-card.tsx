@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { MapPin, Star, Clock } from 'lucide-react'
 import type { PackageListing } from '@/lib/supabase/queries'
+import { GlassCard, GlassButton } from '@/components/liquid-glass'
 
 const REGION_COLORS: Record<string, string> = {
   Johor: '#5B7A67',
@@ -29,8 +30,8 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
     .slice(0, 3)
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-[#D9C79C]/70 bg-white/60">
-      <div className="relative aspect-[4/3] bg-[#D9C79C]/30">
+    <GlassCard className="flex flex-col overflow-hidden w-full max-w-xs sm:max-w-sm md:max-w-md border-none shadow-sm">
+      <div className="relative aspect-[4/3] bg-[#D9C79C]/30 rounded-[26px] overflow-hidden">
         {pkg.cover_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pkg.cover_image_url} alt={pkg.title} className="h-full w-full object-cover" />
@@ -106,10 +107,10 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
             <p className="text-xs text-[#1C2420]/60">Hosted by {pkg.guideName}</p>
           )
         )}
-        <Link href={`/bookings/new?packageId=${pkg.id}`} className="mt-1 inline-flex h-9 items-center justify-center bg-[#163A2E] px-4 text-sm font-medium text-[#F2ECD8] hover:bg-[#27573F]">
-          Request booking
-        </Link>
+        <GlassButton asChild size="md" className="mt-1 w-full">
+          <Link href={`/bookings/new?packageId=${pkg.id}`}>Request booking</Link>
+        </GlassButton>
       </div>
-    </article>
+    </GlassCard>
   )
 }
