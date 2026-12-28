@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  Check,
   Clock3,
   ExternalLink,
   MapPin,
@@ -18,14 +19,28 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { respondToAgencyGuideRequest, setAvailability } from './actions'
 import {
   createPackage,
   deletePackage,
-  setAvailability,
   setPackageActive,
   updatePackage,
   type DashboardActionState,
-} from './actions'
+} from '../package-actions'
+
+export type PackageItem = {
+  id: string
+  title: string
+  description: string | null
+  location: string
+  base_price_rmy: number
+  duration_hours: number
+  max_group_size: number
+  itinerary: string[]
+  cover_image_url: string | null
+  is_active: boolean
+  created_at: string
+}
 
 type Guide = {
   name: string
@@ -40,20 +55,6 @@ type Guide = {
   reviewCount: number
 }
 
-type PackageItem = {
-  id: string
-  title: string
-  description: string | null
-  location: string
-  base_price_rmy: number
-  duration_hours: number
-  max_group_size: number
-  itinerary: string[]
-  cover_image_url: string | null
-  is_active: boolean
-  created_at: string
-}
-
 type Booking = {
   id: string
   booking_date: string
@@ -62,6 +63,17 @@ type Booking = {
   status: string
   payment_status: string
   packageTitle: string
+}
+
+type AgencyRequest = {
+  id: string
+  start_date: string
+  end_date: string
+  guest_count: number
+  message: string
+  offered_rate_rmy: number | null
+  agencyName: string
+  packageTitle: string | null
 }
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string }
@@ -76,6 +88,7 @@ export function TourGuideDashboard({
   guide,
   packages,
   bookings,
+  agencyRequests,
   reservedDates,
   reviews,
   availability,
@@ -84,6 +97,7 @@ export function TourGuideDashboard({
   guide: Guide
   packages: PackageItem[]
   bookings: Booking[]
+  agencyRequests: AgencyRequest[]
   reservedDates: string[]
   reviews: Review[]
   availability: Availability[]
@@ -288,6 +302,11 @@ export function TourGuideDashboard({
                 </div>
               ) : <p className="border-y border-[#D5D2C7] py-6 text-sm text-[#747A72]">New booking requests will appear here.</p>}
             </section>
+
+            <section aria-labelledby="agency-requests-title">
+              <div className="mb-3"><p className="text-xs font-semibold uppercase text-[#A25D49]">Agency coordination</p><h2 id="agency-requests-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2></div>
+              {agencyRequests.length ? <div className="divide-y divide-[#D5D2C7] border-y border-[#D5D2C7]">{agencyRequests.map((request) => <article key={request.id} className="py-4"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-medium text-[#263B2E]">{request.agencyName}{request.packageTitle ? ` · ${request.packageTitle}` : ''}</p><p className="mt-1 text-xs text-[#737A73]">{shortDate.format(new Date(`${request.start_date}T12:00:00`))} – {shortDate.format(new Date(`${request.end_date}T12:00:00`))} · {request.guest_count} guests</p>{request.offered_rate_rmy !== null && <p className="mt-1 text-xs text-[#737A73]">Offered RM {money.format(request.offered_rate_rmy)}</p>}{request.message && <p className="mt-2 text-sm text-[#536157]">{request.message}</p>}</div></div><div className="mt-3 flex gap-2"><form action={respondToAgencyGuideRequest.bind(null, request.id, 'accepted')}><button type="submit" className="inline-flex h-8 items-center gap-1.5 bg-[#2E7D5B] px-3 text-xs font-medium text-white hover:bg-[#245F47]"><Check className="h-3.5 w-3.5" />Accept</button></form><form action={respondToAgencyGuideRequest.bind(null, request.id, 'declined')}><button type="submit" className="h-8 border border-[#D8BDB5] px-3 text-xs font-medium text-[#A34738] hover:bg-[#FBF0EC]">Decline</button></form></div></article>)}</div> : <p className="border-y border-[#D5D2C7] py-6 text-sm text-[#747A72]">Agency booking requests will appear here.</p>}
+            </section>
           </aside>
         </div>
 
@@ -319,7 +338,7 @@ export function TourGuideDashboard({
   )
 }
 
-function CreatePackageForm() {
+export function CreatePackageForm() {
   const [state, formAction, isPending] = useActionState(createPackage, initialActionState)
   return (
     <details className="group relative">
@@ -343,7 +362,7 @@ function CreatePackageForm() {
   )
 }
 
-function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
+export function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
   const [editState, editAction, editPending] = useActionState(updatePackage, initialActionState)
   const [deleteState, deleteAction, deletePending] = useActionState(deletePackage, initialActionState)
   return (

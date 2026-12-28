@@ -39,6 +39,16 @@ export const explorerSchema = z.object({
     error: 'Select a travel style.',
   }),
   plannedVisitDate: z.string().min(1, 'Select a planned visit date.'),
+  searchDestinations: z.string().trim().max(350).optional().or(z.literal('')),
+  groupAgeRange: z.string().trim().max(80).optional().or(z.literal('')),
+  groupType: z.enum(['individual', 'group']),
+  dietaryRequirements: z.string().trim().max(300).optional().or(z.literal('')),
+  specialRequirements: z.string().trim().max(500).optional().or(z.literal('')),
+  budgetPerPerson: z.preprocess(
+    (value) => value === '' || value === null ? null : Number(value),
+    z.number().finite().min(0).max(100000).nullable(),
+  ),
+  numPax: z.coerce.number().int().min(1).max(100),
 })
 
 export type TourGuideInput = z.infer<typeof tourGuideSchema>

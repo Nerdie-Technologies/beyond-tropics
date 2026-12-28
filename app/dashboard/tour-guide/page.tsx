@@ -40,7 +40,7 @@ export default async function TourGuideDashboardPage() {
   if (!guide) redirect('/onboarding/tour-guide')
 
   const today = new Date().toISOString().slice(0, 10)
-  const [packagesResult, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult] = await Promise.all([
+  const [packagesResult, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult] = await Promise.all([
     supabase
       .from('tour_packages')
       .select('id, title, description, location, base_price_rmy, duration_hours, max_group_size, itinerary_summary, cover_image_url, is_active, created_at')
@@ -71,6 +71,12 @@ export default async function TourGuideDashboardPage() {
       .select('available_date, is_available')
       .eq('tg_id', user.id)
       .gte('available_date', today),
+    supabase
+      .from('agency_guide_requests')
+      .select('id, agency_id, package_id, start_date, end_date, guest_count, message, offered_rate_rmy, created_at')
+      .eq('tour_guide_id', user.id)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false }),
   ])
 
   const packages = (packagesResult.data ?? []).map((pkg) => ({
@@ -81,6 +87,16 @@ export default async function TourGuideDashboardPage() {
   const bookings = (bookingsResult.data ?? []).map((booking) => ({
     ...booking,
     packageTitle: packageTitleById.get(booking.package_id) ?? 'Tour package',
+  }))
+  const agencyIds = [...new Set((agencyRequestsResult.data ?? []).map((request) => request.agency_id))]
+  const { data: agencyProfiles } = agencyIds.length
+    ? await supabase.from('tour_agency_public_profiles').select('id, agency_name').in('id', agencyIds)
+    : { data: [] as { id: string; agency_name: string }[] }
+  const agencyNameById = new Map((agencyProfiles ?? []).map((agency) => [agency.id, agency.agency_name]))
+  const agencyRequests = (agencyRequestsResult.data ?? []).map((request) => ({
+    ...request,
+    agencyName: agencyNameById.get(request.agency_id) ?? 'Travel agency',
+    packageTitle: request.package_id ? packageTitleById.get(request.package_id) ?? 'Selected guide package' : null,
   }))
 
   return (
@@ -99,6 +115,7 @@ export default async function TourGuideDashboardPage() {
       }}
       packages={packages}
       bookings={bookings}
+      agencyRequests={agencyRequests}
       reservedDates={[...new Set((reservedDatesResult.data ?? []).map((booking) => booking.booking_date))]}
       reviews={reviewsResult.data ?? []}
       availability={(availabilityResult.data ?? []).map((slot) => ({

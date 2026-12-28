@@ -9,10 +9,10 @@ export function RoleSelector() {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
 
-  function choose(role: 'tour_guide' | 'explorer') {
+  function choose(role: 'tour_guide' | 'explorer' | 'agency') {
     startTransition(async () => {
       await setRole(role)
-      router.push(role === 'tour_guide' ? '/onboarding/tour-guide' : '/onboarding/explorer')
+      router.push(role === 'tour_guide' ? '/onboarding/tour-guide' : role === 'agency' ? '/onboarding/agency' : '/onboarding/explorer')
     })
   }
 
@@ -23,7 +23,7 @@ export function RoleSelector() {
         <p className="text-sm text-muted-foreground">You can&apos;t switch roles later, so choose carefully.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         <Card
           role="button"
           aria-disabled={isPending}
@@ -34,6 +34,20 @@ export function RoleSelector() {
             <CardTitle>I am an Explorer</CardTitle>
             <CardDescription>
               I want to discover and book guided tours around Malaysia.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+
+        <Card
+          role="button"
+          aria-disabled={isPending}
+          onClick={() => !isPending && choose('agency')}
+          className="cursor-pointer text-left transition-colors hover:border-foreground/40"
+        >
+          <CardHeader>
+            <CardTitle>I represent an agency</CardTitle>
+            <CardDescription>
+              I manage tour packages and coordinate local guides for travelers.
             </CardDescription>
           </CardHeader>
         </Card>

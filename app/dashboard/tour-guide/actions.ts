@@ -187,3 +187,17 @@ export async function setAvailability(availableDate: string, isAvailable: boolea
   if (error) throw new Error(error.message)
   revalidatePath('/dashboard/tour-guide')
 }
+
+export async function respondToAgencyGuideRequest(requestId: string, response: 'accepted' | 'declined') {
+  const { supabase } = await requireGuide()
+  if (!z.string().uuid().safeParse(requestId).success) throw new Error('Invalid request.')
+  if (response !== 'accepted' && response !== 'declined') throw new Error('Invalid response.')
+
+  const { error } = await supabase.rpc('respond_to_agency_guide_request', {
+    p_request_id: requestId,
+    p_response: response,
+  })
+  if (error) throw new Error(error.message)
+  revalidatePath('/dashboard/tour-guide')
+  revalidatePath('/dashboard/agency')
+}

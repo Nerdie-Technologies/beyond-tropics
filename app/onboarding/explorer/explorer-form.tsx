@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Textarea } from '@/components/ui/textarea'
 import { submitExplorerOnboarding, type OnboardingActionState } from '@/app/onboarding/actions'
 
 const initialState: OnboardingActionState = {}
@@ -72,6 +73,47 @@ export function ExplorerForm({ email }: { email: string }) {
             </RadioGroup>
             <FieldError messages={state.fieldErrors?.travelStyle} />
           </fieldset>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="searchDestinations">Where are you hoping to go?</Label>
+              <Input id="searchDestinations" name="searchDestinations" placeholder="Penang, Langkawi" />
+              <p className="text-xs text-muted-foreground">Separate destinations with commas.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="groupType">Travelling as</Label>
+              <select id="groupType" name="groupType" defaultValue="individual" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="individual">Individual</option>
+                <option value="group">Group</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="numPax">Number of guests</Label>
+              <Input id="numPax" name="numPax" type="number" min={1} max={100} defaultValue={1} required />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="groupAgeRange">Group age range</Label>
+              <Input id="groupAgeRange" name="groupAgeRange" placeholder="Adults, children, mixed…" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="budgetPerPerson">Budget per person (RM)</Label>
+              <Input id="budgetPerPerson" name="budgetPerPerson" type="number" min={0} step="1" placeholder="Optional" />
+            </div>
+
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="dietaryRequirements">Dietary requirements</Label>
+              <Input id="dietaryRequirements" name="dietaryRequirements" placeholder="Halal, vegetarian, allergies…" />
+            </div>
+
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="specialRequirements">Accessibility or other needs</Label>
+              <Textarea id="specialRequirements" name="specialRequirements" rows={3} placeholder="Anything guides should know before recommending a tour" />
+            </div>
+          </div>
 
           {state.error && <p className="text-sm text-destructive">{state.error}</p>}
 

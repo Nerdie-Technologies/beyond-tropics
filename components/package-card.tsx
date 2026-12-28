@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { MapPin, Star, Clock } from 'lucide-react'
 import type { PackageListing } from '@/lib/supabase/queries'
 
@@ -97,7 +98,13 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
         </div>
 
         {pkg.guideName && (
-          <p className="text-xs text-[#1C2420]/60">Hosted by {pkg.guideName}</p>
+          pkg.agency_id ? (
+            <Link href={`/agencies/${pkg.agency_id}`} className="text-xs text-[#1C2420]/60 hover:text-[#2E7D5B] hover:underline">
+              Hosted by {pkg.guideName}
+            </Link>
+          ) : (
+            <p className="text-xs text-[#1C2420]/60">Hosted by {pkg.guideName}</p>
+          )
         )}
       </div>
     </article>

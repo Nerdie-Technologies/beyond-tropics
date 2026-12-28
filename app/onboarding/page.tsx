@@ -55,6 +55,17 @@ export default async function OnboardingPage() {
     redirect('/dashboard/explorer')
   }
 
+  if (profile.role === 'agency') {
+    const { data: agency } = await supabase
+      .from('agencies')
+      .select('id')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (!agency) redirect('/onboarding/agency')
+    redirect('/dashboard/agency')
+  }
+
   // Admins skip onboarding entirely.
   redirect('/admin')
 }

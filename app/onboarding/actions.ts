@@ -11,13 +11,23 @@ export type OnboardingActionState = {
 
 
 /** Records which role the user picked, before the detail form is filled in. */
-export async function setRole(role: 'tour_guide' | 'explorer') {
+export async function setRole(role: 'tour_guide' | 'explorer' | 'agency') {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
   if (!user) redirect('/auth/login')
+
+  const { data: existingProfile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  if (existingProfile?.role && existingProfile.role !== role) {
+    throw new Error('Account role cannot be changed after selection.')
+  }
 
   const { error } = await supabase.from('profiles').upsert({ id: user.id, role })
 
@@ -98,6 +108,13 @@ export async function submitExplorerOnboarding(
     country: formData.get('country'),
     travelStyle: formData.get('travelStyle'),
     plannedVisitDate: formData.get('plannedVisitDate'),
+    searchDestinations: formData.get('searchDestinations'),
+    groupAgeRange: formData.get('groupAgeRange'),
+    groupType: formData.get('groupType'),
+    dietaryRequirements: formData.get('dietaryRequirements'),
+    specialRequirements: formData.get('specialRequirements'),
+    budgetPerPerson: formData.get('budgetPerPerson'),
+    numPax: formData.get('numPax'),
   })
 
   if (!parsed.success) {
@@ -113,6 +130,15 @@ export async function submitExplorerOnboarding(
     p_country: data.country,
     p_travel_style: data.travelStyle,
     p_planned_visit_date: data.plannedVisitDate,
+    p_search_destinations: data.searchDestinations
+      ? data.searchDestinations.split(',').map((destination) => destination.trim()).filter(Boolean)
+      : [],
+    p_group_age_range: data.groupAgeRange || null,
+    p_group_type: data.groupType,
+    p_dietary_requirements: data.dietaryRequirements || null,
+    p_special_requirements: data.specialRequirements || null,
+    p_budget_per_person_rmy: data.budgetPerPerson,
+    p_num_pax: data.numPax,
   })
 
   if (error) {

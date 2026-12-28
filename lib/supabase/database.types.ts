@@ -1,7 +1,7 @@
 // Hand-written types for the tables and functions used by the application.
 // Regenerate from Supabase before adding more database features.
 
-export type UserRole = 'explorer' | 'tour_guide' | 'admin'
+export type UserRole = 'explorer' | 'tour_guide' | 'agency' | 'admin'
 export type EmploymentType = 'part_time' | 'full_time'
 export type VerificationStatus = 'pending' | 'verified' | 'rejected'
 export type TravelStyle = 'solo' | 'group' | 'family' | 'couple'
@@ -52,6 +52,13 @@ export type Database = {
           country: string | null
           travel_style: TravelStyle | null
           planned_visit_date: string | null
+          search_destinations: string[]
+          group_age_range: string | null
+          group_type: 'individual' | 'group'
+          dietary_requirements: string | null
+          special_requirements: string | null
+          budget_per_person_rmy: number | null
+          num_pax: number
           created_at: string
           updated_at: string
         }
@@ -62,7 +69,8 @@ export type Database = {
       tour_packages: {
         Row: {
           id: string
-          tg_id: string
+          tg_id: string | null
+          agency_id: string | null
           title: string
           description: string | null
           location: string
@@ -76,7 +84,6 @@ export type Database = {
           updated_at: string
         }
         Insert: Partial<Database['public']['Tables']['tour_packages']['Row']> & {
-          tg_id: string
           title: string
           location: string
         }
@@ -97,6 +104,49 @@ export type Database = {
           available_date: string
         }
         Update: Partial<Database['public']['Tables']['tour_guide_availability']['Row']>
+        Relationships: []
+      }
+      agencies: {
+        Row: {
+          id: string
+          agency_name: string
+          registration_number: string | null
+          company_bio: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['agencies']['Row']> & { id: string; agency_name: string }
+        Update: Partial<Database['public']['Tables']['agencies']['Row']>
+        Relationships: []
+      }
+      agency_recommendations: {
+        Row: { id: string; agency_id: string; recommender_id: string; created_at: string }
+        Insert: Partial<Database['public']['Tables']['agency_recommendations']['Row']> & { agency_id: string; recommender_id: string }
+        Update: Partial<Database['public']['Tables']['agency_recommendations']['Row']>
+        Relationships: []
+      }
+      agency_guide_requests: {
+        Row: {
+          id: string
+          agency_id: string
+          tour_guide_id: string
+          package_id: string | null
+          start_date: string
+          end_date: string
+          guest_count: number
+          message: string
+          offered_rate_rmy: number | null
+          status: 'pending' | 'accepted' | 'declined' | 'cancelled'
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['agency_guide_requests']['Row']> & {
+          agency_id: string
+          tour_guide_id: string
+          start_date: string
+          end_date: string
+        }
+        Update: Partial<Database['public']['Tables']['agency_guide_requests']['Row']>
         Relationships: []
       }
       bookings: {
@@ -161,6 +211,20 @@ export type Database = {
         Row: { id: string; full_name: string | null; avatar_url: string | null }
         Relationships: []
       }
+      tour_agency_public_profiles: {
+        Row: {
+          id: string
+          agency_name: string
+          company_bio: string
+          avatar_url: string | null
+          recommendation_count: number
+        }
+        Relationships: []
+      }
+      tour_guide_public_availability: {
+        Row: { tour_guide_id: string; available_date: string }
+        Relationships: []
+      }
     }
     Functions: {
       complete_tour_guide_onboarding: {
@@ -185,6 +249,13 @@ export type Database = {
           p_country: string
           p_travel_style: TravelStyle
           p_planned_visit_date: string
+          p_search_destinations?: string[]
+          p_group_age_range?: string | null
+          p_group_type?: 'individual' | 'group'
+          p_dietary_requirements?: string | null
+          p_special_requirements?: string | null
+          p_budget_per_person_rmy?: number | null
+          p_num_pax?: number
         }
         Returns: undefined
       }
@@ -192,6 +263,10 @@ export type Database = {
       current_user_role: { Args: Record<PropertyKey, never>; Returns: UserRole }
       set_tour_guide_verification_status: {
         Args: { p_guide_id: string; p_status: 'verified' | 'rejected' }
+        Returns: undefined
+      }
+      respond_to_agency_guide_request: {
+        Args: { p_request_id: string; p_response: 'accepted' | 'declined' }
         Returns: undefined
       }
     }
