@@ -19,7 +19,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { respondToAgencyGuideRequest, setAvailability } from './actions'
+import { respondToAgencyGuideRequest, setAvailabilityBatch } from './actions'
 import {
   createPackage,
   deletePackage,
@@ -110,12 +110,18 @@ export function TourGuideDashboard({
   const availableDays = availability.filter((slot) => slot.isAvailable).length
   const initialMonth = new Date(`${today}T12:00:00`)
   const [month, setMonth] = useState(new Date(initialMonth.getFullYear(), initialMonth.getMonth(), 1))
-  const [availableDates, setAvailableDates] = useState(
+  const [savedDates, setSavedDates] = useState(
     () => new Map(availability.map((slot) => [slot.date, slot.isAvailable])),
   )
-  const [pendingDate, setPendingDate] = useState<string | null>(null)
+  const [draftDates, setDraftDates] = useState(
+    () => new Map(availability.map((slot) => [slot.date, slot.isAvailable])),
+  )
+  const [isSavingDates, setIsSavingDates] = useState(false)
   const [calendarError, setCalendarError] = useState('')
   const bookedDates = new Set(reservedDates)
+  const changedDates = [...draftDates.entries()]
+    .filter(([date, isAvailable]) => savedDates.get(date) !== isAvailable)
+    .map(([date, isAvailable]) => ({ date, isAvailable }))
 
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1)
   const gridStart = new Date(month.getFullYear(), month.getMonth(), 1 - firstDay.getDay())
@@ -130,16 +136,24 @@ export function TourGuideDashboard({
   const todayDate = new Date(`${today}T00:00:00`)
   const nextMonthLimit = new Date(todayDate.getFullYear(), todayDate.getMonth() + 12, 1)
 
-  async function toggleDate(dateKey: string, isAvailable: boolean) {
-    setPendingDate(dateKey)
+  function toggleDate(dateKey: string, isAvailable: boolean) {
+    setCalendarError('')
+    setDraftDates((current) => new Map(current).set(dateKey, isAvailable))
+  }
+
+  async function saveCalendarChanges() {
+    if (!changedDates.length) return
+    setIsSavingDates(true)
     setCalendarError('')
     try {
-      await setAvailability(dateKey, isAvailable)
-      setAvailableDates((current) => new Map(current).set(dateKey, isAvailable))
+      await setAvailabilityBatch(changedDates)
+      const next = new Map(savedDates)
+      for (const change of changedDates) next.set(change.date, change.isAvailable)
+      setSavedDates(next)
     } catch (error) {
       setCalendarError(error instanceof Error ? error.message : 'Could not update this date.')
     } finally {
-      setPendingDate(null)
+      setIsSavingDates(false)
     }
   }
 
@@ -203,7 +217,7 @@ export function TourGuideDashboard({
         </section>
 
         <div className="grid gap-8 pt-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.8fr)]">
-          <section aria-labelledby="packages-title">
+          <section aria-labelledby="packages-title" className="order-2 lg:order-1">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase text-[#A25D49]">Your listings</p>
@@ -222,7 +236,7 @@ export function TourGuideDashboard({
             </div>
           </section>
 
-          <aside className="space-y-8">
+          <aside className="order-1 space-y-8 lg:order-2">
             <section aria-labelledby="availability-title" className="border border-[#CFCFC4] bg-white">
               <div className="flex items-start justify-between gap-3 border-b border-[#E1E0D9] px-4 py-4">
                 <div>
@@ -252,10 +266,9 @@ export function TourGuideDashboard({
                 <div className="grid grid-cols-7 gap-1 text-center">
                   {WEEKDAYS.map((day) => <span key={day} className="py-1 text-xs font-medium text-[#7B827A]">{day}</span>)}
                   {dates.map(({ key, date, inMonth }) => {
-                    const available = availableDates.get(key) === true
+                    const available = draftDates.get(key) === true
                     const booked = bookedDates.has(key)
                     const past = key < today
-                    const isPending = pendingDate === key
                     const stateClass = booked
                       ? 'bg-[#F2DED6] text-[#9A4D3B]'
                       : available
@@ -265,12 +278,12 @@ export function TourGuideDashboard({
                       <button
                         key={key}
                         type="button"
-                        disabled={!inMonth || past || booked || isPending}
+                        disabled={!inMonth || past || booked || isSavingDates}
                         title={booked ? 'Reserved by a booking' : available ? 'Available, select to close' : 'Unavailable, select to open'}
                         aria-label={`${new Intl.DateTimeFormat('en-MY', { dateStyle: 'full' }).format(date)}${booked ? ', booked' : available ? ', available' : ', unavailable'}`}
                         aria-pressed={available}
                         onClick={() => void toggleDate(key, !available)}
-                        className={`relative aspect-square min-h-9 text-sm transition-colors ${inMonth ? stateClass : 'invisible'} ${past ? 'opacity-35' : ''} ${isPending ? 'animate-pulse' : ''} disabled:cursor-not-allowed`}
+                        className={`relative aspect-square min-h-9 text-sm transition-colors ${inMonth ? stateClass : 'invisible'} ${past ? 'opacity-35' : ''} disabled:cursor-not-allowed`}
                       >{date.getDate()}</button>
                     )
                   })}
@@ -280,6 +293,7 @@ export function TourGuideDashboard({
                   <Legend color="bg-[#F2F1EB] border border-[#D9D9D0]" label="Closed" />
                   <Legend color="bg-[#F2DED6]" label="Booked" />
                 </div>
+                {changedDates.length > 0 && <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E5E3DC] pt-3"><p className="text-xs text-[#69746B]">{changedDates.length} date{changedDates.length === 1 ? '' : 's'} changed</p><div className="flex gap-2"><button type="button" disabled={isSavingDates} onClick={() => setDraftDates(new Map(savedDates))} className="h-9 border border-[#CFD4CC] px-3 text-xs font-medium text-[#425349] disabled:opacity-50">Undo</button><button type="button" disabled={isSavingDates} onClick={() => void saveCalendarChanges()} className="h-9 bg-[#163A2E] px-3 text-xs font-medium text-white hover:bg-[#27573F] disabled:opacity-50">{isSavingDates ? 'Saving…' : 'Save dates'}</button></div></div>}
                 {calendarError && <p role="alert" className="mt-3 text-sm text-[#A43A2E]">{calendarError}</p>}
                 <p className="mt-3 text-xs leading-5 text-[#747A72]">Choose open dates for guests to request. Dates with pending or confirmed bookings stay reserved.</p>
               </div>
