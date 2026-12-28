@@ -5,6 +5,7 @@ import { Ban, Building2, Check, PauseCircle, ShieldCheck, TrendingUp, UserCheck,
 import { createClient } from '@/lib/supabase/server'
 import { SignOutButton } from '@/components/sign-out-button'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 import { setAgencyApplicationStatus, setGuideVerificationStatus, setUserAccountStatus } from './actions'
 
 export const instant = false
@@ -85,8 +86,9 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="flex items-center gap-4">
             <ProfilePhotoManager name={profile?.full_name ?? user.email ?? 'Admin'} avatarUrl={profile?.avatar_url ?? null} avatarPath={profile?.avatar_path ?? null} />
-            <Link href="/" className="text-sm text-[#F2ECD8]/80 hover:text-white">View marketplace</Link>
-            <SignOutButton className="text-[#F2ECD8]/80 hover:text-white" />
+            <Link href="/" className="hidden text-sm text-[#F2ECD8]/80 hover:text-white md:inline">View marketplace</Link>
+            <div className="hidden md:block"><SignOutButton className="text-[#F2ECD8]/80 hover:text-white" /></div>
+            <MobileMenu signedIn profile={{ role: 'admin' }} tone="dark" links={[{ href: '/', label: 'View marketplace' }]} />
           </div>
         </div>
       </header>

@@ -4,6 +4,7 @@ import { connection } from 'next/server'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { SignOutButton } from '@/components/sign-out-button'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 
 export const instant = false
 
@@ -13,6 +14,7 @@ export default async function MessagesInboxPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth/login?next=%2Fmessages')
 
+  const { data: viewerProfile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
   const { data: participantRows } = await supabase
     .from('conversation_participants')
     .select('conversation_id')
@@ -48,7 +50,7 @@ export default async function MessagesInboxPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F2EC] text-[#202B25]">
-      <header className="bg-[#163A2E] text-[#F2ECD8]"><div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6"><Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link><SignOutButton className="text-[#F2ECD8] hover:text-white" /></div></header>
+      <header className="bg-[#163A2E] text-[#F2ECD8]"><div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6"><Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link><div className="hidden md:block"><SignOutButton className="text-[#F2ECD8] hover:text-white" /></div><MobileMenu signedIn profile={viewerProfile} tone="dark" links={[]} /></div></header>
       <main className="mx-auto max-w-5xl px-4 py-9 sm:px-6">
         <p className="text-xs font-semibold uppercase text-[#A25D49]">Your conversations</p>
         <h1 className="mt-1 text-3xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Messages</h1>

@@ -8,6 +8,7 @@ import { PackageCarousel } from '@/components/package-carousel'
 import type { PackageListing } from '@/lib/supabase/queries'
 import { SignOutButton } from '@/components/sign-out-button'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 import { updateExplorerProfile, type ExplorerActionState } from './actions'
 
 const initialState: ExplorerActionState = {}
@@ -36,11 +37,20 @@ export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProf
       <header className="bg-[#163A2E] text-[#F2ECD8]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
-          <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-4 md:flex">
             <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Explore tours <ArrowRight className="h-4 w-4" /></Link>
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
+          <MobileMenu
+            signedIn
+            profile={{ role: 'explorer' }}
+            tone="dark"
+            links={[
+              { href: '/messages', label: 'Messages' },
+              { href: '/packages', label: 'Explore tours' },
+            ]}
+          />
         </div>
       </header>
 
@@ -80,14 +90,19 @@ export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProf
             <div><p className="text-xs font-semibold uppercase text-[#A25D49]">Picked for your next trip</p><h2 className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour ideas</h2></div>
             <Link href="/packages" className="text-sm font-medium text-[#2E7D5B] hover:underline">Browse all tours</Link>
           </div>
-          <PackageCarousel title="Tour ideas" subtitle={packages.length > 0 ? `${packages.length} tours match your brief` : undefined} showAllLink="/packages">
-            {packages.length ? packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />) : (
+          <PackageCarousel
+            title="Tour ideas"
+            subtitle={packages.length > 0 ? `${packages.length} tours match your brief` : undefined}
+            showAllLink="/packages"
+            emptyState={
               <div className="px-5 py-8 text-center">
                 <p className="rounded-lg border border-dashed border-[#CFCFC4] p-8 text-center text-sm text-[#6A756C] inline-block">
                   Tours will appear here as local guides publish packages.
                 </p>
               </div>
-            )}
+            }
+          >
+            {packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
           </PackageCarousel>
         </section>
 

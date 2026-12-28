@@ -9,6 +9,7 @@ import { SignOutButton } from '@/components/sign-out-button'
 import { createGuideRequest, type AgencyActionState } from './actions'
 import { MetricCard } from '@/components/metric-card'
 import { PackageCarousel } from '@/components/package-carousel'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 
 export type GuideOption = {
   id: string
@@ -65,13 +66,23 @@ export function AgencyDashboard({
       <header className="bg-[#163A2E] text-[#F2ECD8]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-[#F2ECD8]/70 sm:block">Agency workspace</span>
+          <div className="hidden items-center gap-4 md:flex">
+            <span className="text-sm text-[#F2ECD8]/70">Agency workspace</span>
             <Link href="/dashboard/agency/profile" className="text-sm text-[#F2ECD8] hover:text-white">Profile</Link>
             <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             {agency.applicationStatus === 'approved' ? <Link href={`/agencies/${agency.id}`} className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Public profile <ArrowUpRight className="h-4 w-4" /></Link> : <span className="text-sm text-[#F2ECD8]/60">Application {agency.applicationStatus}</span>}
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
+          <MobileMenu
+            signedIn
+            profile={{ role: 'agency' }}
+            tone="dark"
+            links={[
+              { href: '/dashboard/agency/profile', label: 'Profile' },
+              { href: '/messages', label: 'Messages' },
+              ...(agency.applicationStatus === 'approved' ? [{ href: `/agencies/${agency.id}`, label: 'Public profile' }] : []),
+            ]}
+          />
         </div>
       </header>
 
@@ -91,10 +102,11 @@ export function AgencyDashboard({
                 <CreatePackageForm />
               </div>
             </div>
-            <PackageCarousel showAllLink="/packages">
-              {packages.length ? packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />) : (
-                <div className="px-5 py-8 text-center"><MapPin className="mx-auto h-6 w-6 text-[#7D9585]" /><p className="mt-3 font-medium text-[#264B38]">No packages listed yet</p><p className="mt-1 text-sm text-[#677169]">Create an experience for your travelers.</p></div>
-              )}
+            <PackageCarousel
+              showAllLink="/packages"
+              emptyState={<div className="px-5 py-8 text-center"><MapPin className="mx-auto h-6 w-6 text-[#7D9585]" /><p className="mt-3 font-medium text-[#264B38]">No packages listed yet</p><p className="mt-1 text-sm text-[#677169]">Create an experience for your travelers.</p></div>}
+            >
+              {packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />)}
             </PackageCarousel>
           </section>
 

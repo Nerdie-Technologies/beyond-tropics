@@ -2,11 +2,12 @@ import { connection } from 'next/server'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { SignOutButton } from '@/components/sign-out-button'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 import Link from 'next/link'
 
 export const instant = false
 
-export default async function GuestProfilePage({ searchParams }: { searchParams: Promise<{ explorerId?: string }> }) {
+export default async function GuestProfilePage({ params }: { params: Promise<{ explorerId: string }> }) {
   await connection()
   const supabase = await createClient()
   const {
@@ -23,7 +24,7 @@ export default async function GuestProfilePage({ searchParams }: { searchParams:
 
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
-  const { explorerId } = await searchParams
+  const { explorerId } = await params
   if (!explorerId) notFound()
 
   const { data: explorerProfile } = await supabase
@@ -60,11 +61,20 @@ export default async function GuestProfilePage({ searchParams }: { searchParams:
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>
             Beyond Tropics
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-3 md:flex">
             <Link href="/dashboard/tour-guide" className="text-sm text-[#F2ECD8] hover:text-white">Dashboard</Link>
             <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
+          <MobileMenu
+            signedIn
+            profile={{ role: 'tour_guide' }}
+            tone="dark"
+            links={[
+              { href: '/dashboard/tour-guide', label: 'Dashboard' },
+              { href: '/messages', label: 'Messages' },
+            ]}
+          />
         </div>
       </header>
 
