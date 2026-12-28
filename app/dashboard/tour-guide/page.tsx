@@ -25,19 +25,11 @@ export default async function TourGuideDashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, full_name, avatar_url, avatar_path')
+    .select('role')
     .eq('id', user.id)
     .maybeSingle()
 
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
-
-  const { data: guide } = await supabase
-    .from('tour_guides')
-    .select('tg_license_number, badge_languages, employment_type, target_markets, bio, verification_status, average_rating, total_reviews')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!guide) redirect('/onboarding/tour-guide')
 
   const today = new Date().toISOString().slice(0, 10)
   const [packagesResult, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult] = await Promise.all([
@@ -48,7 +40,7 @@ export default async function TourGuideDashboardPage() {
       .order('created_at', { ascending: false }),
     supabase
       .from('bookings')
-      .select('id, package_id, booking_date, num_pax, total_price_rmy, status, payment_status')
+      .select('id, package_id, booking_date, num_pax, total_price_rmy, status, payment_status, explorer_id')
       .eq('tg_id', user.id)
       .gte('booking_date', today)
       .in('status', ['pending', 'confirmed'])
@@ -84,10 +76,39 @@ export default async function TourGuideDashboardPage() {
     itinerary: getItinerary(pkg.itinerary_summary),
   }))
   const packageTitleById = new Map(packages.map((pkg) => [pkg.id, pkg.title]))
-  const bookings = (bookingsResult.data ?? []).map((booking) => ({
-    ...booking,
-    packageTitle: packageTitleById.get(booking.package_id) ?? 'Tour package',
-  }))
+
+  const explorerIds = [...new Set((bookingsResult.data ?? []).map((booking) => booking.explorer_id).filter(Boolean))]
+  const { data: explorerProfiles } = explorerIds.length
+    ? await supabase
+        .from('explorers')
+        .select('id, age, country, travel_style, planned_visit_date, search_destinations, group_type, num_pax')
+        .in('id', explorerIds)
+    : { data: [] as { id: string; age: number | null; country: string | null; travel_style: string | null; planned_visit_date: string | null; search_destinations: string[] | null; group_type: string | null; num_pax: number }[] }
+  const explorerById = new Map((explorerProfiles ?? []).map((e) => [e.id, e]))
+
+  const { data: explorerProfileRows } = explorerIds.length
+    ? await supabase
+        .from('profiles')
+        .select('id, full_name, avatar_url')
+        .in('id', explorerIds)
+    : { data: [] as { id: string; full_name: string | null; avatar_url: string | null }[] }
+  const explorerProfileById = new Map((explorerProfileRows ?? []).map((p) => [p.id, p]))
+
+  const bookings = (bookingsResult.data ?? []).map((booking) => {
+    const explorer = explorerById.get(booking.explorer_id)
+    const explorerProfile = explorerProfileById.get(booking.explorer_id)
+    return {
+      ...booking,
+      explorerId: booking.explorer_id,
+      packageTitle: packageTitleById.get(booking.package_id) ?? 'Tour package',
+      guestName: explorerProfile?.full_name ?? 'Guest',
+      guestAvatarUrl: explorerProfile?.avatar_url ?? null,
+      guestCountry: explorer?.country ?? null,
+      guestTravelStyle: explorer?.travel_style ?? null,
+      guestNumPax: explorer?.num_pax ?? booking.num_pax,
+    }
+  })
+
   const agencyIds = [...new Set((agencyRequestsResult.data ?? []).map((request) => request.agency_id))]
   const { data: agencyProfiles } = agencyIds.length
     ? await supabase.from('tour_agency_public_profiles').select('id, agency_name').in('id', agencyIds)
@@ -99,21 +120,11 @@ export default async function TourGuideDashboardPage() {
     packageTitle: request.package_id ? packageTitleById.get(request.package_id) ?? 'Selected guide package' : null,
   }))
 
+  const totalRevenue = bookings.reduce((sum, b) => sum + Number(b.total_price_rmy), 0)
+  const totalGuests = bookings.reduce((sum, b) => sum + b.num_pax, 0)
+
   return (
     <TourGuideDashboard
-      guide={{
-        name: profile.full_name ?? 'Tour guide',
-        avatarUrl: profile.avatar_url,
-        avatarPath: profile.avatar_path,
-        license: guide.tg_license_number,
-        languages: guide.badge_languages,
-        employment: guide.employment_type,
-        markets: guide.target_markets,
-        bio: guide.bio,
-        verification: guide.verification_status,
-        rating: Number(guide.average_rating),
-        reviewCount: guide.total_reviews,
-      }}
       packages={packages}
       bookings={bookings}
       agencyRequests={agencyRequests}
@@ -124,6 +135,8 @@ export default async function TourGuideDashboardPage() {
         isAvailable: slot.is_available,
       }))}
       today={today}
+      totalRevenue={totalRevenue}
+      totalGuests={totalGuests}
     />
   )
 }

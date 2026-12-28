@@ -153,6 +153,41 @@ export async function setPackageActive(packageId: string, isActive: boolean) {
   revalidatePath('/packages')
 }
 
+export async function setAvailability(availableDate: string, isAvailable: boolean) {
+  const { supabase, guideId } = await requireGuide()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(availableDate)) throw new Error('Invalid date.')
+
+  const parsedDate = new Date(`${availableDate}T00:00:00.000Z`)
+  if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== availableDate) {
+    throw new Error('Invalid date.')
+  }
+
+  const today = new Date().toISOString().slice(0, 10)
+  if (availableDate < today) throw new Error('Past dates cannot be changed.')
+
+  if (!isAvailable) {
+    const { data: booking, error: bookingError } = await supabase
+      .from('bookings')
+      .select('id')
+      .eq('tg_id', guideId)
+      .eq('booking_date', availableDate)
+      .in('status', ['pending', 'confirmed'])
+      .limit(1)
+      .maybeSingle()
+
+    if (bookingError) throw new Error(bookingError.message)
+    if (booking) throw new Error('There is a pending or confirmed booking on this date.')
+  }
+
+  const { error } = await supabase.from('tour_guide_availability').upsert(
+    { tg_id: guideId, available_date: availableDate, is_available: isAvailable },
+    { onConflict: 'tg_id,available_date' },
+  )
+
+  if (error) throw new Error(error.message)
+  revalidatePath('/dashboard/tour-guide')
+}
+
 export async function setAvailabilityBatch(
   changes: { date: string; isAvailable: boolean }[],
 ) {

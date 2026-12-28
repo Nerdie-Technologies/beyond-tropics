@@ -4,12 +4,6 @@ import { createClient } from '@/lib/supabase/server'
 import { AgencyDashboard, type GuideOption, type GuideRequestRow } from './agency-dashboard'
 import type { PackageItem } from '../tour-guide/tour-guide-dashboard'
 
-type ItineraryStop = string | { name?: string; label?: string }
-function getItinerary(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return value.map((stop: ItineraryStop) => typeof stop === 'string' ? stop : stop.name ?? stop.label ?? '').filter(Boolean)
-}
-
 export const instant = false
 
 export default async function AgencyDashboardPage() {
@@ -20,7 +14,7 @@ export default async function AgencyDashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, avatar_url, avatar_path')
+    .select('role')
     .eq('id', user.id)
     .maybeSingle()
   if (profile?.role !== 'agency') redirect('/onboarding')
@@ -67,7 +61,12 @@ export default async function AgencyDashboardPage() {
 
   const packages: PackageItem[] = (packagesResult.data ?? []).map((pkg) => ({
     ...pkg,
-    itinerary: getItinerary(pkg.itinerary_summary),
+    itinerary: (() => {
+      if (!Array.isArray(pkg.itinerary_summary)) return []
+      return pkg.itinerary_summary
+        .map((stop: { name?: string; label?: string } | string) => typeof stop === 'string' ? stop : stop.name ?? stop.label ?? '')
+        .filter(Boolean)
+    })(),
   }))
   const guideOptions: GuideOption[] = (guidesResult.data ?? []).map((guide) => ({
     id: guide.id,
@@ -91,21 +90,22 @@ export default async function AgencyDashboardPage() {
     packageTitle: request.package_id ? packageById.get(request.package_id) ?? 'Selected package' : null,
   }))
 
+  const publishedPackages = packages.filter((pkg) => pkg.is_active).length
+  const pendingRequests = requests.filter((request) => request.status === 'pending').length
+
   return (
     <AgencyDashboard
       agency={{
         id: user.id,
         name: agency.agency_name,
-        registrationNumber: agency.registration_number,
-        bio: agency.company_bio,
-        avatarUrl: profile.avatar_url,
-        avatarPath: profile.avatar_path,
         applicationStatus: agency.application_status,
       }}
       packages={packages}
       guides={guideOptions}
       requests={requests}
       reviews={reviewsResult.data ?? []}
+      publishedPackages={publishedPackages}
+      pendingRequests={pendingRequests}
     />
   )
 }

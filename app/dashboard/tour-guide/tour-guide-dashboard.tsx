@@ -13,13 +13,12 @@ import {
   MapPin,
   Pencil,
   Plus,
-  ShieldCheck,
   Star,
   Trash2,
   Users,
   X,
 } from 'lucide-react'
-import { respondToAgencyGuideRequest, setAvailabilityBatch } from './actions'
+import { respondToAgencyGuideRequest, setAvailability } from './actions'
 import {
   createPackage,
   deletePackage,
@@ -28,7 +27,6 @@ import {
   type DashboardActionState,
 } from '../package-actions'
 import { SignOutButton } from '@/components/sign-out-button'
-import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 
 export type PackageItem = {
   id: string
@@ -44,28 +42,20 @@ export type PackageItem = {
   created_at: string
 }
 
-type Guide = {
-  name: string
-  avatarUrl: string | null
-  avatarPath: string | null
-  license: string
-  languages: string[]
-  employment: string
-  markets: string[]
-  bio: string | null
-  verification: string
-  rating: number
-  reviewCount: number
-}
-
 type Booking = {
   id: string
+  explorerId: string | null
   booking_date: string
   num_pax: number
   total_price_rmy: number
   status: string
   payment_status: string
   packageTitle: string
+  guestName: string
+  guestAvatarUrl: string | null
+  guestCountry: string | null
+  guestTravelStyle: string | null
+  guestNumPax: number
 }
 
 type AgencyRequest = {
@@ -88,7 +78,6 @@ const money = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 0 })
 const shortDate = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short' })
 
 export function TourGuideDashboard({
-  guide,
   packages,
   bookings,
   agencyRequests,
@@ -96,8 +85,9 @@ export function TourGuideDashboard({
   reviews,
   availability,
   today,
+  totalRevenue,
+  totalGuests,
 }: {
-  guide: Guide
   packages: PackageItem[]
   bookings: Booking[]
   agencyRequests: AgencyRequest[]
@@ -105,23 +95,18 @@ export function TourGuideDashboard({
   reviews: Review[]
   availability: Availability[]
   today: string
+  totalRevenue: number
+  totalGuests: number
 }) {
   const activePackages = packages.filter((pkg) => pkg.is_active).length
   const availableDays = availability.filter((slot) => slot.isAvailable).length
   const initialMonth = new Date(`${today}T12:00:00`)
   const [month, setMonth] = useState(new Date(initialMonth.getFullYear(), initialMonth.getMonth(), 1))
-  const [savedDates, setSavedDates] = useState(
+  const [availableDates, setAvailableDates] = useState(
     () => new Map(availability.map((slot) => [slot.date, slot.isAvailable])),
   )
-  const [draftDates, setDraftDates] = useState(
-    () => new Map(availability.map((slot) => [slot.date, slot.isAvailable])),
-  )
-  const [isSavingDates, setIsSavingDates] = useState(false)
   const [calendarError, setCalendarError] = useState('')
   const bookedDates = new Set(reservedDates)
-  const changedDates = [...draftDates.entries()]
-    .filter(([date, isAvailable]) => savedDates.get(date) !== isAvailable)
-    .map(([date, isAvailable]) => ({ date, isAvailable }))
 
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1)
   const gridStart = new Date(month.getFullYear(), month.getMonth(), 1 - firstDay.getDay())
@@ -136,24 +121,15 @@ export function TourGuideDashboard({
   const todayDate = new Date(`${today}T00:00:00`)
   const nextMonthLimit = new Date(todayDate.getFullYear(), todayDate.getMonth() + 12, 1)
 
-  function toggleDate(dateKey: string, isAvailable: boolean) {
-    setCalendarError('')
-    setDraftDates((current) => new Map(current).set(dateKey, isAvailable))
-  }
-
-  async function saveCalendarChanges() {
-    if (!changedDates.length) return
-    setIsSavingDates(true)
+  async function toggleDate(dateKey: string, currentlyAvailable: boolean) {
+    const newAvailable = !currentlyAvailable
+    setAvailableDates((current) => new Map(current).set(dateKey, newAvailable))
     setCalendarError('')
     try {
-      await setAvailabilityBatch(changedDates)
-      const next = new Map(savedDates)
-      for (const change of changedDates) next.set(change.date, change.isAvailable)
-      setSavedDates(next)
+      await setAvailability(dateKey, newAvailable)
     } catch (error) {
+      setAvailableDates((current) => new Map(current).set(dateKey, currentlyAvailable))
       setCalendarError(error instanceof Error ? error.message : 'Could not update this date.')
-    } finally {
-      setIsSavingDates(false)
     }
   }
 
@@ -166,6 +142,7 @@ export function TourGuideDashboard({
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-[#F2ECD8]/70 sm:block">Guide workspace</span>
+            <Link href="/dashboard/tour-guide/profile" className="text-sm text-[#F2ECD8] hover:text-white">Profile</Link>
             <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">
               Marketplace <ExternalLink className="h-3.5 w-3.5" />
@@ -176,171 +153,154 @@ export function TourGuideDashboard({
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
-        <section className="flex flex-col gap-6 border-b border-[#C7C4B8] pb-7 sm:flex-row sm:items-center">
-          <ProfilePhotoManager name={guide.name} avatarUrl={guide.avatarUrl} avatarPath={guide.avatarPath} />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase text-[#62776A]">Tour guide profile</p>
-            <div className="mt-1 flex flex-wrap items-center gap-2.5">
-              <h1 className="text-3xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>{guide.name}</h1>
-              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${guide.verification === 'verified' ? 'bg-[#DCE9DF] text-[#215A3F]' : 'bg-[#F7E9C9] text-[#805E19]'}`}>
-                <ShieldCheck className="h-3.5 w-3.5" /> {guide.verification === 'verified' ? 'Verified' : 'Verification pending'}
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-[#59645D]">License {guide.license} <span className="px-1.5 text-[#B0AA9D]">/</span> {guide.employment.replace('_', ' ')}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {guide.languages.map((language) => <span key={language} className="border border-[#BFC9BF] px-2 py-1 text-xs text-[#34483A]">{language}</span>)}
-              {guide.markets.map((market) => <span key={market} className="border border-[#D7B3A7] px-2 py-1 text-xs text-[#8F5140]">{market}</span>)}
-            </div>
-          </div>
-          <div className="flex items-center gap-3 sm:justify-end">
-            <div className="text-right">
-              <p className="flex items-center justify-end gap-1.5 text-2xl font-semibold text-[#163A2E]">
-                <Star className="h-5 w-5 fill-[#E17B54] text-[#E17B54]" /> {guide.rating.toFixed(1)}
-              </p>
-              <p className="mt-1 text-sm text-[#68716A]">{guide.reviewCount} guest reviews</p>
-            </div>
-            <div className="flex -space-x-2" aria-label={`${Math.min(reviews.length, 3)} recent guest reviews`}>
-              {reviews.slice(0, 3).map((review, index) => (
-                <span key={review.id} className={`grid h-9 w-9 place-items-center rounded-full border-2 border-[#F4F2EC] text-xs font-semibold text-white ${['bg-[#3F7A68]', 'bg-[#C46B50]', 'bg-[#657E9A]'][index]}`} aria-hidden="true">G</span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {guide.bio && <p className="max-w-3xl py-5 text-sm leading-6 text-[#4E5B52]">{guide.bio}</p>}
-
-        <section className="grid grid-cols-2 divide-x divide-[#D5D2C7] border-b border-[#D5D2C7] py-5 sm:grid-cols-4">
+        <section className="grid grid-cols-2 divide-x divide-[#D5D2C7] border-b border-[#D5D2C7] py-5 sm:grid-cols-6">
           <Metric label="Packages" value={packages.length} detail={`${activePackages} published`} />
           <Metric label="Upcoming bookings" value={bookings.length} detail={bookings[0] ? `Next ${shortDate.format(new Date(`${bookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'} />
           <Metric label="Available dates" value={availableDays} detail="Marked on calendar" />
-          <Metric label="Guest rating" value={`${guide.rating.toFixed(1)} / 5`} detail={`${guide.reviewCount} reviews`} />
+          <Metric label="Total revenue" value={`RM ${money.format(totalRevenue)}`} detail="From upcoming bookings" />
+          <Metric label="Total guests" value={totalGuests} detail="Across upcoming bookings" />
+          <Metric label="Guest reviews" value={reviews.length} detail="Recent feedback" />
         </section>
 
-        <div className="grid gap-8 pt-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.8fr)]">
-          <section aria-labelledby="packages-title" className="order-2 lg:order-1">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase text-[#A25D49]">Your listings</p>
-                <h2 id="packages-title" className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour packages</h2>
-              </div>
-              <CreatePackageForm />
-            </div>
-            <div className="divide-y divide-[#CFCFC4] border-y border-[#CFCFC4]">
-              {packages.length ? packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />) : (
-                <div className="py-12 text-center">
-                  <MapPin className="mx-auto h-6 w-6 text-[#7D9585]" />
-                  <p className="mt-3 font-medium text-[#264B38]">No packages listed yet</p>
-                  <p className="mt-1 text-sm text-[#677169]">Create your first experience to start building your listing.</p>
-                </div>
-              )}
-            </div>
-          </section>
-
-          <aside className="order-1 space-y-8 lg:order-2">
-            <section aria-labelledby="availability-title" className="border border-[#CFCFC4] bg-white">
-              <div className="flex items-start justify-between gap-3 border-b border-[#E1E0D9] px-4 py-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase text-[#62776A]">Schedule</p>
-                  <h2 id="availability-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Availability</h2>
-                </div>
-                <CalendarDays className="mt-1 h-5 w-5 text-[#C46B50]" />
-              </div>
-              <div className="p-4">
-                <div className="mb-4 flex items-center justify-between">
-                  <button
-                    type="button"
-                    aria-label="Previous month"
-                    disabled={month.getFullYear() === todayDate.getFullYear() && month.getMonth() === todayDate.getMonth()}
-                    onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-                    className="grid h-9 w-9 place-items-center border border-[#D6D8D0] text-[#284A36] hover:bg-[#F1F4EF] disabled:opacity-30"
-                  ><ArrowLeft className="h-4 w-4" /></button>
-                  <h3 className="font-medium text-[#263B2E]">{new Intl.DateTimeFormat('en-MY', { month: 'long', year: 'numeric' }).format(month)}</h3>
-                  <button
-                    type="button"
-                    aria-label="Next month"
-                    disabled={month >= nextMonthLimit}
-                    onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-                    className="grid h-9 w-9 place-items-center border border-[#D6D8D0] text-[#284A36] hover:bg-[#F1F4EF] disabled:opacity-30"
-                  ><ArrowRight className="h-4 w-4" /></button>
-                </div>
-                <div className="grid grid-cols-7 gap-1 text-center">
-                  {WEEKDAYS.map((day) => <span key={day} className="py-1 text-xs font-medium text-[#7B827A]">{day}</span>)}
-                  {dates.map(({ key, date, inMonth }) => {
-                    const available = draftDates.get(key) === true
-                    const booked = bookedDates.has(key)
-                    const past = key < today
-                    const stateClass = booked
-                      ? 'bg-[#F2DED6] text-[#9A4D3B]'
-                      : available
-                        ? 'bg-[#2E7D5B] font-semibold text-white'
-                        : 'bg-[#F2F1EB] text-[#34453A] hover:bg-[#E3E9E1]'
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        disabled={!inMonth || past || booked || isSavingDates}
-                        title={booked ? 'Reserved by a booking' : available ? 'Available, select to close' : 'Unavailable, select to open'}
-                        aria-label={`${new Intl.DateTimeFormat('en-MY', { dateStyle: 'full' }).format(date)}${booked ? ', booked' : available ? ', available' : ', unavailable'}`}
-                        aria-pressed={available}
-                        onClick={() => void toggleDate(key, !available)}
-                        className={`relative aspect-square min-h-9 text-sm transition-colors ${inMonth ? stateClass : 'invisible'} ${past ? 'opacity-35' : ''} disabled:cursor-not-allowed`}
-                      >{date.getDate()}</button>
-                    )
-                  })}
-                </div>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E5E3DC] pt-3 text-xs text-[#59645D]">
-                  <Legend color="bg-[#2E7D5B]" label="Available" />
-                  <Legend color="bg-[#F2F1EB] border border-[#D9D9D0]" label="Closed" />
-                  <Legend color="bg-[#F2DED6]" label="Booked" />
-                </div>
-                {changedDates.length > 0 && <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E5E3DC] pt-3"><p className="text-xs text-[#69746B]">{changedDates.length} date{changedDates.length === 1 ? '' : 's'} changed</p><div className="flex gap-2"><button type="button" disabled={isSavingDates} onClick={() => setDraftDates(new Map(savedDates))} className="h-9 border border-[#CFD4CC] px-3 text-xs font-medium text-[#425349] disabled:opacity-50">Undo</button><button type="button" disabled={isSavingDates} onClick={() => void saveCalendarChanges()} className="h-9 bg-[#163A2E] px-3 text-xs font-medium text-white hover:bg-[#27573F] disabled:opacity-50">{isSavingDates ? 'Saving…' : 'Save dates'}</button></div></div>}
-                {calendarError && <p role="alert" className="mt-3 text-sm text-[#A43A2E]">{calendarError}</p>}
-                <p className="mt-3 text-xs leading-5 text-[#747A72]">Choose open dates for guests to request. Dates with pending or confirmed bookings stay reserved.</p>
-              </div>
-            </section>
-
-            <section aria-labelledby="bookings-title">
-              <div className="mb-3 flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase text-[#62776A]">Coming up</p>
-                  <h2 id="bookings-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Bookings</h2>
-                </div>
-                <span className="text-sm text-[#69746B]">{bookings.length} upcoming</span>
-              </div>
-              {bookings.length ? (
-                <div className="divide-y divide-[#D5D2C7] border-y border-[#D5D2C7]">
-                  {bookings.slice(0, 5).map((booking) => (
-                    <div key={booking.id} className="flex items-center justify-between gap-3 py-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#263B2E]">{booking.packageTitle}</p>
-                        <p className="mt-1 text-xs text-[#737A73]">{shortDate.format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
-                      </div>
-                      <span className={`shrink-0 text-xs capitalize ${booking.status === 'confirmed' ? 'text-[#2E7D5B]' : 'text-[#A25D49]'}`}>{booking.status}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="border-y border-[#D5D2C7] py-6 text-sm text-[#747A72]">New booking requests will appear here.</p>}
-            </section>
-
-            <section aria-labelledby="agency-requests-title">
-              <div className="mb-3"><p className="text-xs font-semibold uppercase text-[#A25D49]">Agency coordination</p><h2 id="agency-requests-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2></div>
-              {agencyRequests.length ? <div className="divide-y divide-[#D5D2C7] border-y border-[#D5D2C7]">{agencyRequests.map((request) => <article key={request.id} className="py-4"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-medium text-[#263B2E]">{request.agencyName}{request.packageTitle ? ` · ${request.packageTitle}` : ''}</p><p className="mt-1 text-xs text-[#737A73]">{shortDate.format(new Date(`${request.start_date}T12:00:00`))} – {shortDate.format(new Date(`${request.end_date}T12:00:00`))} · {request.guest_count} guests</p>{request.offered_rate_rmy !== null && <p className="mt-1 text-xs text-[#737A73]">Offered RM {money.format(request.offered_rate_rmy)}</p>}{request.message && <p className="mt-2 text-sm text-[#536157]">{request.message}</p>}</div></div><div className="mt-3 flex gap-2"><form action={respondToAgencyGuideRequest.bind(null, request.id, 'accepted')}><button type="submit" className="inline-flex h-8 items-center gap-1.5 bg-[#2E7D5B] px-3 text-xs font-medium text-white hover:bg-[#245F47]"><Check className="h-3.5 w-3.5" />Accept</button></form><form action={respondToAgencyGuideRequest.bind(null, request.id, 'declined')}><button type="submit" className="h-8 border border-[#D8BDB5] px-3 text-xs font-medium text-[#A34738] hover:bg-[#FBF0EC]">Decline</button></form></div></article>)}</div> : <p className="border-y border-[#D5D2C7] py-6 text-sm text-[#747A72]">Agency booking requests will appear here.</p>}
-            </section>
-          </aside>
-        </div>
-
-        <section aria-labelledby="reviews-title" className="mt-10 border-t border-[#C7C4B8] pt-7">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase text-[#A25D49]">Explorer feedback</p>
-              <h2 id="reviews-title" className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Recent reviews</h2>
-            </div>
-            <p className="text-sm text-[#69746B]">{guide.reviewCount} total reviews</p>
+        <section className="mt-8 border border-[#CFCFC4] bg-white">
+          <div className="border-b border-[#E1E0D9] px-5 py-4">
+            <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-[#C46B50]" /><h2 className="font-semibold text-[#163A2E]">Availability calendar</h2></div>
+            <p className="mt-1 text-sm text-[#1C2420]">Mark open dates for guests to request. Dates with bookings stay reserved.</p>
           </div>
-          {reviews.length ? (
-            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {reviews.map((review, index) => (
-                <article key={review.id} className="border-t-2 bg-white px-4 py-4" style={{ borderColor: ['#2E7D5B', '#C46B50', '#637A92'][index % 3] }}>
+          <div className="p-4">
+            <div className="mb-4 flex items-center justify-between">
+              <button
+                type="button"
+                aria-label="Previous month"
+                disabled={month.getFullYear() === todayDate.getFullYear() && month.getMonth() === todayDate.getMonth()}
+                onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
+                className="grid h-9 w-9 place-items-center border border-[#D6D8D0] text-[#284A36] hover:bg-[#F1F4EF] disabled:opacity-30"
+              ><ArrowLeft className="h-4 w-4" /></button>
+              <h3 className="font-medium text-[#263B2E]">{new Intl.DateTimeFormat('en-MY', { month: 'long', year: 'numeric' }).format(month)}</h3>
+              <button
+                type="button"
+                aria-label="Next month"
+                disabled={month >= nextMonthLimit}
+                onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
+                className="grid h-9 w-9 place-items-center border border-[#D6D8D0] text-[#284A36] hover:bg-[#F1F4EF] disabled:opacity-30"
+              ><ArrowRight className="h-4 w-4" /></button>
+            </div>
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {WEEKDAYS.map((day) => <span key={day} className="py-1 text-xs font-medium text-[#7B827A]">{day}</span>)}
+              {dates.map(({ key, date, inMonth }) => {
+                const available = availableDates.get(key) === true
+                const booked = bookedDates.has(key)
+                const past = key < today
+                const stateClass = booked
+                  ? 'bg-[#F2DED6] text-[#9A4D3B]'
+                  : available
+                    ? 'bg-[#2E7D5B] font-semibold text-white'
+                    : 'bg-[#F2F1EB] text-[#34453A] hover:bg-[#E3E9E1]'
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={!inMonth || past || booked}
+                    title={booked ? 'Reserved by a booking' : available ? 'Available, select to close' : 'Unavailable, select to open'}
+                    aria-label={`${new Intl.DateTimeFormat('en-MY', { dateStyle: 'full' }).format(date)}${booked ? ', booked' : available ? ', available' : ', unavailable'}`}
+                    aria-pressed={available}
+                    onClick={() => void toggleDate(key, available)}
+                    className={`relative aspect-square min-h-9 text-sm transition-colors ${inMonth ? stateClass : 'invisible'} ${past ? 'opacity-35' : ''}`}
+                  >{date.getDate()}</button>
+                )
+              })}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E5E3DC] pt-3 text-xs text-[#59645D]">
+              <Legend color="bg-[#2E7D5B]" label="Available" />
+              <Legend color="bg-[#F2F1EB] border border-[#D9D9D0]" label="Closed" />
+              <Legend color="bg-[#F2DED6]" label="Booked" />
+            </div>
+            {calendarError && <p role="alert" className="mt-3 text-sm text-[#A43A2E]">{calendarError}</p>}
+          </div>
+        </section>
+
+        <section aria-labelledby="bookings-title" className="mt-8 border border-[#CFCFC4] bg-white">
+          <div className="border-b border-[#E1E0D9] px-5 py-4">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase text-[#62776A]">Coming up</p>
+                <h2 id="bookings-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Bookings</h2>
+              </div>
+              <span className="text-sm text-[#69746B]">{bookings.length} upcoming</span>
+            </div>
+          </div>
+          <div className="divide-y divide-[#D5D2C7] border-y border-[#D5D2C7]">
+            {bookings.length ? (
+              bookings.slice(0, 5).map((booking) => (
+                <div key={booking.id} className="flex items-center justify-between gap-3 py-4 px-5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-[#263B2E]">{booking.packageTitle}</p>
+                    <p className="mt-1 text-xs text-[#737A73]">{shortDate.format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
+                    <Link
+                      href={`/dashboard/tour-guide/guests/${booking.explorerId}`}
+                      className="mt-1 inline-flex items-center gap-1 text-xs text-[#2E7D5B] hover:underline"
+                    >
+                      View guest <Users className="h-3 w-3" />
+                    </Link>
+                  </div>
+                  <span className={`shrink-0 text-xs capitalize ${booking.status === 'confirmed' ? 'text-[#2E7D5B]' : 'text-[#A25D49]'}`}>{booking.status}</span>
+                </div>
+              ))
+            ) : <div className="px-5 py-8 text-center text-sm text-[#747A72]">New booking requests will appear here.</div>}
+          </div>
+        </section>
+
+        <section aria-labelledby="agency-requests-title" className="mt-8 border border-[#CFCFC4] bg-white">
+          <div className="border-b border-[#E1E0D9] px-5 py-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase text-[#A25D49]">Agency coordination</p>
+                <h2 id="agency-requests-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2>
+              </div>
+            </div>
+          </div>
+          <div className="divide-y divide-[#D5D2C7] border-y border-[#D5D2C7]">
+            {agencyRequests.length ? (
+              agencyRequests.map((request) => (
+                <article key={request.id} className="py-4 px-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-[#263B2E]">{request.agencyName}{request.packageTitle ? ` · ${request.packageTitle}` : ''}</p>
+                      <p className="mt-1 text-xs text-[#737A73]">{shortDate.format(new Date(`${request.start_date}T12:00:00`))} – {shortDate.format(new Date(`${request.end_date}T12:00:00`))} · {request.guest_count} guests</p>
+                      {request.offered_rate_rmy !== null && <p className="mt-1 text-xs text-[#737A73]">Offered RM {money.format(request.offered_rate_rmy)}</p>}
+                      {request.message && <p className="mt-2 text-sm text-[#536157]">{request.message}</p>}
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <form action={respondToAgencyGuideRequest.bind(null, request.id, 'accepted')}>
+                        <button type="submit" className="inline-flex h-8 items-center gap-1.5 bg-[#2E7D5B] px-3 text-xs font-medium text-white hover:bg-[#245F47]"><Check className="h-3.5 w-3.5" />Accept</button>
+                      </form>
+                      <form action={respondToAgencyGuideRequest.bind(null, request.id, 'declined')}>
+                        <button type="submit" className="h-8 border border-[#D8BDB5] px-3 text-xs font-medium text-[#A34738] hover:bg-[#FBF0EC]">Decline</button>
+                      </form>
+                    </div>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <div className="px-5 py-8 text-center text-sm text-[#747A72]">Agency booking requests will appear here.</div>
+            )}
+          </div>
+        </section>
+
+        <section aria-labelledby="reviews-title" className="mt-8 border-t border-[#C7C4B8] pt-7 border-[#CFCFC4] bg-white">
+          <div className="px-5 py-4 border-b border-[#E1E0D9]">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase text-[#A25D49]">Explorer feedback</p>
+                <h2 id="reviews-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Recent reviews</h2>
+              </div>
+              <p className="text-sm text-[#69746B]">{reviews.length} total reviews</p>
+            </div>
+          </div>
+          <div className="divide-y divide-[#D5D2C7]">
+            {reviews.length ? (
+              reviews.map((review, index) => (
+                <article key={review.id} className="px-5 py-4" style={{ borderColor: ['#2E7D5B', '#C46B50', '#637A92'][index % 3] }}>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-medium text-[#304339]">Guest review</span>
                     <span className="flex items-center gap-1 text-sm font-medium text-[#80562E]"><Star className="h-4 w-4 fill-[#E17B54] text-[#E17B54]" /> {review.rating}/5</span>
@@ -348,9 +308,32 @@ export function TourGuideDashboard({
                   <p className="mt-3 min-h-10 text-sm leading-5 text-[#4D5951]">{review.comment || 'This guest left a rating without a written comment.'}</p>
                   <p className="mt-3 text-xs text-[#878A82]">{shortDate.format(new Date(review.created_at))}</p>
                 </article>
-              ))}
+              ))
+            ) : (
+              <div className="px-5 py-8 text-center text-sm text-[#747A72]">Your guest reviews will appear here after completed tours.</div>
+            )}
+          </div>
+        </section>
+
+        <section aria-labelledby="packages-title" className="mt-8 border border-[#CFCFC4] bg-white">
+          <div className="border-b border-[#E1E0D9] px-5 py-4">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase text-[#A25D49]">Your listings</p>
+                <h2 id="packages-title" className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour packages</h2>
+              </div>
+              <CreatePackageForm />
             </div>
-          ) : <p className="mt-4 border-y border-[#D5D2C7] py-8 text-sm text-[#747A72]">Your guest reviews will appear here after completed tours.</p>}
+          </div>
+          <div className="divide-y divide-[#CFCFC4] border-y border-[#D5D2C7]">
+            {packages.length ? packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />) : (
+              <div className="px-5 py-8 text-center">
+                <MapPin className="mx-auto h-6 w-6 text-[#7D9585]" />
+                <p className="mt-3 font-medium text-[#264B38]">No packages listed yet</p>
+                <p className="mt-1 text-sm text-[#677169]">Create your first experience to start building your listing.</p>
+              </div>
+            )}
+          </div>
         </section>
       </main>
     </div>
