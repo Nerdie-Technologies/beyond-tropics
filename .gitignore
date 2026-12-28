@@ -21,3 +21,6 @@ supabase/.temp
 supabase/migrations/008_fix_pgcrypto_function_schema.sql
 .gitignore
 supabase/migrations/001_initial_schema.sql
+supabase/migrations/013_admin_moderation_and_account_status.sql
+supabase/migrations/014_booking_group_chat_and_profile_photos.sql
+supabase/migrations/013_admin_moderation_and_account_status.sql

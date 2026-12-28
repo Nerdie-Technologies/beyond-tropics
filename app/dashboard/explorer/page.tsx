@@ -14,7 +14,7 @@ export default async function ExplorerDashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, full_name, phone, avatar_url')
+    .select('role, full_name, phone, avatar_url, avatar_path')
     .eq('id', user.id)
     .maybeSingle()
   if (profile?.role !== 'explorer') redirect('/onboarding')
@@ -33,6 +33,7 @@ export default async function ExplorerDashboardPage() {
         name: profile.full_name ?? '',
         phone: profile.phone ?? '',
         avatarUrl: profile.avatar_url,
+        avatarPath: profile.avatar_path,
         ...explorer,
         destinations: explorer.search_destinations.join(', '),
         age: explorer.age ?? 0,

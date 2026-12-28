@@ -27,40 +27,56 @@ grant execute on function public.is_account_active() to anon, authenticated;
 
 -- Restrictive policies layer on top of each table's ownership policies.
 drop policy if exists account_status_gate on public.profiles;
+drop policy if exists account_status_read_gate on public.profiles;
+drop policy if exists account_status_insert_gate on public.profiles;
+drop policy if exists account_status_update_gate on public.profiles;
+drop policy if exists account_status_delete_gate on public.profiles;
 create policy account_status_read_gate on public.profiles as restrictive
   for select to authenticated using (id = auth.uid() or public.is_admin());
 create policy account_status_insert_gate on public.profiles as restrictive
-  for insert to authenticated with check (public.is_admin() or public.is_account_active());
+  for insert to authenticated with check (
+    public.is_admin()
+    or (id = auth.uid() and account_status = 'active')
+  );
 create policy account_status_update_gate on public.profiles as restrictive
   for update to authenticated
   using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
 create policy account_status_delete_gate on public.profiles as restrictive
   for delete to authenticated using (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.tour_guides;
 create policy account_status_gate on public.tour_guides as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.explorers;
 create policy account_status_gate on public.explorers as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.tour_packages;
 create policy account_status_gate on public.tour_packages as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.bookings;
 create policy account_status_gate on public.bookings as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.reviews;
 create policy account_status_gate on public.reviews as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.tour_guide_availability;
 create policy account_status_gate on public.tour_guide_availability as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.agencies;
 create policy account_status_gate on public.agencies as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.agency_recommendations;
 create policy account_status_gate on public.agency_recommendations as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
+drop policy if exists account_status_gate on public.agency_guide_requests;
 create policy account_status_gate on public.agency_guide_requests as restrictive
   for all to authenticated using (public.is_admin() or public.is_account_active())
   with check (public.is_admin() or public.is_account_active());
@@ -137,6 +153,7 @@ revoke all on function public.is_public_tour_package_owner(uuid, uuid) from publ
 grant execute on function public.is_public_tour_package_owner(uuid, uuid) to anon, authenticated;
 
 drop policy if exists "tour_packages_select_active_or_owner_or_admin" on public.tour_packages;
+drop policy if exists "tour_packages_select_active_verified_owner_or_admin" on public.tour_packages;
 create policy "tour_packages_select_active_verified_owner_or_admin"
   on public.tour_packages for select
   using (
@@ -149,6 +166,7 @@ create policy "tour_packages_select_active_verified_owner_or_admin"
 -- Only approved agencies can create guide requests. Existing ownership checks
 -- still limit each request to its agency and addressed guide.
 drop policy if exists "agency_guide_requests_insert_agency" on public.agency_guide_requests;
+drop policy if exists "agency_guide_requests_insert_approved_agency" on public.agency_guide_requests;
 create policy "agency_guide_requests_insert_approved_agency"
   on public.agency_guide_requests for insert
   with check (

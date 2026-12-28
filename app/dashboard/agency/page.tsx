@@ -20,7 +20,7 @@ export default async function AgencyDashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, avatar_url')
+    .select('role, avatar_url, avatar_path')
     .eq('id', user.id)
     .maybeSingle()
   if (profile?.role !== 'agency') redirect('/onboarding')
@@ -99,6 +99,7 @@ export default async function AgencyDashboardPage() {
         registrationNumber: agency.registration_number,
         bio: agency.company_bio,
         avatarUrl: profile.avatar_url,
+        avatarPath: profile.avatar_path,
         applicationStatus: agency.application_status,
       }}
       packages={packages}

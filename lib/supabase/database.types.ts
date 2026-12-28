@@ -19,6 +19,7 @@ export type Database = {
           role: UserRole
           full_name: string | null
           avatar_url: string | null
+          avatar_path: string | null
           phone: string | null
           account_status: AccountStatus
           status_reason: string | null
@@ -160,7 +161,8 @@ export type Database = {
           id: string
           package_id: string
           explorer_id: string
-          tg_id: string
+          tg_id: string | null
+          agency_id: string | null
           booking_date: string
           num_pax: number
           total_price_rmy: number
@@ -174,11 +176,28 @@ export type Database = {
         Insert: Partial<Database['public']['Tables']['bookings']['Row']> & {
           package_id: string
           explorer_id: string
-          tg_id: string
           booking_date: string
           num_pax: number
         }
         Update: Partial<Database['public']['Tables']['bookings']['Row']>
+        Relationships: []
+      }
+      conversations: {
+        Row: { id: string; booking_id: string; title: string; created_by: string; created_at: string; updated_at: string }
+        Insert: Partial<Database['public']['Tables']['conversations']['Row']> & { booking_id: string; created_by: string }
+        Update: Partial<Database['public']['Tables']['conversations']['Row']>
+        Relationships: []
+      }
+      conversation_participants: {
+        Row: { conversation_id: string; user_id: string; participant_role: 'explorer' | 'tour_guide' | 'agency'; joined_at: string }
+        Insert: { conversation_id: string; user_id: string; participant_role: 'explorer' | 'tour_guide' | 'agency'; joined_at?: string }
+        Update: Partial<Database['public']['Tables']['conversation_participants']['Row']>
+        Relationships: []
+      }
+      messages: {
+        Row: { id: string; conversation_id: string; sender_id: string; body: string; created_at: string }
+        Insert: { conversation_id: string; sender_id: string; body: string; id?: string; created_at?: string }
+        Update: Partial<Database['public']['Tables']['messages']['Row']>
         Relationships: []
       }
       reviews: {
@@ -279,6 +298,18 @@ export type Database = {
       respond_to_agency_guide_request: {
         Args: { p_request_id: string; p_response: 'accepted' | 'declined' }
         Returns: undefined
+      }
+      create_guest_booking: {
+        Args: { p_package_id: string; p_booking_date: string; p_num_pax: number }
+        Returns: string
+      }
+      add_booking_group_guest: {
+        Args: { p_conversation_id: string; p_guest_email: string }
+        Returns: undefined
+      }
+      is_conversation_participant: {
+        Args: { p_conversation_id: string; p_user_id: string }
+        Returns: boolean
       }
     }
   }

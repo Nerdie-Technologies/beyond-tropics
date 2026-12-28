@@ -28,6 +28,7 @@ import {
   type DashboardActionState,
 } from '../package-actions'
 import { SignOutButton } from '@/components/sign-out-button'
+import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 
 export type PackageItem = {
   id: string
@@ -46,6 +47,7 @@ export type PackageItem = {
 type Guide = {
   name: string
   avatarUrl: string | null
+  avatarPath: string | null
   license: string
   languages: string[]
   employment: string
@@ -150,6 +152,7 @@ export function TourGuideDashboard({
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-[#F2ECD8]/70 sm:block">Guide workspace</span>
+            <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">
               Marketplace <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -160,7 +163,7 @@ export function TourGuideDashboard({
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
         <section className="flex flex-col gap-6 border-b border-[#C7C4B8] pb-7 sm:flex-row sm:items-center">
-          <Avatar name={guide.name} src={guide.avatarUrl} size="large" />
+          <ProfilePhotoManager name={guide.name} avatarUrl={guide.avatarUrl} avatarPath={guide.avatarPath} />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase text-[#62776A]">Tour guide profile</p>
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
@@ -441,15 +444,6 @@ function Field({ label, htmlFor, className = '', children }: { label: string; ht
 function ActionMessage({ state }: { state: DashboardActionState }) {
   if (!state.error && !state.success) return null
   return <p role={state.error ? 'alert' : 'status'} className={`text-sm ${state.error ? 'text-[#A43A2E]' : 'text-[#2E7D5B]'}`}>{state.error ?? state.success}</p>
-}
-
-function Avatar({ name, src, size = 'regular' }: { name: string; src: string | null; size?: 'regular' | 'large' }) {
-  const sizeClass = size === 'large' ? 'h-20 w-20 text-2xl' : 'h-10 w-10 text-sm'
-  if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={`${name} profile`} className={`${sizeClass} shrink-0 rounded-full bg-[#D8E0D7] object-cover`} />
-  }
-  return <span aria-hidden="true" className={`${sizeClass} grid shrink-0 place-items-center rounded-full bg-[#3F7560] font-semibold text-white`}>{name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span>
 }
 
 function Metric({ label, value, detail }: { label: string; value: string | number; detail: string }) {

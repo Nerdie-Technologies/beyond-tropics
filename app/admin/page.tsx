@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { Ban, Building2, Check, PauseCircle, ShieldCheck, TrendingUp, UserCheck, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { SignOutButton } from '@/components/sign-out-button'
+import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import { setAgencyApplicationStatus, setGuideVerificationStatus, setUserAccountStatus } from './actions'
 
 export const instant = false
@@ -19,7 +20,7 @@ export default async function AdminDashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, full_name, avatar_url, avatar_path')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -83,6 +84,7 @@ export default async function AdminDashboardPage() {
             <h1 className="text-lg font-semibold">Beyond Tropics</h1>
           </div>
           <div className="flex items-center gap-4">
+            <ProfilePhotoManager name={profile?.full_name ?? user.email ?? 'Admin'} avatarUrl={profile?.avatar_url ?? null} avatarPath={profile?.avatar_path ?? null} />
             <Link href="/" className="text-sm text-[#F2ECD8]/80 hover:text-white">View marketplace</Link>
             <SignOutButton className="text-[#F2ECD8]/80 hover:text-white" />
           </div>

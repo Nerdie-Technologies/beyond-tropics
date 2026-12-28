@@ -6,6 +6,7 @@ import { ArrowRight, Compass, MapPin, Pencil, Users } from 'lucide-react'
 import { PackageCard } from '@/components/package-card'
 import type { PackageListing } from '@/lib/supabase/queries'
 import { SignOutButton } from '@/components/sign-out-button'
+import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import { updateExplorerProfile, type ExplorerActionState } from './actions'
 
 const initialState: ExplorerActionState = {}
@@ -14,6 +15,7 @@ type ExplorerProfile = {
   name: string
   phone: string
   avatarUrl: string | null
+  avatarPath: string | null
   age: number
   country: string
   travelStyle: string
@@ -34,6 +36,7 @@ export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProf
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
           <div className="flex items-center gap-4">
+            <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Explore tours <ArrowRight className="h-4 w-4" /></Link>
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
@@ -42,7 +45,7 @@ export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProf
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-11">
         <section className="flex flex-col gap-5 border-b border-[#C7C4B8] pb-7 sm:flex-row sm:items-center">
-          <Avatar name={profile.name} src={profile.avatarUrl} />
+          <ProfilePhotoManager name={profile.name} avatarUrl={profile.avatarUrl} avatarPath={profile.avatarPath} />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase text-[#A25D49]">Guest profile</p>
             <h1 className="mt-1 text-3xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>{profile.name}</h1>
@@ -99,7 +102,6 @@ function ProfileEditor({ profile }: { profile: ExplorerProfile }) {
       <form action={formAction} className="grid gap-3 border-t border-[#E1E0D9] px-4 py-4 sm:grid-cols-2">
         <Field label="Name" name="fullName" required defaultValue={profile.name} />
         <Field label="Phone" name="phone" required defaultValue={profile.phone} />
-        <Field label="Profile image URL" name="avatarUrl" type="url" defaultValue={profile.avatarUrl ?? ''} />
         <Field label="Country" name="country" required defaultValue={profile.country} />
         <Field label="Age" name="age" type="number" required defaultValue={profile.age} />
         <label className="space-y-1 text-xs font-medium text-[#425349]">Travel style<select name="travelStyle" defaultValue={profile.travelStyle} className={inputClass}><option value="solo">Solo</option><option value="group">Group</option><option value="family">Family</option><option value="couple">Couple</option></select></label>
@@ -126,14 +128,6 @@ function Field({ label, name, defaultValue, type = 'text', required, min, max, p
 
 function BriefItem({ label, value }: { label: string; value: string }) {
   return <div className="border-b border-[#E0DDD3] px-3 py-3 first:pl-0 sm:odd:pl-0"><p className="text-xs text-[#848980]">{label}</p><p className="mt-1 text-sm font-medium text-[#34483A]">{value}</p></div>
-}
-
-function Avatar({ name, src }: { name: string; src: string | null }) {
-  if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={`${name} profile`} className="h-20 w-20 shrink-0 rounded-full bg-[#D8E0D7] object-cover" />
-  }
-  return <span aria-hidden="true" className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-[#3F7560] text-2xl font-semibold text-white">{name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'G'}</span>
 }
 
 function capitalize(value: string) { return value.charAt(0).toUpperCase() + value.slice(1) }

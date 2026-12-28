@@ -2,7 +2,6 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { explorerSchema } from '@/lib/validations/onboarding'
 
@@ -41,11 +40,9 @@ export async function updateExplorerProfile(
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors }
 
   const data = parsed.data
-  const avatarUrl = z.union([z.literal(''), z.string().url()]).safeParse(formData.get('avatarUrl') ?? '')
-  if (!avatarUrl.success) return { fieldErrors: { avatarUrl: ['Enter a valid image URL.'] } }
   const { error: profileError } = await supabase
     .from('profiles')
-    .update({ full_name: data.fullName, phone: data.phone, avatar_url: avatarUrl.data || null })
+    .update({ full_name: data.fullName, phone: data.phone })
     .eq('id', user.id)
   if (profileError) return { error: profileError.message }
 

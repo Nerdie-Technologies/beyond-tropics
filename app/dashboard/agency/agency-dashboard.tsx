@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { ArrowUpRight, MapPin, Pencil, Star } from 'lucide-react'
 import { CreatePackageForm, PackageManagerItem, type PackageItem } from '../tour-guide/tour-guide-dashboard'
 import { SignOutButton } from '@/components/sign-out-button'
+import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import { createGuideRequest, updateAgencyProfile, type AgencyActionState } from './actions'
 
 export type GuideOption = {
@@ -34,7 +35,7 @@ export type GuideRequestRow = {
 }
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string }
-type Agency = { id: string; name: string; registrationNumber: string | null; bio: string; avatarUrl: string | null; applicationStatus: 'pending' | 'approved' | 'rejected' }
+type Agency = { id: string; name: string; registrationNumber: string | null; bio: string; avatarUrl: string | null; avatarPath: string | null; applicationStatus: 'pending' | 'approved' | 'rejected' }
 const initialState: AgencyActionState = {}
 const dateFormatter = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -63,6 +64,7 @@ export function AgencyDashboard({
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-[#F2ECD8]/70 sm:block">Agency workspace</span>
+            <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             {agency.applicationStatus === 'approved' ? <Link href={`/agencies/${agency.id}`} className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Public profile <ArrowUpRight className="h-4 w-4" /></Link> : <span className="text-sm text-[#F2ECD8]/60">Application {agency.applicationStatus}</span>}
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
@@ -71,7 +73,7 @@ export function AgencyDashboard({
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
         <section className="flex flex-col gap-5 border-b border-[#C7C4B8] pb-7 sm:flex-row sm:items-center">
-          <Avatar name={agency.name} src={agency.avatarUrl} />
+          <ProfilePhotoManager name={agency.name} avatarUrl={agency.avatarUrl} avatarPath={agency.avatarPath} />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase text-[#A25D49]">Agency profile</p>
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
@@ -174,7 +176,6 @@ function AgencyProfileEditor({ agency }: { agency: Agency }) {
       <form action={formAction} className="absolute right-0 z-10 mt-2 w-[min(90vw,440px)] space-y-3 border border-[#CFCFC4] bg-white p-4 shadow-xl">
         <label className="block space-y-1 text-xs font-medium text-[#425349]">Agency name<input name="agencyName" required minLength={2} maxLength={120} defaultValue={agency.name} className={inputClass} /></label>
         <label className="block space-y-1 text-xs font-medium text-[#425349]">Registration number<input name="registrationNumber" maxLength={80} defaultValue={agency.registrationNumber ?? ''} className={inputClass} /></label>
-        <label className="block space-y-1 text-xs font-medium text-[#425349]">Logo/profile image URL<input name="avatarUrl" type="url" defaultValue={agency.avatarUrl ?? ''} className={inputClass} /></label>
         <label className="block space-y-1 text-xs font-medium text-[#425349]">Company bio<textarea name="companyBio" maxLength={1200} rows={4} defaultValue={agency.bio} className={inputClass} /></label>
         {state.error && <p role="alert" className="text-sm text-[#A43A2E]">{state.error}</p>}
         {state.success && <p role="status" className="text-sm text-[#2E7D5B]">{state.success}</p>}

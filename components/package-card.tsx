@@ -106,6 +106,9 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
             <p className="text-xs text-[#1C2420]/60">Hosted by {pkg.guideName}</p>
           )
         )}
+        <Link href={`/bookings/new?packageId=${pkg.id}`} className="mt-1 inline-flex h-9 items-center justify-center bg-[#163A2E] px-4 text-sm font-medium text-[#F2ECD8] hover:bg-[#27573F]">
+          Request booking
+        </Link>
       </div>
     </article>
   )
