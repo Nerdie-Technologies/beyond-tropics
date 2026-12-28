@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { TropicalMotif } from '@/components/tropical-motif'
 import { PackageCard } from '@/components/package-card'
 import { getFeaturedPackages } from '@/lib/supabase/queries'
+import { PackageSearch } from '@/components/package-search'
 
 export const instant = false
 
@@ -48,23 +49,7 @@ export default async function HomePage() {
               kampung hikes in Pahang.
             </p>
 
-            <form
-              action="/packages"
-              className="mt-8 flex max-w-xl flex-col gap-2 rounded-lg border border-[#F2ECD8]/15 bg-[#F2ECD8]/5 p-2 sm:flex-row"
-            >
-              <input
-                name="q"
-                type="text"
-                placeholder="Search a destination or activity"
-                className="flex-1 rounded-md border-0 bg-[#F2ECD8] px-4 py-2.5 text-[#1C2420] placeholder:text-[#1C2420]/50 focus:outline-none focus:ring-2 focus:ring-[#F0624A]"
-              />
-              <button
-                type="submit"
-                className="rounded-md bg-[#F0624A] px-6 py-2.5 font-medium text-white hover:bg-[#d8543e]"
-              >
-                Search tours
-              </button>
-            </form>
+            <PackageSearch />
           </div>
 
           <div className="hidden items-center justify-center md:flex">
@@ -121,12 +106,10 @@ export default async function HomePage() {
               List your packages, manage bookings, and get paid out — once your TG license is verified.
             </p>
           </div>
-          <Link
-            href="/auth/signup"
-            className="rounded-md bg-[#163A2E] px-6 py-3 font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]"
-          >
-            Become a guide
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/auth/signup" className="rounded-md bg-[#163A2E] px-6 py-3 font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]">Become a guide</Link>
+            <Link href="/auth/signup" className="rounded-md border border-[#163A2E] px-6 py-3 font-medium text-[#163A2E] hover:bg-[#163A2E]/5">Register as an agency</Link>
+          </div>
         </div>
       </section>
 

@@ -5,6 +5,7 @@ import { useActionState } from 'react'
 import { useState } from 'react'
 import { ArrowUpRight, MapPin, Pencil, Star } from 'lucide-react'
 import { CreatePackageForm, PackageManagerItem, type PackageItem } from '../tour-guide/tour-guide-dashboard'
+import { SignOutButton } from '@/components/sign-out-button'
 import { createGuideRequest, updateAgencyProfile, type AgencyActionState } from './actions'
 
 export type GuideOption = {
@@ -33,7 +34,7 @@ export type GuideRequestRow = {
 }
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string }
-type Agency = { id: string; name: string; registrationNumber: string | null; bio: string; avatarUrl: string | null }
+type Agency = { id: string; name: string; registrationNumber: string | null; bio: string; avatarUrl: string | null; applicationStatus: 'pending' | 'approved' | 'rejected' }
 const initialState: AgencyActionState = {}
 const dateFormatter = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -62,7 +63,8 @@ export function AgencyDashboard({
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-[#F2ECD8]/70 sm:block">Agency workspace</span>
-            <Link href={`/agencies/${agency.id}`} className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Public profile <ArrowUpRight className="h-4 w-4" /></Link>
+            {agency.applicationStatus === 'approved' ? <Link href={`/agencies/${agency.id}`} className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Public profile <ArrowUpRight className="h-4 w-4" /></Link> : <span className="text-sm text-[#F2ECD8]/60">Application {agency.applicationStatus}</span>}
+            <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
         </div>
       </header>
@@ -74,6 +76,7 @@ export function AgencyDashboard({
             <p className="text-xs font-semibold uppercase text-[#A25D49]">Agency profile</p>
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <h1 className="text-3xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>{agency.name}</h1>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${agency.applicationStatus === 'approved' ? 'bg-[#DCE9DF] text-[#215A3F]' : agency.applicationStatus === 'rejected' ? 'bg-[#F5DDDA] text-[#943F32]' : 'bg-[#F7E9C9] text-[#805E19]'}`}>Application {agency.applicationStatus}</span>
             </div>
             <p className="mt-2 text-sm text-[#59645D]">{agency.registrationNumber ? `Registration ${agency.registrationNumber}` : 'Business registration not added'}</p>
             {agency.bio && <p className="mt-3 max-w-3xl text-sm leading-6 text-[#59645D]">{agency.bio}</p>}
@@ -110,7 +113,7 @@ export function AgencyDashboard({
               </div>
               {guides.length ? (
                 <div className="divide-y divide-[#D5D2C7] border-y border-[#D5D2C7]">
-                  {visibleGuides.slice(0, 10).map((guide) => <GuideCard key={guide.id} guide={guide} />)}
+                  {visibleGuides.slice(0, 10).map((guide) => <GuideCard key={guide.id} guide={guide} canBook={agency.applicationStatus === 'approved'} />)}
                   {!visibleGuides.length && <p className="py-8 text-sm text-[#747A72]">No guides match your search.</p>}
                 </div>
               ) : <p className="border-y border-[#D5D2C7] py-8 text-sm text-[#747A72]">No verified guides are available yet.</p>}
@@ -132,7 +135,7 @@ export function AgencyDashboard({
   )
 }
 
-function GuideCard({ guide }: { guide: GuideOption }) {
+function GuideCard({ guide, canBook }: { guide: GuideOption; canBook: boolean }) {
   const [state, formAction, isPending] = useActionState(createGuideRequest, initialState)
   const [open, setOpen] = useState(false)
   return (
@@ -144,7 +147,7 @@ function GuideCard({ guide }: { guide: GuideOption }) {
           <p className="mt-1 text-xs text-[#6D766E]">{guide.languages.join(' · ') || 'Languages not listed'}</p>
           {guide.packages.length > 0 && <p className="mt-1 text-xs text-[#6D766E]">{guide.packages.length} active {guide.packages.length === 1 ? 'package' : 'packages'}</p>}
         </div>
-        <button type="button" onClick={() => setOpen((value) => !value)} className="inline-flex h-9 shrink-0 items-center gap-1.5 bg-[#2E7D5B] px-3 text-sm font-medium text-white hover:bg-[#245F47]">{open ? 'Close' : 'Request'}</button>
+        <button type="button" disabled={!canBook} onClick={() => setOpen((value) => !value)} title={canBook ? 'Request this guide' : 'Agency approval is required'} className="inline-flex h-9 shrink-0 items-center gap-1.5 bg-[#2E7D5B] px-3 text-sm font-medium text-white hover:bg-[#245F47] disabled:cursor-not-allowed disabled:bg-[#929A93]">{open ? 'Close' : canBook ? 'Request' : 'Pending approval'}</button>
       </div>
       {open && <form action={formAction} className="mt-4 grid gap-3 border-l-2 border-[#8FAE91] pl-4 sm:grid-cols-2">
         <input type="hidden" name="guideId" value={guide.id} />

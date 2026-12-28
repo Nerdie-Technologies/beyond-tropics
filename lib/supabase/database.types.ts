@@ -7,6 +7,8 @@ export type VerificationStatus = 'pending' | 'verified' | 'rejected'
 export type TravelStyle = 'solo' | 'group' | 'family' | 'couple'
 export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled'
 export type PaymentStatus = 'unpaid' | 'paid' | 'refunded'
+export type AccountStatus = 'active' | 'suspended' | 'banned'
+export type AgencyApplicationStatus = 'pending' | 'approved' | 'rejected'
 
 export type Database = {
   public: {
@@ -18,6 +20,9 @@ export type Database = {
           full_name: string | null
           avatar_url: string | null
           phone: string | null
+          account_status: AccountStatus
+          status_reason: string | null
+          status_updated_at: string
           created_at: string
           updated_at: string
         }
@@ -112,6 +117,7 @@ export type Database = {
           agency_name: string
           registration_number: string | null
           company_bio: string
+          application_status: AgencyApplicationStatus
           created_at: string
           updated_at: string
         }
@@ -264,6 +270,11 @@ export type Database = {
       set_tour_guide_verification_status: {
         Args: { p_guide_id: string; p_status: 'verified' | 'rejected' }
         Returns: undefined
+      }
+      is_account_active: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_public_tour_package_owner: {
+        Args: { p_tg_id: string | null; p_agency_id: string | null }
+        Returns: boolean
       }
       respond_to_agency_guide_request: {
         Args: { p_request_id: string; p_response: 'accepted' | 'declined' }

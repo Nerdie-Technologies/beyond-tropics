@@ -27,7 +27,7 @@ export default async function AgencyDashboardPage() {
 
   const { data: agency } = await supabase
     .from('agencies')
-    .select('agency_name, registration_number, company_bio')
+    .select('agency_name, registration_number, company_bio, application_status')
     .eq('id', user.id)
     .maybeSingle()
   if (!agency) redirect('/onboarding/agency')
@@ -99,6 +99,7 @@ export default async function AgencyDashboardPage() {
         registrationNumber: agency.registration_number,
         bio: agency.company_bio,
         avatarUrl: profile.avatar_url,
+        applicationStatus: agency.application_status,
       }}
       packages={packages}
       guides={guideOptions}

@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { SignOutButton } from '@/components/sign-out-button'
 
 const NAV_LINKS = [
   { href: '/packages', label: 'Explore tours' },
   { href: '/auth/signup', label: 'Become a guide' },
+  { href: '/auth/signup', label: 'Register an agency' },
 ]
 
 export async function SiteHeader() {
@@ -35,12 +37,10 @@ export async function SiteHeader() {
 
         <div className="flex items-center gap-3">
           {user ? (
-            <Link
-              href="/onboarding"
-              className="rounded-md bg-[#163A2E] px-4 py-2 text-sm font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]"
-            >
-              My account
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/onboarding" className="rounded-md bg-[#163A2E] px-4 py-2 text-sm font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]">My account</Link>
+              <SignOutButton className="text-[#1C2420]/75 hover:text-[#163A2E]" />
+            </div>
           ) : (
             <>
               <Link href="/auth/login" className="hidden text-sm font-medium text-[#1C2420] hover:text-[#2E7D5B] sm:block">

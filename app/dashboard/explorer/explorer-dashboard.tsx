@@ -5,6 +5,7 @@ import { useActionState } from 'react'
 import { ArrowRight, Compass, MapPin, Pencil, Users } from 'lucide-react'
 import { PackageCard } from '@/components/package-card'
 import type { PackageListing } from '@/lib/supabase/queries'
+import { SignOutButton } from '@/components/sign-out-button'
 import { updateExplorerProfile, type ExplorerActionState } from './actions'
 
 const initialState: ExplorerActionState = {}
@@ -32,7 +33,10 @@ export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProf
       <header className="bg-[#163A2E] text-[#F2ECD8]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
-          <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Explore tours <ArrowRight className="h-4 w-4" /></Link>
+          <div className="flex items-center gap-4">
+            <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Explore tours <ArrowRight className="h-4 w-4" /></Link>
+            <SignOutButton className="text-[#F2ECD8] hover:text-white" />
+          </div>
         </div>
       </header>
 

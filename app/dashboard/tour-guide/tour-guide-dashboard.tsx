@@ -27,6 +27,7 @@ import {
   updatePackage,
   type DashboardActionState,
 } from '../package-actions'
+import { SignOutButton } from '@/components/sign-out-button'
 
 export type PackageItem = {
   id: string
@@ -152,6 +153,7 @@ export function TourGuideDashboard({
             <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">
               Marketplace <ExternalLink className="h-3.5 w-3.5" />
             </Link>
+            <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
         </div>
       </header>

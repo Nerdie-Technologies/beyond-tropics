@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Routes that don't require a signed-in user.
-const PUBLIC_ROUTES = ['/', '/packages']
+const PUBLIC_ROUTES = ['/', '/packages', '/api/search', '/auth/logout', '/account-status']
 const AUTH_ROUTES = ['/auth/login', '/auth/signup', '/auth/callback']
 
 function isPublicPath(pathname: string) {
@@ -46,6 +46,21 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const { pathname } = request.nextUrl
+
+  if (user && pathname !== '/auth/logout' && pathname !== '/account-status') {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('account_status')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (profile?.account_status && profile.account_status !== 'active') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/account-status'
+      url.searchParams.set('status', profile.account_status)
+      return NextResponse.redirect(url)
+    }
+  }
 
   if (!user && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone()
