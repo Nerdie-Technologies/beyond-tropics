@@ -1,6 +1,7 @@
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { PackageCard } from '@/components/package-card'
+import { PackageCarousel } from '@/components/package-carousel'
 import { PackageFilters } from '@/components/package-filters'
 import { getFilteredPackages, getDistinctLocations } from '@/lib/supabase/queries'
 
@@ -64,17 +65,20 @@ export default async function ExplorerDiscoveryPage({ searchParams }: { searchPa
             }}
           />
 
-          {packages.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="min-w-0">
+            <PackageCarousel
+              title="Tours"
+              emptyState={
+                <div className="flex items-center justify-center p-10 text-center text-sm text-[#1C2420]/60">
+                  No tours match your filters yet. Try widening your price range or clearing a filter.
+                </div>
+              }
+            >
               {packages.map((pkg) => (
                 <PackageCard key={pkg.id} pkg={pkg} />
               ))}
-            </div>
-          ) : (
-            <div className="flex items-center justify-center rounded-lg border border-dashed border-[#D9C79C] p-10 text-center text-sm text-[#1C2420]/60">
-              No tours match your filters yet. Try widening your price range or clearing a filter.
-            </div>
-          )}
+            </PackageCarousel>
+          </div>
         </div>
       </div>
 
