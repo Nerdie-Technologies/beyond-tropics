@@ -3,11 +3,10 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { useState } from 'react'
-import { ArrowUpRight, MapPin, Pencil, Star } from 'lucide-react'
+import { ArrowUpRight, MapPin, Star } from 'lucide-react'
 import { CreatePackageForm, PackageManagerItem, type PackageItem } from '../tour-guide/tour-guide-dashboard'
 import { SignOutButton } from '@/components/sign-out-button'
-import { ProfilePhotoManager } from '@/components/profile-photo-manager'
-import { createGuideRequest, updateAgencyProfile, type AgencyActionState } from './actions'
+import { createGuideRequest, type AgencyActionState } from './actions'
 
 export type GuideOption = {
   id: string
@@ -35,7 +34,7 @@ export type GuideRequestRow = {
 }
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string }
-type Agency = { id: string; name: string; registrationNumber: string | null; bio: string; avatarUrl: string | null; avatarPath: string | null; applicationStatus: 'pending' | 'approved' | 'rejected' }
+type Agency = { id: string; name: string; applicationStatus: 'pending' | 'approved' | 'rejected' }
 const initialState: AgencyActionState = {}
 const dateFormatter = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -45,15 +44,17 @@ export function AgencyDashboard({
   guides,
   requests,
   reviews,
+  publishedPackages,
+  pendingRequests,
 }: {
   agency: Agency
   packages: PackageItem[]
   guides: GuideOption[]
   requests: GuideRequestRow[]
   reviews: Review[]
+  publishedPackages: number
+  pendingRequests: number
 }) {
-  const published = packages.filter((pkg) => pkg.is_active).length
-  const pendingRequests = requests.filter((request) => request.status === 'pending').length
   const [query, setQuery] = useState('')
   const visibleGuides = guides.filter((guide) => `${guide.name} ${guide.languages.join(' ')}`.toLowerCase().includes(query.toLowerCase()))
 
@@ -64,6 +65,7 @@ export function AgencyDashboard({
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-[#F2ECD8]/70 sm:block">Agency workspace</span>
+            <Link href="/dashboard/agency/profile" className="text-sm text-[#F2ECD8] hover:text-white">Profile</Link>
             <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             {agency.applicationStatus === 'approved' ? <Link href={`/agencies/${agency.id}`} className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Public profile <ArrowUpRight className="h-4 w-4" /></Link> : <span className="text-sm text-[#F2ECD8]/60">Application {agency.applicationStatus}</span>}
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
@@ -72,22 +74,8 @@ export function AgencyDashboard({
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
-        <section className="flex flex-col gap-5 border-b border-[#C7C4B8] pb-7 sm:flex-row sm:items-center">
-          <ProfilePhotoManager name={agency.name} avatarUrl={agency.avatarUrl} avatarPath={agency.avatarPath} />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase text-[#A25D49]">Agency profile</p>
-            <div className="mt-1 flex flex-wrap items-center gap-2.5">
-              <h1 className="text-3xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>{agency.name}</h1>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${agency.applicationStatus === 'approved' ? 'bg-[#DCE9DF] text-[#215A3F]' : agency.applicationStatus === 'rejected' ? 'bg-[#F5DDDA] text-[#943F32]' : 'bg-[#F7E9C9] text-[#805E19]'}`}>Application {agency.applicationStatus}</span>
-            </div>
-            <p className="mt-2 text-sm text-[#59645D]">{agency.registrationNumber ? `Registration ${agency.registrationNumber}` : 'Business registration not added'}</p>
-            {agency.bio && <p className="mt-3 max-w-3xl text-sm leading-6 text-[#59645D]">{agency.bio}</p>}
-          </div>
-          <AgencyProfileEditor agency={agency} />
-        </section>
-
-        <section className="grid grid-cols-2 divide-x divide-[#D5D2C7] border-b border-[#D5D2C7] py-5 sm:grid-cols-4">
-          <Metric label="Packages" value={packages.length} detail={`${published} published`} />
+        <section className="grid grid-cols-2 divide-x divide-[#D5D2C7] border-b border-[#D5D2C7] py-5 sm:grid-cols-6">
+          <Metric label="Packages" value={packages.length} detail={`${publishedPackages} published`} />
           <Metric label="Guide requests" value={requests.length} detail={`${pendingRequests} waiting for a response`} />
           <Metric label="Guide network" value={guides.length} detail="Verified guides" />
           <Metric label="Reviews" value={reviews.length} detail="Recent guest feedback" />
@@ -122,7 +110,7 @@ export function AgencyDashboard({
             </section>
 
             <section aria-labelledby="requests-title">
-              <div className="mb-3"><p className="text-xs font-semibold uppercase text-[#62776A]">Coordination</p><h2 id="requests-title" className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2></div>
+              <div className="mb-3"><p className="text-xs font-semibold uppercase text-[#62776A]">Coordination</p><h2 id="requests-title" className="mt-1 text-xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2></div>
               {requests.length ? <div className="divide-y divide-[#D5D2C7] border-y border-[#D5D2C7]">{requests.map((request) => <RequestRow key={request.id} request={request} />)}</div> : <p className="border-y border-[#D5D2C7] py-6 text-sm text-[#747A72]">Requests you send will be tracked here.</p>}
             </section>
           </div>
@@ -165,23 +153,6 @@ function GuideCard({ guide, canBook }: { guide: GuideOption; canBook: boolean })
         <button type="submit" disabled={isPending} className="h-9 justify-self-start bg-[#163A2E] px-4 text-sm font-medium text-white hover:bg-[#27573F] disabled:opacity-50 sm:col-span-2">{isPending ? 'Sending…' : 'Send guide request'}</button>
       </form>}
     </article>
-  )
-}
-
-function AgencyProfileEditor({ agency }: { agency: Agency }) {
-  const [state, formAction, isPending] = useActionState(updateAgencyProfile, initialState)
-  return (
-    <details className="group relative shrink-0">
-      <summary className="inline-flex h-9 cursor-pointer list-none items-center gap-1.5 border border-[#C7CFC6] px-3 text-sm font-medium text-[#385040] hover:bg-[#E9EEE8] [&::-webkit-details-marker]:hidden"><Pencil className="h-3.5 w-3.5" />Edit profile</summary>
-      <form action={formAction} className="absolute right-0 z-10 mt-2 w-[min(90vw,440px)] space-y-3 border border-[#CFCFC4] bg-white p-4 shadow-xl">
-        <label className="block space-y-1 text-xs font-medium text-[#425349]">Agency name<input name="agencyName" required minLength={2} maxLength={120} defaultValue={agency.name} className={inputClass} /></label>
-        <label className="block space-y-1 text-xs font-medium text-[#425349]">Registration number<input name="registrationNumber" maxLength={80} defaultValue={agency.registrationNumber ?? ''} className={inputClass} /></label>
-        <label className="block space-y-1 text-xs font-medium text-[#425349]">Company bio<textarea name="companyBio" maxLength={1200} rows={4} defaultValue={agency.bio} className={inputClass} /></label>
-        {state.error && <p role="alert" className="text-sm text-[#A43A2E]">{state.error}</p>}
-        {state.success && <p role="status" className="text-sm text-[#2E7D5B]">{state.success}</p>}
-        <button type="submit" disabled={isPending} className="h-9 bg-[#163A2E] px-4 text-sm font-medium text-white hover:bg-[#27573F] disabled:opacity-50">{isPending ? 'Saving…' : 'Save profile'}</button>
-      </form>
-    </details>
   )
 }
 
