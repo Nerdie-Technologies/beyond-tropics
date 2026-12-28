@@ -123,20 +123,50 @@ export default async function TourGuideDashboardPage() {
   const totalRevenue = bookings.reduce((sum, b) => sum + Number(b.total_price_rmy), 0)
   const totalGuests = bookings.reduce((sum, b) => sum + b.num_pax, 0)
 
+  const availability = (availabilityResult.data ?? []).map((slot) => ({
+    date: slot.available_date,
+    isAvailable: slot.is_available,
+  }))
+  const reviews = reviewsResult.data ?? []
+
+  const last7Days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - 6 + i)
+    return d.toISOString().slice(0, 10)
+  })
+
+  const dailyRevenue = last7Days.map((date) =>
+    bookings
+      .filter((b) => b.booking_date === date)
+      .reduce((sum, b) => sum + Number(b.total_price_rmy), 0)
+  )
+  const dailyBookings = last7Days.map((date) =>
+    bookings.filter((b) => b.booking_date === date).length
+  )
+  const dailyAvailable = last7Days.map((date) =>
+    availability.filter((a) => a.date === date && a.isAvailable).length ? 1 : 0
+  )
+  const dailyReviews = last7Days.map((date) =>
+    reviews.filter((r) => r.created_at.startsWith(date)).length
+  )
+
   return (
     <TourGuideDashboard
       packages={packages}
       bookings={bookings}
       agencyRequests={agencyRequests}
       reservedDates={[...new Set((reservedDatesResult.data ?? []).map((booking) => booking.booking_date))]}
-      reviews={reviewsResult.data ?? []}
-      availability={(availabilityResult.data ?? []).map((slot) => ({
-        date: slot.available_date,
-        isAvailable: slot.is_available,
-      }))}
+      reviews={reviews}
+      availability={availability}
       today={today}
       totalRevenue={totalRevenue}
       totalGuests={totalGuests}
+      sparklines={{
+        revenue: dailyRevenue,
+        bookings: dailyBookings,
+        available: dailyAvailable,
+        reviews: dailyReviews,
+      }}
     />
   )
 }
