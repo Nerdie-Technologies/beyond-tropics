@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { Compass, Users } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { SignOutButton } from '@/components/sign-out-button'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 import Link from 'next/link'
 
 export const instant = false
@@ -39,12 +40,22 @@ export default async function ExplorerProfilePage() {
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>
             Beyond Tropics
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-4 md:flex">
             <Link href="/dashboard/explorer" className="text-sm text-[#F2ECD8] hover:text-white">Dashboard</Link>
             <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Explore tours <Compass className="h-4 w-4" /></Link>
             <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
+          <MobileMenu
+            signedIn
+            profile={{ role: 'explorer' }}
+            tone="dark"
+            links={[
+              { href: '/dashboard/explorer', label: 'Dashboard' },
+              { href: '/packages', label: 'Explore tours' },
+              { href: '/messages', label: 'Messages' },
+            ]}
+          />
         </div>
       </header>
 

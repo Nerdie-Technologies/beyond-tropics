@@ -2,46 +2,56 @@
 
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import React, { Children, useCallback, useRef, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { Children, isValidElement, useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 
 type PackageCarouselProps = {
-  children: ReactNode
+  /** One child per tour package (a PackageCard, a PackageManagerItem, …). */
+  children?: ReactNode
   title?: string
   subtitle?: string
   showAllLink?: string
+  /** Shown full width, without the arrows, when there are no packages. */
+  emptyState?: ReactNode
 }
 
-export function PackageCarousel({ children, title, subtitle, showAllLink }: PackageCarouselProps) {
+/**
+ * The horizontal tour-package carousel first built for the landing page's
+ * "Featured tours". Every place that lists tour packages uses this one
+ * component so they all look and behave the same.
+ *
+ * Each child is wrapped in its own snap slot, so any card component works
+ * without having to accept a className.
+ */
+export function PackageCarousel({ children, title, subtitle, showAllLink, emptyState }: PackageCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(true)
+  const items = Children.toArray(children)
+  const hasItems = items.length > 0
 
-  const scrollBy = useCallback((delta: number) => {
-    const el = scrollRef.current
-    if (!el) return
-    el.scrollBy({ left: delta, behavior: 'smooth' })
-    setTimeout(() => {
-      const el2 = scrollRef.current
-      if (!el2) return
-      setAtStart(el2.scrollLeft <= 0)
-      setAtEnd(el2.scrollLeft >= el2.scrollWidth - el2.clientWidth - 10)
-    }, 300)
-  }, [])
-
-  const handleScroll = useCallback(() => {
+  const updateEdges = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
     setAtStart(el.scrollLeft <= 0)
     setAtEnd(el.scrollLeft >= el.scrollWidth - el.clientWidth - 10)
   }, [])
 
-  const snapped = Children.map(children, (child) => {
-    if (!React.isValidElement(child)) return child
-    return React.cloneElement(child as ReactElement<{ className?: string }>, {
-      className: `snap-start shrink-0 w-[calc(100%-2rem)] xl:w-[calc(25%-1rem)] ${(child as ReactElement<{ className?: string }>).props.className ?? ''}`
-    })
-  })
+  // Work out whether the arrows should be enabled as soon as the carousel is
+  // laid out, and again whenever its size changes.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => updateEdges())
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [updateEdges, hasItems])
+
+  const scrollBy = useCallback((direction: 1 | -1) => {
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollBy({ left: direction * Math.max(280, el.clientWidth * 0.8), behavior: 'smooth' })
+  }, [])
 
   return (
     <section className="border border-[#CFCFC4] bg-white/40 backdrop-blur-sm">
@@ -58,31 +68,49 @@ export function PackageCarousel({ children, title, subtitle, showAllLink }: Pack
           )}
         </div>
       )}
-      <div className="px-4 py-4 overflow-x-auto scrollbar-hide snap-x sm:px-5" onScroll={handleScroll}>
-        <div ref={scrollRef} className="flex gap-4 min-w-[calc(100%-2rem)] sm:min-w-[calc(100%-3rem)] snap-mandatory">
-          {snapped}
-        </div>
-      </div>
-      <div className="flex items-center justify-between px-4 py-2 sm:px-5 bg-[#F2F1EB]/40 backdrop-blur-sm">
-        <button
-          onClick={() => scrollBy(-320)}
-          disabled={atStart}
-          className={`p-2 rounded-md text-sm font-medium transition-colors ${
-            atStart ? 'text-[#A7AAA3] bg-[#F2F1EB] cursor-not-allowed' : 'text-[#163A2E] bg-white border border-[#CFD4CC] hover:bg-[#163A2E] hover:text-white'
-          }`}
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <button
-          onClick={() => scrollBy(320)}
-          disabled={atEnd}
-          className={`p-2 rounded-md text-sm font-medium transition-colors ${
-            atEnd ? 'text-[#A7AAA3] bg-[#F2F1EB] cursor-not-allowed' : 'text-[#163A2E] bg-white border border-[#CFD4CC] hover:bg-[#163A2E] hover:text-white'
-          }`}
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
-      </div>
+      {hasItems ? (
+        <>
+          <div
+            ref={scrollRef}
+            onScroll={updateEdges}
+            className="px-4 py-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory sm:px-5"
+          >
+            <div className="flex gap-4">
+              {items.map((item, index) => (
+                <div key={isValidElement(item) && item.key !== null ? item.key : index} className="flex snap-start shrink-0 w-[85%] max-w-[20rem] sm:w-72">
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center justify-between px-4 py-2 sm:px-5 bg-[#F2F1EB]/40 backdrop-blur-sm">
+            <button
+              type="button"
+              aria-label="Previous tours"
+              onClick={() => scrollBy(-1)}
+              disabled={atStart}
+              className={`p-2 rounded-md text-sm font-medium transition-colors ${
+                atStart ? 'text-[#A7AAA3] bg-[#F2F1EB] cursor-not-allowed' : 'text-[#163A2E] bg-white border border-[#CFD4CC] hover:bg-[#163A2E] hover:text-white'
+              }`}
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next tours"
+              onClick={() => scrollBy(1)}
+              disabled={atEnd}
+              className={`p-2 rounded-md text-sm font-medium transition-colors ${
+                atEnd ? 'text-[#A7AAA3] bg-[#F2F1EB] cursor-not-allowed' : 'text-[#163A2E] bg-white border border-[#CFD4CC] hover:bg-[#163A2E] hover:text-white'
+              }`}
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        </>
+      ) : (
+        emptyState ?? null
+      )}
     </section>
   )
 }

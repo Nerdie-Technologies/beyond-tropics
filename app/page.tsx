@@ -79,14 +79,15 @@ export default async function HomePage() {
           title="Featured tours"
           subtitle={featured.length > 0 ? `${featured.length} tours match your filters` : undefined}
           showAllLink="/packages"
-        >
-          {featured.length > 0 ? featured.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />) : (
+          emptyState={
             <div className="px-5 py-8 text-center">
               <p className="rounded-lg border border-dashed border-[#D9C79C] p-8 text-center text-sm text-[#1C2420]/60 inline-block">
                 No tours are listed yet. Once a verified guide publishes a package, it shows up here.
               </p>
             </div>
-          )}
+          }
+        >
+          {featured.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
         </PackageCarousel>
       </section>
 

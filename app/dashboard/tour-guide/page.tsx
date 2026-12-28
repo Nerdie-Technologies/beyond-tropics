@@ -81,9 +81,9 @@ export default async function TourGuideDashboardPage() {
   const { data: explorerProfiles } = explorerIds.length
     ? await supabase
         .from('explorers')
-        .select('id, age, country, travel_style, planned_visit_date, search_destinations, group_type, num_pax')
+        .select('id, age, country, travel_style, planned_visit_date, search_destinations, group_type, group_age_range, dietary_requirements, special_requirements, budget_per_person_rmy, num_pax')
         .in('id', explorerIds)
-    : { data: [] as { id: string; age: number | null; country: string | null; travel_style: string | null; planned_visit_date: string | null; search_destinations: string[] | null; group_type: string | null; num_pax: number }[] }
+    : { data: [] as { id: string; age: number | null; country: string | null; travel_style: string | null; planned_visit_date: string | null; search_destinations: string[] | null; group_type: string | null; group_age_range: string | null; dietary_requirements: string | null; special_requirements: string | null; budget_per_person_rmy: number | null; num_pax: number }[] }
   const explorerById = new Map((explorerProfiles ?? []).map((e) => [e.id, e]))
 
   const { data: explorerProfileRows } = explorerIds.length
@@ -93,6 +93,24 @@ export default async function TourGuideDashboardPage() {
         .in('id', explorerIds)
     : { data: [] as { id: string; full_name: string | null; avatar_url: string | null }[] }
   const explorerProfileById = new Map((explorerProfileRows ?? []).map((p) => [p.id, p]))
+
+  // Extra details for the "View guest" popup. Each lookup is separate so a
+  // failure here never affects the bookings list itself.
+  const { data: explorerPhoneRows } = explorerIds.length
+    ? await supabase.from('profiles').select('id, phone').in('id', explorerIds)
+    : { data: [] as { id: string; phone: string | null }[] }
+  const explorerPhoneById = new Map((explorerPhoneRows ?? []).map((p) => [p.id, p.phone]))
+
+  const bookingIds = (bookingsResult.data ?? []).map((booking) => booking.id)
+  const { data: conversationRows } = bookingIds.length
+    ? await supabase.from('conversations').select('id, booking_id').in('booking_id', bookingIds)
+    : { data: [] as { id: string; booking_id: string }[] }
+  const conversationIdByBooking = new Map((conversationRows ?? []).map((c) => [c.booking_id, c.id]))
+  const conversationIds = (conversationRows ?? []).map((c) => c.id)
+  const { data: agencyParticipantRows } = conversationIds.length
+    ? await supabase.from('conversation_participants').select('conversation_id').in('conversation_id', conversationIds).eq('participant_role', 'agency')
+    : { data: [] as { conversation_id: string }[] }
+  const conversationsWithAgency = new Set((agencyParticipantRows ?? []).map((row) => row.conversation_id))
 
   const bookings = (bookingsResult.data ?? []).map((booking) => {
     const explorer = explorerById.get(booking.explorer_id)
@@ -106,6 +124,19 @@ export default async function TourGuideDashboardPage() {
       guestCountry: explorer?.country ?? null,
       guestTravelStyle: explorer?.travel_style ?? null,
       guestNumPax: explorer?.num_pax ?? booking.num_pax,
+      guest: {
+        age: explorer?.age ?? null,
+        phone: explorerPhoneById.get(booking.explorer_id) ?? null,
+        plannedVisitDate: explorer?.planned_visit_date ?? null,
+        destinations: explorer?.search_destinations ?? [],
+        groupType: explorer?.group_type ?? null,
+        groupAgeRange: explorer?.group_age_range ?? null,
+        dietary: explorer?.dietary_requirements ?? null,
+        specialRequirements: explorer?.special_requirements ?? null,
+        budgetPerPerson: explorer?.budget_per_person_rmy ?? null,
+      },
+      conversationId: conversationIdByBooking.get(booking.id) ?? null,
+      chatIncludesAgency: conversationsWithAgency.has(conversationIdByBooking.get(booking.id) ?? ''),
     }
   })
 

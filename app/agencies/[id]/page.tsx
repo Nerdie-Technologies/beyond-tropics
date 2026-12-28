@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowUpRight, Building2, ThumbsUp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getAgencyPackages } from '@/lib/supabase/queries'
 import { PackageCard } from '@/components/package-card'
+import { PackageCarousel } from '@/components/package-carousel'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 import { toggleAgencyRecommendation } from './actions'
 
 export const instant = false
@@ -55,7 +57,8 @@ export default async function PublicAgencyProfilePage({ params }: { params: Prom
       <header className="bg-[#163A2E] text-[#F2ECD8]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
-          <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">Explore tours <ArrowUpRight className="h-4 w-4" /></Link>
+          <Link href="/packages" className="hidden items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white md:inline-flex">Explore tours <ArrowUpRight className="h-4 w-4" /></Link>
+          <MobileMenu user={user ? { id: user.id } : null} profile={userProfile} tone="dark" links={[{ href: '/packages', label: 'Explore tours' }]} />
         </div>
       </header>
 
@@ -88,7 +91,12 @@ export default async function PublicAgencyProfilePage({ params }: { params: Prom
         </div>
 
         <section className="mt-7" aria-label="Agency tour packages">
-          {packages.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}</div> : <p className="border-y border-dashed border-[#CFCFC4] py-12 text-center text-sm text-[#6A756C]">This agency has not published packages yet.</p>}
+          <PackageCarousel
+            title="Tour packages"
+            emptyState={<p className="py-12 text-center text-sm text-[#6A756C]">This agency has not published packages yet.</p>}
+          >
+            {packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
+          </PackageCarousel>
         </section>
 
         <section className="mt-12 border-t border-[#C7C4B8] pt-8">

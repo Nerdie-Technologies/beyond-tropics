@@ -2,12 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { SignOutButton } from '@/components/sign-out-button'
 import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
-
-const NAV_LINKS = [
-  { href: '/packages', label: 'Explore tours' },
-  { href: '/auth/signup', label: 'Become a guide' },
-  { href: '/auth/signup', label: 'Register an agency' },
-]
+import { PUBLIC_NAV_LINKS as NAV_LINKS } from '@/components/nav-links'
 
 export async function SiteHeader() {
   const supabase = await createClient()

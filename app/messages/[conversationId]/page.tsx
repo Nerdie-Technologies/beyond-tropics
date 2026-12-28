@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 import { ConversationChat, type ChatMember, type ChatMessage } from './conversation-chat'
 
 export const instant = false
@@ -14,6 +15,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/auth/login?next=%2Fmessages%2F${conversationId}`)
 
+  const { data: viewerProfile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
   const { data: conversation } = await supabase
     .from('conversations')
     .select('id, booking_id, title')
@@ -55,7 +57,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
 
   return (
     <div className="min-h-screen bg-[#F4F2EC] text-[#202B25]">
-      <header className="bg-[#163A2E] text-[#F2ECD8]"><div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6"><Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link><Link href="/messages" className="inline-flex items-center gap-2 text-sm text-[#F2ECD8] hover:text-white"><ArrowLeft className="h-4 w-4" /> All messages</Link></div></header>
+      <header className="bg-[#163A2E] text-[#F2ECD8]"><div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6"><Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link><Link href="/messages" className="hidden items-center gap-2 text-sm text-[#F2ECD8] hover:text-white md:inline-flex"><ArrowLeft className="h-4 w-4" /> All messages</Link><MobileMenu signedIn profile={viewerProfile} tone="dark" links={[{ href: '/messages', label: 'All messages' }]} /></div></header>
       <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
         <p className="text-xs font-semibold uppercase text-[#A25D49]">Booking group chat</p>
         <h1 className="mt-1 text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>{conversation.title}</h1>

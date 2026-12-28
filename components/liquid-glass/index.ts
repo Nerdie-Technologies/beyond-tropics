@@ -2,4 +2,4 @@ export { GlassSurfaceProvider, useGlassSurface, type GlassSurface, DEFAULT_SURFA
 export { GlassButton, type GlassButtonProps, type GlassButtonSize, type GlassMaterial } from './glass-button'
 export { GlassCard, type GlassCardProps, type GlassCardMaterial } from './glass-card'
 export { GlassBadge, type GlassBadgeProps } from './glass-badge'
-export { MobileMenu, type MobileMenuProps } from './mobile-menu'
+export { MobileMenu, type MobileMenuProps, type MobileMenuLink } from './mobile-menu'

@@ -29,6 +29,10 @@ import {
 import { SignOutButton } from '@/components/sign-out-button'
 import { MetricCard } from '@/components/metric-card'
 import { PackageCarousel } from '@/components/package-carousel'
+import { GlassCard } from '@/components/liquid-glass'
+import { Modal } from '@/components/modal'
+import { GuestBookingModal, type GuestBookingDetails } from './guest-booking-modal'
+import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
 
 export type PackageItem = {
   id: string
@@ -44,20 +48,8 @@ export type PackageItem = {
   created_at: string
 }
 
-type Booking = {
-  id: string
+type Booking = GuestBookingDetails & {
   explorerId: string | null
-  booking_date: string
-  num_pax: number
-  total_price_rmy: number
-  status: string
-  payment_status: string
-  packageTitle: string
-  guestName: string
-  guestAvatarUrl: string | null
-  guestCountry: string | null
-  guestTravelStyle: string | null
-  guestNumPax: number
 }
 
 type AgencyRequest = {
@@ -115,6 +107,7 @@ export function TourGuideDashboard({
     () => new Map(availability.map((slot) => [slot.date, slot.isAvailable])),
   )
   const [calendarError, setCalendarError] = useState('')
+  const [viewingBooking, setViewingBooking] = useState<Booking | null>(null)
   const bookedDates = new Set(reservedDates)
 
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1)
@@ -149,8 +142,8 @@ export function TourGuideDashboard({
           <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>
             Beyond Tropics
           </Link>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-[#F2ECD8]/70 sm:block">Guide workspace</span>
+          <div className="hidden items-center gap-3 md:flex">
+            <span className="text-sm text-[#F2ECD8]/70">Guide workspace</span>
             <Link href="/dashboard/tour-guide/profile" className="text-sm text-[#F2ECD8] hover:text-white">Profile</Link>
             <Link href="/messages" className="text-sm text-[#F2ECD8] hover:text-white">Messages</Link>
             <Link href="/packages" className="inline-flex items-center gap-1.5 text-sm text-[#F2ECD8] hover:text-white">
@@ -158,6 +151,16 @@ export function TourGuideDashboard({
             </Link>
             <SignOutButton className="text-[#F2ECD8] hover:text-white" />
           </div>
+          <MobileMenu
+            signedIn
+            profile={{ role: 'tour_guide' }}
+            tone="dark"
+            links={[
+              { href: '/dashboard/tour-guide/profile', label: 'Profile' },
+              { href: '/messages', label: 'Messages' },
+              { href: '/packages', label: 'Marketplace' },
+            ]}
+          />
         </div>
       </header>
 
@@ -273,13 +276,14 @@ export function TourGuideDashboard({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-[#263B2E]">{booking.packageTitle}</p>
                     <p className="mt-1 text-xs text-[#737A73]">{shortDate.format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
-{booking.explorerId && (
-                      <Link
-                        href={`/dashboard/tour-guide/guests/${booking.explorerId}`}
+                    {booking.explorerId && (
+                      <button
+                        type="button"
+                        onClick={() => setViewingBooking(booking)}
                         className="mt-1 inline-flex items-center gap-1 text-xs text-[#2E7D5B] hover:underline"
                       >
                         View guest <Users className="h-3 w-3" />
-                      </Link>
+                      </button>
                     )}
                   </div>
                   <span className={`shrink-0 text-xs capitalize ${booking.status === 'confirmed' ? 'text-[#2E7D5B]' : 'text-[#A25D49]'}`}>{booking.status}</span>
@@ -364,17 +368,22 @@ export function TourGuideDashboard({
               <CreatePackageForm />
             </div>
           </div>
-          <PackageCarousel showAllLink="/packages">
-            {packages.length ? packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />) : (
+          <PackageCarousel
+            showAllLink="/packages"
+            emptyState={
               <div className="px-5 py-8 text-center">
                 <MapPin className="mx-auto h-6 w-6 text-[#7D9585]" />
                 <p className="mt-3 font-medium text-[#264B38]">No packages listed yet</p>
                 <p className="mt-1 text-sm text-[#677169]">Create your first experience to start building your listing.</p>
               </div>
-            )}
+            }
+          >
+            {packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />)}
           </PackageCarousel>
         </section>
       </main>
+
+      <GuestBookingModal booking={viewingBooking} onClose={() => setViewingBooking(null)} />
     </div>
   )
 }
@@ -406,55 +415,63 @@ export function CreatePackageForm() {
 export function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
   const [editState, editAction, editPending] = useActionState(updatePackage, initialActionState)
   const [deleteState, deleteAction, deletePending] = useActionState(deletePackage, initialActionState)
+  const [editOpen, setEditOpen] = useState(false)
   return (
-    <article className="py-5">
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <div className="h-24 w-full shrink-0 bg-[#D9E1D8] sm:w-32">
-          {pkg.cover_image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={pkg.cover_image_url} alt="" className="h-full w-full object-cover" />
-          ) : <div className="flex h-full items-end p-3 text-sm font-medium text-white" style={{ backgroundColor: locationColor(pkg.location) }}>{pkg.location}</div>}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="font-semibold text-[#203D2D]">{pkg.title}</h3>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#68736A]">
-                <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{pkg.location}</span>
-                <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{pkg.duration_hours} hours</span>
-                <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />Up to {pkg.max_group_size}</span>
-              </p>
-              <p className="mt-2 font-semibold text-[#A4533F]">RM {money.format(pkg.base_price_rmy)} <span className="font-normal text-[#7A807A]">per person</span></p>
-            </div>
-            <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${pkg.is_active ? 'text-[#2E7D5B]' : 'text-[#737A73]'}`}>
-              <span className={`h-2 w-2 rounded-full ${pkg.is_active ? 'bg-[#2E7D5B]' : 'bg-[#A7AAA3]'}`} />{pkg.is_active ? 'Published' : 'Paused'}
-            </span>
+    <GlassCard className="flex w-full flex-col overflow-hidden border-none shadow-sm">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[26px] bg-[#D9C79C]/30">
+        {pkg.cover_image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pkg.cover_image_url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full flex-col justify-end p-5 text-white" style={{ backgroundColor: locationColor(pkg.location) }}>
+            <p className="text-xs font-medium uppercase text-white/70">Beyond Tropics</p>
+            <p className="mt-1 text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>{pkg.location}</p>
           </div>
-          {pkg.description && <p className="mt-2 line-clamp-2 text-sm text-[#606B62]">{pkg.description}</p>}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <details className="group/edit">
-              <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 border border-[#CFD4CC] px-3 text-xs font-medium text-[#34483A] hover:bg-[#F2F5F1] [&::-webkit-details-marker]:hidden"><Pencil className="h-3.5 w-3.5" /> Edit</summary>
-              <div className="mt-3 border border-[#D4D5CC] bg-white p-4">
-                <form action={editAction} className="space-y-4">
-                  <input type="hidden" name="packageId" value={pkg.id} />
-                  <PackageFields prefix={`edit-${pkg.id}`} pkg={pkg} />
-                  <ActionMessage state={editState} />
-                  <button type="submit" disabled={editPending} className="h-9 bg-[#163A2E] px-4 text-sm font-medium text-white hover:bg-[#27573F] disabled:opacity-50">{editPending ? 'Saving…' : 'Save changes'}</button>
-                </form>
-              </div>
-            </details>
-            <form action={setPackageActive.bind(null, pkg.id, !pkg.is_active)}>
-              <button type="submit" className="h-8 border border-[#CFD4CC] px-3 text-xs font-medium text-[#34483A] hover:bg-[#F2F5F1]">{pkg.is_active ? 'Pause listing' : 'Publish listing'}</button>
-            </form>
-            <form action={deleteAction} onSubmit={(event: FormEvent<HTMLFormElement>) => { if (!window.confirm(`Delete “${pkg.title}”? This cannot be undone.`)) event.preventDefault() }}>
-              <input type="hidden" name="packageId" value={pkg.id} />
-              <button type="submit" disabled={deletePending} aria-label={`Delete ${pkg.title}`} className="inline-flex h-8 items-center gap-1.5 border border-[#D8BDB5] px-3 text-xs font-medium text-[#A34738] hover:bg-[#FBF0EC] disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
-            </form>
-          </div>
-          <ActionMessage state={deleteState} />
-        </div>
+        )}
+        <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[#163A2E]/90 px-2.5 py-1 text-xs font-medium text-[#F2ECD8]">
+          <span className={`h-1.5 w-1.5 rounded-full ${pkg.is_active ? 'bg-[#4ADE80]' : 'bg-[#A7AAA3]'}`} />
+          {pkg.is_active ? 'Published' : 'Paused'}
+        </span>
       </div>
-    </article>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div>
+          <h3 className="text-lg font-semibold leading-tight text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>{pkg.title}</h3>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#68736A]">
+            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{pkg.location}</span>
+            <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{pkg.duration_hours}h</span>
+            <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />Up to {pkg.max_group_size}</span>
+          </p>
+        </div>
+        {pkg.description && <p className="line-clamp-2 text-sm text-[#606B62]">{pkg.description}</p>}
+        <p className="mt-auto text-lg font-semibold text-[#F0624A]" style={{ fontFamily: 'var(--font-fraunces)' }}>
+          RM {money.format(pkg.base_price_rmy)} <span className="text-sm font-normal text-[#7A807A]" style={{ fontFamily: 'var(--font-work-sans)' }}>per person</span>
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setEditOpen(true)} className="inline-flex h-8 items-center gap-1.5 border border-[#CFD4CC] bg-white px-3 text-xs font-medium text-[#34483A] hover:bg-[#F2F5F1]"><Pencil className="h-3.5 w-3.5" /> Edit</button>
+          <form action={setPackageActive.bind(null, pkg.id, !pkg.is_active)}>
+            <button type="submit" className="h-8 border border-[#CFD4CC] bg-white px-3 text-xs font-medium text-[#34483A] hover:bg-[#F2F5F1]">{pkg.is_active ? 'Pause listing' : 'Publish listing'}</button>
+          </form>
+          <form action={deleteAction} onSubmit={(event: FormEvent<HTMLFormElement>) => { if (!window.confirm(`Delete “${pkg.title}”? This cannot be undone.`)) event.preventDefault() }}>
+            <input type="hidden" name="packageId" value={pkg.id} />
+            <button type="submit" disabled={deletePending} aria-label={`Delete ${pkg.title}`} className="inline-flex h-8 items-center gap-1.5 border border-[#D8BDB5] bg-white px-3 text-xs font-medium text-[#A34738] hover:bg-[#FBF0EC] disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+          </form>
+        </div>
+        <ActionMessage state={deleteState} />
+      </div>
+
+      <Modal open={editOpen} onClose={() => setEditOpen(false)} eyebrow="Edit tour package" title={pkg.title}>
+        <form action={editAction} className="space-y-4">
+          <input type="hidden" name="packageId" value={pkg.id} />
+          <PackageFields prefix={`edit-${pkg.id}`} pkg={pkg} />
+          <ActionMessage state={editState} />
+          <div className="flex justify-end gap-2 border-t border-[#E5E3DC] pt-4">
+            <button type="button" onClick={() => setEditOpen(false)} className="h-9 border border-[#CFD4CC] px-4 text-sm font-medium text-[#34483A] hover:bg-[#F2F5F1]">Close</button>
+            <button type="submit" disabled={editPending} className="h-9 bg-[#163A2E] px-4 text-sm font-medium text-white hover:bg-[#27573F] disabled:opacity-50">{editPending ? 'Saving…' : 'Save changes'}</button>
+          </div>
+        </form>
+      </Modal>
+    </GlassCard>
   )
 }
 
