@@ -1,4 +1,6 @@
 import 'server-only'
+import { addDays, certificationStage, expiryPhrase, FINAL_WEEK_DAYS } from '@/lib/certifications'
+import { malaysiaToday } from '@/lib/guide-analytics'
 import type { NotificationItem, NotificationPrefs } from '@/lib/notifications'
 import { getSupabase } from '@/lib/supabase/session'
 
@@ -26,6 +28,7 @@ export async function getNotificationFeed(
     prefs.requests && viewer.role === 'explorer' ? groupItems(supabase) : [],
     prefs.bookings ? paymentItems(supabase, viewer, since) : [],
     prefs.bookings ? stopItems(supabase, viewer, since) : [],
+    prefs.renewals && viewer.role === 'tour_guide' ? renewalItems(supabase, viewer.id) : [],
   ])
   return groups.flat().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, LIMIT)
 }
@@ -171,4 +174,32 @@ async function stopItems(supabase: Supabase, { role }: { role: string | null }, 
     ...(stops ?? []).map((stop): NotificationItem => ({ id: `stop-${stop.id}`, category: 'bookings', title: 'A guest suggested a stop', detail: stop.name, href: `/bookings/${stop.booking_id}#plan`, at: stop.created_at })),
     ...(groups ?? []).map((group): NotificationItem => ({ id: `open-${group.booking_id}-${group.updated_at}`, category: 'bookings', title: 'A guest wants to share their trip', detail: `Room for ${group.spots} more`, href: `/bookings/${group.booking_id}#group`, at: group.updated_at })),
   ]
+}
+
+const malaysiaMidnight = (day: string) => new Date(`${day}T00:00:00+08:00`).toISOString()
+
+/**
+ * Licences and certifications close to expiring. Each one appears when its
+ * reminder starts, again in its last week, and once more when it expires.
+ * Updating the expiry date after renewing clears it.
+ */
+async function renewalItems(supabase: Supabase, guideId: string): Promise<NotificationItem[]> {
+  const today = malaysiaToday()
+  const { data } = await supabase.from('guide_certifications').select('id, name, expires_on, remind_days_before, created_at')
+    .eq('tour_guide_id', guideId).not('expires_on', 'is', null).lte('expires_on', addDays(today, 365)).order('expires_on', { ascending: true }).limit(LIMIT)
+  return (data ?? []).flatMap((cert): NotificationItem[] => {
+    const stage = certificationStage(cert, today)
+    if (!cert.expires_on || (stage !== 'due' && stage !== 'final_week' && stage !== 'expired')) return []
+    const startsOn = stage === 'expired' ? cert.expires_on : addDays(cert.expires_on, -(stage === 'final_week' ? FINAL_WEEK_DAYS : cert.remind_days_before))
+    // One added inside its reminder window counts from when it was added.
+    const at = new Date(Math.max(Date.parse(malaysiaMidnight(startsOn)), Date.parse(cert.created_at))).toISOString()
+    return [{
+      id: `cert-${cert.id}-${stage}-${cert.expires_on}`,
+      category: 'renewals',
+      title: `${cert.name} ${expiryPhrase(cert.expires_on, today)}`,
+      detail: stage === 'expired' ? `Expired ${formatDate(cert.expires_on)}. Update the date once you renew.` : `Expires ${formatDate(cert.expires_on)}. Update the date once you renew.`,
+      href: '/dashboard/tour-guide#certifications',
+      at,
+    }]
+  })
 }

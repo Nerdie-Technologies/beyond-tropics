@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CalendarDays,
   Check,
+  ShieldAlert,
   Star,
   Users,
 } from 'lucide-react'
@@ -18,6 +19,8 @@ import { MetricCard } from '@/components/metric-card'
 import type { MonthlyEarnings } from '@/lib/guide-analytics'
 import { EarningsAnalytics } from './earnings-analytics'
 import { PastJobs, type PastJob } from './past-jobs'
+import { Certifications, countNeedingRenewal } from './certifications'
+import type { Certification } from '@/lib/certifications'
 import { GuestBookingModal, type GuestBookingDetails } from './guest-booking-modal'
 
 type Booking = GuestBookingDetails & {
@@ -54,6 +57,8 @@ export function TourGuideDashboard({
   monthlyEarnings,
   localToday,
   assignedTrips,
+  certifications,
+  renewalRemindersOn,
 }: {
   bookings: Booking[]
   agencyRequests: AgencyRequest[]
@@ -68,6 +73,8 @@ export function TourGuideDashboard({
   /** Today in Malaysia, the latest date a past job can have. */
   localToday: string
   assignedTrips: BookingTrip[]
+  certifications: Certification[]
+  renewalRemindersOn: boolean
 }) {
   const upcomingBookings = bookings.filter((booking) => booking.booking_date >= localToday)
   const availableDays = availability.filter((slot) => slot.isAvailable).length
@@ -79,6 +86,7 @@ export function TourGuideDashboard({
   const [calendarError, setCalendarError] = useState('')
   const [viewingBooking, setViewingBooking] = useState<Booking | null>(null)
   const bookedDates = new Set(reservedDates)
+  const needRenewal = countNeedingRenewal(certifications, localToday)
 
   const dates = monthGrid(month)
   const todayDate = new Date(`${today}T00:00:00`)
@@ -100,6 +108,12 @@ export function TourGuideDashboard({
     <div className="min-h-screen text-body">
       <main className="page-shell py-8 lg:py-10">
         <h1 className="type-h1 mb-6 text-ink">Dashboard</h1>
+        {needRenewal > 0 && (
+          <a href="#certifications" className="mb-6 flex items-center gap-4 rounded-2xl border border-line bg-warn px-4 py-4 text-sm text-ink hover:underline">
+            <ShieldAlert className="h-5 w-5 shrink-0 text-amber" />
+            <span>{needRenewal === 1 ? 'One of your certifications needs renewing soon or has expired.' : `${needRenewal} of your certifications need renewing soon or have expired.`} See the dates</span>
+          </a>
+        )}
         <div className="grid items-start gap-8 xl:grid-cols-2 [&>*]:min-w-0">
         <section id="calendar" aria-label="Availability calendar" className="scroll-mt-24 glass-panel">
           <div className="border-b border-line-soft px-4 sm:px-6 py-4">
@@ -274,6 +288,8 @@ export function TourGuideDashboard({
         </section>
 
         </div>
+
+        <Certifications certifications={certifications} today={localToday} remindersOn={renewalRemindersOn} />
 
         <section aria-labelledby="analytics-heading" className="mt-12">
           <h2 id="analytics-heading" className="type-h2 text-ink">Analytics</h2>
