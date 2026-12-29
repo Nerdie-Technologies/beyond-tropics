@@ -23,6 +23,7 @@ export function SiteFooter() {
             <li><Link href="/trails" className="hover:text-cream">Kampung trails</Link></li>
             <li><Link href="/stories" className="hover:text-cream">Trip stories</Link></li>
             <li><Link href="/directory" className="hover:text-cream">Local businesses</Link></li>
+            <li><Link href="/articles" className="hover:text-cream">Articles &amp; travel tips</Link></li>
             <Suspense><FooterAccountLinks column="explorers" /></Suspense>
           </ul>
         </div>

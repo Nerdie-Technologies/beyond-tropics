@@ -28,7 +28,7 @@ export default async function TourGuideDashboardPage() {
   const today = new Date().toISOString().slice(0, 10)
   const localToday = malaysiaToday()
   const earningsSince = firstMonthStart(localToday)
-  const [profile, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult, pastJobsResult, finishedToursResult, agencyJobsResult] = await Promise.all([
+  const [profile, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult, pastJobsResult, finishedToursResult, agencyJobsResult, certificationsResult] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('bookings')
@@ -81,6 +81,11 @@ export default async function TourGuideDashboardPage() {
       .eq('status', 'accepted')
       .gte('end_date', earningsSince)
       .lt('end_date', localToday),
+    supabase
+      .from('guide_certifications')
+      .select('id, name, issuer, reference_number, issued_on, expires_on, remind_days_before, notes, created_at')
+      .eq('tour_guide_id', user.id)
+      .order('expires_on', { ascending: true, nullsFirst: false }),
   ])
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
@@ -181,6 +186,8 @@ export default async function TourGuideDashboardPage() {
         monthlyEarnings={monthlyEarnings}
         localToday={localToday}
         assignedTrips={assignedTrips}
+        certifications={certificationsResult.data ?? []}
+        renewalRemindersOn={user.notificationPrefs.renewals}
       />
     </>
   )

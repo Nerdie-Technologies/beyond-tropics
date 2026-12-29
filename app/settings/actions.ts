@@ -45,7 +45,7 @@ export async function changePassword(_previousState: PasswordState, formData: Fo
   return { success: signOutError ? 'Password changed. Other devices could not be signed out.' : 'Password changed. Your other devices have been signed out.' }
 }
 
-const prefsSchema = z.object({ messages: z.boolean(), bookings: z.boolean(), requests: z.boolean() })
+const prefsSchema = z.object({ messages: z.boolean(), bookings: z.boolean(), requests: z.boolean(), renewals: z.boolean() })
 
 export async function saveNotificationPrefs(prefs: NotificationPrefs): Promise<{ error?: string }> {
   const parsed = prefsSchema.safeParse(prefs)

@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState } from 'react'
+import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import { saveAgencyProfile, type AgencyOnboardingState } from './actions'
 
 const initialState: AgencyOnboardingState = {}
@@ -8,14 +9,17 @@ const initialState: AgencyOnboardingState = {}
 export function AgencyProfileForm({
   initial,
 }: {
-  initial: { agencyName: string; registrationNumber: string; companyBio: string; avatarUrl: string }
+  initial: { agencyName: string; registrationNumber: string; companyBio: string; avatarUrl: string | null; avatarPath: string | null }
 }) {
   const [state, formAction, isPending] = useActionState(saveAgencyProfile, initialState)
   return (
     <form action={formAction} className="glass-panel space-y-6 p-4 sm:p-8">
       <Field label="Agency name" name="agencyName" required defaultValue={initial.agencyName} placeholder="Your company name" />
       <Field label="Business registration number" name="registrationNumber" defaultValue={initial.registrationNumber} placeholder="Optional" />
-      <Field label="Logo or profile image URL" name="avatarUrl" type="url" defaultValue={initial.avatarUrl} placeholder="https://…" />
+      <div className="space-y-2 text-sm font-medium text-soft">
+        <p>Logo or profile photo</p>
+        <ProfilePhotoManager name={initial.agencyName} avatarUrl={initial.avatarUrl} avatarPath={initial.avatarPath} />
+      </div>
       <label className="block space-y-2 text-sm font-medium text-soft" htmlFor="companyBio">
         Company bio
         <textarea id="companyBio" name="companyBio" rows={5} maxLength={1200} defaultValue={initial.companyBio} placeholder="Tell travelers what your agency specializes in." className={inputClass} />
