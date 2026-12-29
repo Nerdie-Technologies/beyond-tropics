@@ -1,6 +1,6 @@
 import 'server-only'
 import { cacheLife, cacheTag } from 'next/cache'
-import { publicSupabase } from '@/lib/supabase/public'
+import { getPublicSupabase } from '@/lib/supabase/public'
 
 /** Expire this tag whenever a package, its host or its visibility changes. */
 export const PACKAGES_TAG = 'packages'
@@ -31,11 +31,11 @@ const PACKAGE_COLUMNS = `
   max_group_size, itinerary_summary, cover_image_url, is_active, tg_id, agency_id
 `
 
+type PublicSupabase = NonNullable<ReturnType<typeof getPublicSupabase>>
 type RawPackageRow = Omit<PackageListing, 'guideName' | 'averageRating' | 'totalReviews' | 'badgeLanguages'>
 
 /** Adds only fields explicitly exposed by the verified-guide public projection. */
-async function withGuideNames(rows: RawPackageRow[]): Promise<PackageListing[]> {
-  const supabase = publicSupabase
+async function withGuideNames(supabase: PublicSupabase, rows: RawPackageRow[]): Promise<PackageListing[]> {
   const guideIds = [...new Set(rows.flatMap((row) => row.tg_id ? [row.tg_id] : []))]
   const agencyIds = [...new Set(rows.flatMap((row) => row.agency_id ? [row.agency_id] : []))]
 
@@ -76,7 +76,13 @@ async function getCatalogue(): Promise<PackageListing[]> {
   'use cache'
   cacheTag(PACKAGES_TAG)
 
-  const { data, error } = await publicSupabase
+  const supabase = getPublicSupabase()
+  if (!supabase) {
+    cacheLife('seconds')
+    return []
+  }
+
+  const { data, error } = await supabase
     .from('tour_packages')
     .select(PACKAGE_COLUMNS)
     .eq('is_active', true)
@@ -88,7 +94,7 @@ async function getCatalogue(): Promise<PackageListing[]> {
     return []
   }
   cacheLife('minutes')
-  return withGuideNames(data as unknown as RawPackageRow[])
+  return withGuideNames(supabase, data as unknown as RawPackageRow[])
 }
 
 /** Homepage "Featured packages" — most recently listed active packages. */
