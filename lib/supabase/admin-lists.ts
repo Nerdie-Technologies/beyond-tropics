@@ -1,4 +1,5 @@
 import 'server-only'
+import { contactTopicLabel } from '@/lib/contact'
 import { malaysiaToday } from '@/lib/guide-analytics'
 import type { AccountStatus } from '@/lib/supabase/database.types'
 import type { getSupabase } from '@/lib/supabase/session'
@@ -15,6 +16,9 @@ export type AdminRow = {
   account?: { id: string; status: AccountStatus }
   review?: 'guide' | 'agency'
   story?: { hidden: boolean }
+  /** A longer text shown under the details, such as a contact message. */
+  body?: string
+  contact?: { handled: boolean; email: string }
   feature?: { published: boolean; featured: { until: string | null } | null }
 }
 export type AdminListParams = { query: string; status: AccountStatus | null; featured: boolean; from: number; to: number }
@@ -217,6 +221,26 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
         .filter(({ row }) => row.title.toLowerCase().includes(query.toLowerCase()))
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
       return { total: waiting.length, rows: waiting.slice(from, to + 1).map(({ row }) => row) }
+    },
+  },
+  messages: {
+    title: 'Contact messages',
+    searchLabel: 'Search by name or email',
+    async load(supabase, { query, from, to }) {
+      let request = supabase.from('contact_messages').select('id, name, email, topic, message, status, created_at', { count: 'exact' })
+      if (query) request = request.or(`name.ilike.${like(query)},email.ilike.${like(query)}`)
+      const { data, count } = await request.order('status', { ascending: false }).order('created_at', { ascending: false }).range(from, to)
+      return {
+        total: count ?? 0,
+        rows: (data ?? []).map((message) => ({
+          id: message.id,
+          title: message.name,
+          detail: details(message.email, contactTopicLabel(message.topic), formatDate(message.created_at)),
+          body: message.message,
+          badge: message.status === 'new' ? { label: 'New', tone: 'warn' as const } : { label: 'Handled', tone: 'good' as const },
+          contact: { handled: message.status === 'handled', email: message.email },
+        })),
+      }
     },
   },
   accounts: {

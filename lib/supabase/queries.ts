@@ -112,6 +112,20 @@ export async function getTrails(): Promise<PackageListing[]> {
   return (await getCatalogue()).filter((pkg) => pkg.kind === 'trail')
 }
 
+/**
+ * A package's photo paths, in display order. Read on their own so that tour
+ * lists keep working whatever happens to the photos column.
+ */
+export async function getPackagePhotos(packageId: string): Promise<string[]> {
+  'use cache'
+  cacheTag(PACKAGES_TAG)
+  cacheLife('minutes')
+  const supabase = getPublicSupabase()
+  if (!supabase) return []
+  const { data, error } = await supabase.from('tour_packages').select('photos').eq('id', packageId).maybeSingle()
+  return error ? [] : data?.photos ?? []
+}
+
 /** Names of guides who are still verified, by id. */
 export async function getGuideNames(ids: string[]): Promise<Record<string, string>> {
   'use cache'

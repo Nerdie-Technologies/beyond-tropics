@@ -6,7 +6,8 @@ import { GlassCard } from '@/components/liquid-glass'
 import { Modal } from '@/components/modal'
 import type { TrailDay } from '@/lib/trip-types'
 import { TrailDaysField } from './trail-days-field'
-import { createPackage, deletePackage, setPackageActive, updatePackage, type DashboardActionState } from '../package-actions'
+import { PackagePhotosField, type PackagePhoto } from './package-photos-field'
+import { createPackage, deletePackage, discardDraftPhotos, setPackageActive, updatePackage, type DashboardActionState } from '../package-actions'
 
 export type PackageItem = {
   id: string
@@ -18,6 +19,7 @@ export type PackageItem = {
   max_group_size: number
   itinerary: string[]
   cover_image_url: string | null
+  photos: PackagePhoto[]
   is_active: boolean
   kind: 'tour' | 'trail'
   trail_days: TrailDay[]
@@ -40,21 +42,33 @@ function keepFields(action: (formData: FormData) => void) {
 
 export function CreatePackageForm({ guides, kind }: { guides: Guide[]; kind: PackageItem['kind'] }) {
   const [created, setCreated] = useState(0)
+  // Chosen when the form opens, so photos can go into the new package's own folder before it is saved.
+  const [draftId, setDraftId] = useState('')
   const [state, formAction, isPending] = useActionState(async (previous: DashboardActionState, formData: FormData) => {
     const result = await createPackage(previous, formData)
-    if (result.success) setCreated((count) => count + 1)
+    if (result.success) {
+      setCreated((count) => count + 1)
+      setDraftId(crypto.randomUUID())
+    }
     return result
   }, initialActionState)
   const [open, setOpen] = useState(false)
   const isTrail = kind === 'trail'
+  function close() {
+    setOpen(false)
+    // Photos added to a package that was never created are deleted.
+    if (draftId) void discardDraftPhotos(draftId).catch(() => {})
+    setDraftId('')
+  }
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`press inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium ${isTrail ? 'border border-line text-ink hover:bg-inset' : 'bg-coral-fill text-white hover:bg-coral-hover'}`}>
+      <button type="button" onClick={() => { setDraftId(crypto.randomUUID()); setOpen(true) }} className={`press inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium ${isTrail ? 'border border-line text-ink hover:bg-inset' : 'bg-coral-fill text-white hover:bg-coral-hover'}`}>
         <Plus className="h-4 w-4" /> {isTrail ? 'Add kampung trail' : 'Add package'}
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} eyebrow={isTrail ? 'New kampung trail' : 'New tour package'} title={isTrail ? 'Plan a trip from village to village' : 'Add the details guests compare'}>
+      <Modal open={open} onClose={close} eyebrow={isTrail ? 'New kampung trail' : 'New tour package'} title={isTrail ? 'Plan a trip from village to village' : 'Add the details guests compare'}>
         <form onSubmit={keepFields(formAction)} className="space-y-4">
-          <PackageFields key={created} prefix={`new-${kind}`} kind={kind} guides={guides} />
+          <input type="hidden" name="packageId" value={draftId} />
+          <PackageFields key={`${created}-${draftId}`} prefix={`new-${kind}`} packageId={draftId} kind={kind} guides={guides} />
           <ActionMessage state={state} />
           <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
             <button type="submit" disabled={isPending} className="press inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Creating…' : isTrail ? 'Create trail' : 'Create package'}</button>
@@ -69,6 +83,8 @@ export function PackageManagerItem({ pkg, guides }: { pkg: PackageItem; guides: 
   const [editState, editAction, editPending] = useActionState(updatePackage, initialActionState)
   const [deleteState, deleteAction, deletePending] = useActionState(deletePackage, initialActionState)
   const [editOpen, setEditOpen] = useState(false)
+  // Reopening the form starts again from the saved package, photos included.
+  const [editKey, setEditKey] = useState(0)
   return (
     <GlassCard className="flex w-full flex-col overflow-hidden">
       <div className="relative aspect-[4/3] m-2 overflow-hidden rounded-[1rem] bg-sand-line/30">
@@ -101,7 +117,7 @@ export function PackageManagerItem({ pkg, guides }: { pkg: PackageItem; guides: 
           RM {money.format(pkg.base_price_rmy)} <span className="font-sans text-sm font-normal text-faint" style={{ fontFamily: 'var(--font-work-sans)' }}>per person</span>
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setEditOpen(true)} className="inline-flex h-8 items-center gap-2 border border-line bg-surface px-3 text-xs font-medium text-body hover:bg-inset rounded-full press"><Pencil className="h-4 w-4" /> Edit</button>
+          <button type="button" onClick={() => { setEditKey((key) => key + 1); setEditOpen(true) }} className="inline-flex h-8 items-center gap-2 border border-line bg-surface px-3 text-xs font-medium text-body hover:bg-inset rounded-full press"><Pencil className="h-4 w-4" /> Edit</button>
           <form action={setPackageActive.bind(null, pkg.id, !pkg.is_active)}>
             <button type="submit" className="h-8 border border-line bg-surface px-3 text-xs font-medium text-body hover:bg-inset rounded-full press">{pkg.is_active ? 'Pause listing' : 'Publish listing'}</button>
           </form>
@@ -116,7 +132,7 @@ export function PackageManagerItem({ pkg, guides }: { pkg: PackageItem; guides: 
       <Modal open={editOpen} onClose={() => setEditOpen(false)} eyebrow={pkg.kind === 'trail' ? 'Edit kampung trail' : 'Edit tour package'} title={pkg.title}>
         <form onSubmit={keepFields(editAction)} className="space-y-4">
           <input type="hidden" name="packageId" value={pkg.id} />
-          <PackageFields prefix={`edit-${pkg.id}`} pkg={pkg} kind={pkg.kind} guides={guides} />
+          <PackageFields key={editKey} prefix={`edit-${pkg.id}`} packageId={pkg.id} pkg={pkg} kind={pkg.kind} guides={guides} />
           <ActionMessage state={editState} />
           <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
             <button type="button" onClick={() => setEditOpen(false)} className="h-10 border border-line px-4 text-sm font-medium text-body hover:bg-inset rounded-full press">Close</button>
@@ -128,7 +144,7 @@ export function PackageManagerItem({ pkg, guides }: { pkg: PackageItem; guides: 
   )
 }
 
-function PackageFields({ prefix, pkg, kind, guides }: { prefix: string; pkg?: PackageItem; kind: PackageItem['kind']; guides: Guide[] }) {
+function PackageFields({ prefix, packageId, pkg, kind, guides }: { prefix: string; packageId: string; pkg?: PackageItem; kind: PackageItem['kind']; guides: Guide[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="kind" value={kind} />
@@ -137,7 +153,7 @@ function PackageFields({ prefix, pkg, kind, guides }: { prefix: string; pkg?: Pa
       <Field label="Price per guest (RM)" htmlFor={`${prefix}-price`}><input id={`${prefix}-price`} name="basePrice" type="number" min="0" max="100000" step="1" required defaultValue={pkg?.base_price_rmy} className={inputClass} /></Field>
       {kind === 'tour' && <Field label="Duration (hours)" htmlFor={`${prefix}-duration`}><input id={`${prefix}-duration`} name="durationHours" type="number" min="1" max="72" step="1" required defaultValue={pkg?.duration_hours} className={inputClass} /></Field>}
       <Field label="Maximum group size" htmlFor={`${prefix}-group-size`}><input id={`${prefix}-group-size`} name="maxGroupSize" type="number" min="1" max="100" step="1" required defaultValue={pkg?.max_group_size} className={inputClass} /></Field>
-      <Field label="Cover image URL" htmlFor={`${prefix}-cover`} className="sm:col-span-2"><input id={`${prefix}-cover`} name="coverImageUrl" type="url" defaultValue={pkg?.cover_image_url ?? ''} placeholder="https://… (optional)" className={inputClass} /></Field>
+      <PackagePhotosField packageId={packageId} initial={pkg?.photos} coverUrl={pkg?.cover_image_url ?? ''} />
       <Field label="Description" htmlFor={`${prefix}-description`} className="sm:col-span-2"><textarea id={`${prefix}-description`} name="description" rows={3} maxLength={1200} defaultValue={pkg?.description ?? ''} className={inputClass} /></Field>
       <label className="flex items-start gap-2 text-sm text-body sm:col-span-2"><input type="checkbox" name="muslimFriendly" defaultChecked={pkg?.muslim_friendly} className="mt-1 h-4 w-4" /> Muslim-friendly: halal food and time to pray</label>
       {kind === 'trail' ? <TrailDaysField initial={pkg?.trail_days} guides={guides} /> : <Field label="Itinerary stops" htmlFor={`${prefix}-itinerary`} className="sm:col-span-2"><textarea id={`${prefix}-itinerary`} name="itinerary" rows={3} maxLength={1500} defaultValue={pkg?.itinerary.join('\n') ?? ''} placeholder={'Old town walk\nLocal lunch\nSunset viewpoint'} className={inputClass} /></Field>}

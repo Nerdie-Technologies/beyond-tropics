@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { malaysiaToday } from '@/lib/guide-analytics'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { AgencyDashboard, type GuestRequest, type GuideOption, type GuideRequestRow } from './agency-dashboard'
+import { tourPhotoUrl } from '@/lib/tour-photos'
 import type { PackageItem } from './package-manager'
 
 export default async function AgencyDashboardPage() {
@@ -66,8 +67,12 @@ export default async function AgencyDashboardPage() {
       .in('available_date', [...new Set(guestBookings.map((booking) => booking.booking_date))]),
   ])
 
+  // Read on their own, so the package list still loads if the photos column is missing.
+  const { data: photoRows } = await supabase.from('tour_packages').select('id, photos').eq('agency_id', user.id)
+  const photosById = new Map((photoRows ?? []).map((row) => [row.id, row.photos ?? []]))
   const packages: PackageItem[] = (packagesResult.data ?? []).map((pkg) => ({
     ...pkg,
+    photos: (photosById.get(pkg.id) ?? []).map((path) => ({ path, url: tourPhotoUrl(path) })),
     itinerary: (() => {
       if (!Array.isArray(pkg.itinerary_summary)) return []
       return pkg.itinerary_summary

@@ -6,7 +6,8 @@ import { ArrowLeft, BedDouble, CalendarDays, MapPin, UserRound, Users } from 'lu
 import { primaryClass } from '@/components/form-classes'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { getGuideNames, getTrails } from '@/lib/supabase/queries'
+import { getGuideNames, getPackagePhotos, getTrails } from '@/lib/supabase/queries'
+import { PackageGallery } from '@/components/package-gallery'
 
 type Props = { params: Promise<{ id: string }> }
 const findTrail = async (params: Props['params']) => {
@@ -43,6 +44,7 @@ async function Trail({ params }: Props) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {trail.cover_image_url && <img src={trail.cover_image_url} alt="" className="mb-8 aspect-[2/1] w-full lg:aspect-[3/1] rounded-3xl bg-inset object-cover" />}
       <h1 className="type-h1 text-ink">{trail.title}</h1>
+      <PackageGallery photos={(await getPackagePhotos(trail.id)).slice(1)} title={trail.title} className="mt-6" />
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)] xl:gap-12">
       <div className="min-w-0">
       <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-soft">
