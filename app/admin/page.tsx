@@ -20,7 +20,7 @@ export default async function AdminDashboardPage() {
 
   const now = new Date()
   const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1)
-  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult, storiesResult, featuredResult, businessesResult, postsResult, activeResult, suspendedResult, bannedResult] = await Promise.all([
+  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult, storiesResult, featuredResult, businessesResult, postsResult, messagesResult, activeResult, suspendedResult, bannedResult] = await Promise.all([
     supabase.from('tour_guides').select('id, tg_license_number, age, badge_languages, employment_type, verification_status, created_at').order('created_at', { ascending: false }),
     supabase.from('agencies').select('id, agency_name, registration_number, application_status, created_at').order('created_at', { ascending: false }),
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'explorer'),
@@ -31,6 +31,7 @@ export default async function AdminDashboardPage() {
     supabase.from('featured_packages').select('package_id', { count: 'exact', head: true }),
     supabase.from('businesses').select('id', { count: 'exact', head: true }),
     supabase.from('content_posts').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+    supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     ...(['active', 'suspended', 'banned'] as const).map((status) => supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('account_status', status)),
   ])
 
@@ -70,6 +71,7 @@ export default async function AdminDashboardPage() {
     { href: '/admin/bookings', label: 'Bookings', value: bookingsCountResult.count ?? 0 },
     { href: '/admin/stories', label: 'Trip stories', value: storiesResult.count ?? 0 },
     { href: '/content', label: 'Articles', value: postsResult.count ?? 0, detail: 'Published · write and review' },
+    { href: '/admin/messages', label: 'Contact messages', value: messagesResult.count ?? 0, detail: 'New · from the Contact page' },
     { href: '/admin/review', label: 'Needs review', value: pendingGuides.length + pendingAgencies.length },
     { href: '/admin/accounts?status=active', label: 'Active accounts', value: activeResult.count ?? 0, detail: `${suspendedResult.count ?? 0} suspended · ${bannedResult.count ?? 0} banned` },
   ]

@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/app-header'
 import { ADMIN_LISTS, type AdminRow } from '@/lib/supabase/admin-lists'
 import type { AccountStatus } from '@/lib/supabase/database.types'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
-import { AccountControls, FeatureControls, ReviewControls, StatusBadge, StoryControls } from '../account-controls'
+import { AccountControls, ContactControls, FeatureControls, ReviewControls, StatusBadge, StoryControls } from '../account-controls'
 
 const PAGE_SIZE = 25
 const STATUSES: AccountStatus[] = ['active', 'suspended', 'banned']
@@ -107,11 +107,13 @@ function Row({ row }: { row: AdminRow }) {
           {row.account && <StatusBadge status={row.account.status} />}
         </div>
         <p className="mt-1 text-sm text-quiet">{row.detail}</p>
+        {row.body && <p className="mt-2 max-w-3xl whitespace-pre-line text-sm text-soft">{row.body}</p>}
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         {row.review && <ReviewControls id={row.id} kind={row.review} />}
         {row.feature && <FeatureControls id={row.id} title={row.title} {...row.feature} />}
         {row.story && <StoryControls id={row.id} hidden={row.story.hidden} />}
+        {row.contact && <ContactControls id={row.id} {...row.contact} />}
         {row.account && <AccountControls userId={row.account.id} status={row.account.status} />}
       </div>
     </li>

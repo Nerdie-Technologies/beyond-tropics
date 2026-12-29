@@ -125,3 +125,11 @@ export async function setAgencyApplicationStatus(
   revalidatePath(`/agencies/${agencyId}`)
   updateTag(PACKAGES_TAG)
 }
+
+export async function setContactMessageHandled(messageId: string, handled: boolean) {
+  const supabase = await requireAdmin()
+  if (!z.string().uuid().safeParse(messageId).success) throw new Error('Invalid message.')
+  const { error } = await supabase.from('contact_messages').update({ status: handled ? 'handled' : 'new' }).eq('id', messageId)
+  if (error) throw new Error(error.message)
+  revalidatePath('/admin', 'layout')
+}

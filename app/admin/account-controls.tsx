@@ -1,6 +1,6 @@
 import { Ban, Check, PauseCircle, Star, X } from 'lucide-react'
 import type { AccountStatus } from '@/lib/supabase/database.types'
-import { setAgencyApplicationStatus, setFeaturedUntil, setGuideVerificationStatus, setPackageFeatured, setStoryHidden, setUserAccountStatus } from './actions'
+import { setAgencyApplicationStatus, setFeaturedUntil, setGuideVerificationStatus, setPackageFeatured, setContactMessageHandled, setStoryHidden, setUserAccountStatus } from './actions'
 
 export function StatusBadge({ status }: { status: AccountStatus }) {
   const styles = status === 'active' ? 'bg-good text-leaf' : status === 'suspended' ? 'bg-warn text-amber' : 'bg-bad text-danger'
@@ -27,6 +27,15 @@ export function ReviewControls({ id, kind }: { id: string; kind: 'guide' | 'agen
 
 export function StoryControls({ id, hidden }: { id: string; hidden: boolean }) {
   return <form action={setStoryHidden.bind(null, id, !hidden)}><button type="submit" className={`press h-10 rounded-full border px-4 text-sm font-medium ${hidden ? 'border-leaf/40 text-leaf hover:bg-good' : 'border-danger text-danger hover:bg-bad'}`}>{hidden ? 'Show again' : 'Hide story'}</button></form>
+}
+
+/** Replies by email and marks a Contact page message as dealt with. */
+export function ContactControls({ id, handled, email }: { id: string; handled: boolean; email: string }) {
+  const button = 'press inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium'
+  return <>
+    <a href={`mailto:${email}`} className={`${button} border-line text-body hover:bg-inset`}>Reply by email</a>
+    <form action={setContactMessageHandled.bind(null, id, !handled)}><button type="submit" className={`${button} ${handled ? 'border-line text-body hover:bg-inset' : 'border-leaf/40 text-leaf hover:bg-good'}`}>{handled ? 'Mark as new' : 'Mark handled'}</button></form>
+  </>
 }
 
 /** Chooses a tour for the home page and, once chosen, until when. */

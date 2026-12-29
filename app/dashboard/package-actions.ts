@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { PACKAGES_TAG } from '@/lib/supabase/queries'
+import { MAX_TOUR_PHOTOS, TOUR_PHOTOS_BUCKET, tourPhotoFolder, tourPhotoUrl } from '@/lib/tour-photos'
 
 export type DashboardActionState = { error?: string; success?: string }
 
@@ -28,6 +29,8 @@ const packageSchema = z.object({
   kind: z.enum(['tour', 'trail']),
   trailDays: z.array(trailDaySchema).max(14, 'A trail can have up to 14 days.'),
   muslimFriendly: z.boolean(),
+  hadPhotos: z.boolean(),
+  photos: z.array(z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/, 'A photo could not be saved. Remove it and add it again.')).max(MAX_TOUR_PHOTOS, `A package can have up to ${MAX_TOUR_PHOTOS} photos.`),
 }).refine((data) => data.kind === 'trail' || data.durationHours <= 72, 'A tour can last up to 72 hours. For longer trips, add a kampung trail.')
   .refine((data) => data.kind === 'tour' || data.trailDays.length >= 2, 'A trail needs at least 2 days.')
 
@@ -46,6 +49,24 @@ async function requireAgency() {
   return { supabase, agencyId: user.id }
 }
 
+type Owner = Awaited<ReturnType<typeof requireAgency>>
+
+/** Every photo must sit in this package's own folder. */
+function photosBelongTo(photos: string[], agencyId: string, packageId: string) {
+  const folder = `${tourPhotoFolder(agencyId, packageId)}/`
+  return photos.every((path) => path.startsWith(folder))
+}
+
+/** Deletes files in the package's folder that the package no longer shows. */
+async function sweepPhotos(owner: Owner, packageId: string, keep: string[]) {
+  const folder = tourPhotoFolder(owner.agencyId, packageId)
+  const storage = owner.supabase.storage.from(TOUR_PHOTOS_BUCKET)
+  const { data: files } = await storage.list(folder, { limit: 1000 })
+  const kept = new Set(keep)
+  const gone = (files ?? []).map((file) => `${folder}/${file.name}`).filter((path) => !kept.has(path))
+  if (gone.length) await storage.remove(gone)
+}
+
 function parsePackage(formData: FormData) {
   const itinerary = String(formData.get('itinerary') ?? '')
     .split(/\r?\n/)
@@ -62,6 +83,13 @@ function parsePackage(formData: FormData) {
     }
   }
 
+  let photos: unknown = []
+  try {
+    photos = JSON.parse(String(formData.get('photos') ?? '[]'))
+  } catch {
+    photos = null
+  }
+
   return packageSchema.safeParse({
     title: formData.get('title'),
     description: formData.get('description') ?? '',
@@ -74,6 +102,8 @@ function parsePackage(formData: FormData) {
     kind,
     trailDays,
     muslimFriendly: formData.has('muslimFriendly'),
+    hadPhotos: formData.get('hadPhotos') === '1',
+    photos,
   })
 }
 
@@ -86,7 +116,10 @@ function toPackageRow(data: z.infer<typeof packageSchema>) {
     duration_hours: data.durationHours,
     max_group_size: data.maxGroupSize,
     itinerary_summary: data.itinerary.map((name) => ({ name })),
-    cover_image_url: data.coverImageUrl || null,
+    // The first uploaded photo is the cover. Without photos, a pasted link still works.
+    cover_image_url: data.photos[0] ? tourPhotoUrl(data.photos[0]) : data.coverImageUrl || null,
+    // Written only when there is something to change, so packages without photos save the same way as before.
+    ...(data.photos.length || data.hadPhotos ? { photos: data.photos } : {}),
     kind: data.kind,
     trail_days: data.trailDays,
     muslim_friendly: data.muslimFriendly,
@@ -98,15 +131,20 @@ export async function createPackage(
   formData: FormData,
 ): Promise<DashboardActionState> {
   const owner = await requireAgency()
+  const packageId = String(formData.get('packageId') ?? '')
+  if (!z.string().uuid().safeParse(packageId).success) return { error: 'Close this form, open it again and try once more.' }
   const parsed = parsePackage(formData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the package details.' }
+  if (!photosBelongTo(parsed.data.photos, owner.agencyId, packageId)) return { error: 'A photo could not be saved. Remove it and add it again.' }
 
   const { error } = await owner.supabase.from('tour_packages').insert({
     ...toPackageRow(parsed.data),
+    id: packageId,
     agency_id: owner.agencyId,
   })
 
-  if (error) return { error: error.message }
+  if (error) return { error: error.code === '23505' ? 'This package was already created. Close the form to see it.' : error.message }
+  await sweepPhotos(owner, packageId, parsed.data.photos)
   revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
   return { success: 'Package created.' }
@@ -121,12 +159,14 @@ export async function updatePackage(
   if (!z.string().uuid().safeParse(packageId).success) return { error: 'Invalid package.' }
   const parsed = parsePackage(formData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the package details.' }
+  if (!photosBelongTo(parsed.data.photos, owner.agencyId, packageId)) return { error: 'A photo could not be saved. Remove it and add it again.' }
 
   const query = owner.supabase.from('tour_packages').update(toPackageRow(parsed.data)).eq('id', packageId).eq('agency_id', owner.agencyId)
   const { data, error } = await query.select('id').maybeSingle()
 
   if (error) return { error: error.message }
   if (!data) return { error: 'Package not found or you do not have permission to change it.' }
+  await sweepPhotos(owner, packageId, parsed.data.photos)
   revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
   return { success: 'Package updated.' }
@@ -148,6 +188,7 @@ export async function deletePackage(
     return { error: error.message }
   }
   if (!data) return { error: 'Package not found or you do not have permission to delete it.' }
+  await sweepPhotos(owner, packageId, [])
   revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
   return { success: 'Package deleted.' }
@@ -162,4 +203,13 @@ export async function setPackageActive(packageId: string, isActive: boolean) {
   if (error) throw new Error(error.message)
   revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
+}
+
+/** Deletes photos uploaded for a new package that was never created. */
+export async function discardDraftPhotos(packageId: string) {
+  const owner = await requireAgency()
+  if (!z.string().uuid().safeParse(packageId).success) return
+  const { data } = await owner.supabase.from('tour_packages').select('id').eq('id', packageId).maybeSingle()
+  if (data) return
+  await sweepPhotos(owner, packageId, [])
 }

@@ -16,6 +16,7 @@ export type AccountStatus = 'active' | 'suspended' | 'banned'
 export type AgencyApplicationStatus = 'pending' | 'approved' | 'rejected'
 
 export type AdPlacement = 'directory_banner' | 'directory_feed' | 'business_page'
+export type ContactTopic = 'general' | 'booking' | 'guide' | 'agency' | 'partnership' | 'privacy' | 'other'
 
 /** The columns of a directory listing that administrators write. */
 export type BusinessFields = {
@@ -134,6 +135,7 @@ export type Database = {
           max_group_size: number
           itinerary_summary: unknown
           cover_image_url: string | null
+          photos: string[]
           is_active: boolean
           kind: 'tour' | 'trail'
           trail_days: TrailDay[]
@@ -459,6 +461,12 @@ export type Database = {
         }
         Insert: Record<string, never>
         Update: Record<string, never>
+        Relationships: []
+      }
+      contact_messages: {
+        Row: { id: string; name: string; email: string; topic: ContactTopic; message: string; user_id: string | null; status: 'new' | 'handled'; created_at: string }
+        Insert: { name: string; email: string; topic: ContactTopic; message: string }
+        Update: { status?: 'new' | 'handled' }
         Relationships: []
       }
       content_contributors: {

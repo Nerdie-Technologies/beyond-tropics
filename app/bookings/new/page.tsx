@@ -4,6 +4,8 @@ import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft, CalendarDays, MapPin, Users } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { BookingRequestForm } from './booking-request-form'
+import { PackageGallery } from '@/components/package-gallery'
+import { getPackagePhotos } from '@/lib/supabase/queries'
 
 export default async function NewBookingPage({ searchParams }: { searchParams: Promise<{ packageId?: string }> }) {
   await connection()
@@ -46,6 +48,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
         <h1 className="type-h1 mt-2 text-ink">Request this tour</h1>
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
         <article>
+          <PackageGallery photos={await getPackagePhotos(pkg.id)} title={pkg.title} className="mb-6" />
           <h2 className="type-h3 text-ink">{pkg.title}</h2>
           <p className="mt-2 flex items-center gap-2 text-sm text-quiet"><MapPin className="h-4 w-4" />{pkg.location} · Hosted by {hostName}</p>
           {pkg.description && <p className="mt-4 text-sm leading-6 text-soft">{pkg.description}</p>}
