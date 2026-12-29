@@ -24,7 +24,7 @@ export function EarningsAnalytics({ months }: { months: MonthlyEarnings[] }) {
         <p className="text-sm text-quiet"><span className="text-lg font-semibold text-ink">{formatRinggit(total)}</span> from {jobs} {jobs === 1 ? 'job' : 'jobs'}</p>
       </div>
       {jobs === 0 ? (
-        <p className="px-5 py-8 text-center text-sm text-quiet">Finished tours, accepted agency jobs and past jobs you add will be charted here.</p>
+        <p className="px-5 py-8 text-center text-sm text-quiet">Tours you mark complete, finished agency jobs and past jobs you add will be charted here.</p>
       ) : (
         <div className="px-5 py-5">
           <EarningsCharts months={months} />
@@ -51,7 +51,7 @@ export function EarningsAnalytics({ months }: { months: MonthlyEarnings[] }) {
               </table>
             </div>
           </details>
-          <p className="mt-4 text-xs text-quiet">Counts confirmed tours and accepted agency jobs once their date has passed, at the agreed price.</p>
+          <p className="mt-4 text-xs text-quiet">Counts tours you marked complete, and accepted agency jobs once their date has passed, at the agreed price.</p>
         </div>
       )}
     </section>

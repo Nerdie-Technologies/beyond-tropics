@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
+import { landingHref } from '@/lib/account'
 import { RoleSelector } from './role-selector'
 
 export const instant = false
@@ -33,7 +34,7 @@ export default async function OnboardingPage() {
       .maybeSingle()
 
     if (!tg) redirect('/onboarding/tour-guide')
-    redirect('/dashboard/tour-guide')
+    redirect(landingHref('tour_guide'))
   }
 
   if (profile.role === 'explorer') {
@@ -44,7 +45,7 @@ export default async function OnboardingPage() {
       .maybeSingle()
 
     if (!explorer) redirect('/onboarding/explorer')
-    redirect('/dashboard/explorer')
+    redirect(landingHref('explorer'))
   }
 
   if (profile.role === 'agency') {
@@ -55,7 +56,7 @@ export default async function OnboardingPage() {
       .maybeSingle()
 
     if (!agency) redirect('/onboarding/agency')
-    redirect('/dashboard/agency')
+    redirect(landingHref('agency'))
   }
 
   // Admins skip onboarding entirely.

@@ -1,5 +1,6 @@
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
+import { malaysiaToday } from '@/lib/guide-analytics'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { AgencyDashboard, type GuestRequest, type GuideOption, type GuideRequestRow } from './agency-dashboard'
 import type { PackageItem } from '../tour-guide/tour-guide-dashboard'
@@ -9,7 +10,7 @@ export default async function AgencyDashboardPage() {
   const [supabase, user] = await Promise.all([getSupabase(), getViewer()])
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Fagency')
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = malaysiaToday()
   const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult, guestBookingsResult] = await Promise.all([
     getViewerProfile(),
     supabase
@@ -42,8 +43,9 @@ export default async function AgencyDashboardPage() {
       .from('bookings')
       .select('id, package_id, booking_date, num_pax, status')
       .eq('agency_id', user.id)
-      .gte('booking_date', today)
       .in('status', ['pending', 'confirmed'])
+      // Confirmed tours stay listed after their date until marked complete.
+      .or(`booking_date.gte.${today},status.eq.confirmed`)
       .order('booking_date', { ascending: true }),
   ])
   if (profile?.role !== 'agency') redirect('/onboarding')
@@ -117,6 +119,7 @@ export default async function AgencyDashboardPage() {
       guides={guideOptions}
       requests={requests}
       guestRequests={guestRequests}
+      today={today}
       reviews={reviewsResult.data ?? []}
       publishedPackages={publishedPackages}
       pendingRequests={pendingRequests}

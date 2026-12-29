@@ -1,10 +1,9 @@
 import { cacheLife } from 'next/cache'
 import Link from 'next/link'
+import { Suspense } from 'react'
+import { FooterAccountLinks } from '@/components/host-status'
 
-export async function SiteFooter() {
-  'use cache'
-  cacheLife('days') // The copyright year is the only thing that changes.
-
+export function SiteFooter() {
   return (
     <footer className="border-t border-leaf/40 bg-forest text-cream">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
@@ -21,22 +20,27 @@ export async function SiteFooter() {
           <p className="font-medium text-cream/90">For explorers</p>
           <ul className="mt-3 space-y-2 text-cream/70">
             <li><Link href="/packages" className="hover:text-cream">Explore tours</Link></li>
-            <li><Link href="/auth/signup" className="hover:text-cream">Create an account</Link></li>
+            <Suspense><FooterAccountLinks column="explorers" /></Suspense>
           </ul>
         </div>
 
         <div className="text-sm">
           <p className="font-medium text-cream/90">For tour guides</p>
-          <ul className="mt-3 space-y-2 text-cream/70">
-            <li><Link href="/auth/signup" className="hover:text-cream">List your tours</Link></li>
-            <li><Link href="/auth/login" className="hover:text-cream">Guide login</Link></li>
+          <ul className="mt-3 min-h-12 space-y-2 text-cream/70">
+            <Suspense><FooterAccountLinks column="guides" /></Suspense>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-cream/10 px-4 py-4 text-center text-xs text-cream/50 sm:px-6">
-        Prices shown in MYR (RM). © {new Date().getFullYear()} Beyond Tropics.
+        Prices shown in MYR (RM). © <CurrentYear /> Beyond Tropics.
       </div>
     </footer>
   )
+}
+
+async function CurrentYear() {
+  'use cache'
+  cacheLife('days')
+  return new Date().getFullYear()
 }

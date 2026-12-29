@@ -8,6 +8,7 @@ import { PackageCard } from '@/components/package-card'
 import { PackageCarousel } from '@/components/package-carousel'
 import type { PackageListing } from '@/lib/supabase/queries'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
+import { GuideList, type GuideSummary } from './guide-list'
 import { updateExplorerProfile, type ExplorerActionState } from './actions'
 
 const initialState: ExplorerActionState = {}
@@ -30,10 +31,10 @@ type ExplorerProfile = {
   numPax: number
 }
 
-export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProfile; packages: PackageListing[] }) {
+export function ExplorerDashboard({ profile, packages, guides }: { profile: ExplorerProfile; packages: PackageListing[]; guides: GuideSummary[] }) {
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role="explorer" links={[{ href: '/packages', label: 'Explore tours' }, { href: '/messages', label: 'Messages' }, { href: '/dashboard/explorer/profile', label: 'Profile' }]} />
+      <AppHeader role="explorer" links={[{ href: '/packages', label: 'Explore tours' }, { href: '#guides', label: 'Recommend a guide' }, { href: '/messages', label: 'Messages' }, { href: '/dashboard/explorer/profile', label: 'Profile' }]} />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-11">
         <section className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-center">
@@ -65,6 +66,8 @@ export function ExplorerDashboard({ profile, packages }: { profile: ExplorerProf
           </div>
           <ProfileEditor profile={profile} />
         </section>
+
+        <GuideList guides={guides} />
 
         <section className="border-t border-line pt-7">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

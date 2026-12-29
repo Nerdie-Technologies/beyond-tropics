@@ -1,7 +1,7 @@
-import Link from 'next/link'
 import { Suspense } from 'react'
 import { ShieldCheck, Lock, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
+import { HostInvitation } from '@/components/host-status'
 import { SiteFooter } from '@/components/site-footer'
 import { TropicalMotif } from '@/components/tropical-motif'
 import { PackageCard } from '@/components/package-card'
@@ -77,25 +77,9 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* Guide CTA */}
-      <section className="bg-sand-line/25">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <GlassCard className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6">
-            <div>
-              <h2 className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>
-                Host tours of your own
-              </h2>
-              <p className="mt-2 max-w-md text-sm text-body/70">
-                List your packages, manage bookings, and get paid out — once your TG license is verified.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/auth/signup" className="press rounded-full bg-brand px-6 py-3 font-medium text-cream hover:bg-brand-hover">Become a guide</Link>
-              <Link href="/auth/signup" className="press rounded-full border border-ink px-6 py-3 font-medium text-ink hover:bg-ink/5">Register as an agency</Link>
-            </div>
-          </GlassCard>
-        </div>
-      </section>
+      <Suspense fallback={<div className="h-64 bg-sand-line/25" />}>
+        <HostInvitation />
+      </Suspense>
 
       <SiteFooter />
     </div>

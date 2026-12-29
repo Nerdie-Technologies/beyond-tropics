@@ -1,6 +1,7 @@
 import { AppHeader } from '@/components/app-header'
 import { notFound, redirect } from 'next/navigation'
 import { connection } from 'next/server'
+import { dashboardHref } from '@/lib/account'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { ConversationChat, type ChatMember, type ChatMessage } from './conversation-chat'
 
@@ -51,7 +52,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role={viewerProfile?.role} width="sm" links={[{ href: '/messages', label: 'All messages' }]} />
+      <AppHeader role={viewerProfile?.role} width="sm" links={[{ href: '/messages', label: 'All messages' }, { href: dashboardHref(viewerProfile?.role), label: 'Dashboard' }]} />
       <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
         <p className="text-xs font-semibold uppercase text-clay">Booking group chat</p>
         <h1 className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{conversation.title}</h1>

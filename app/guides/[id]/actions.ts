@@ -20,4 +20,5 @@ export async function setGuideRecommendation(guideId: string, recommend: boolean
   // 23505: already recommended, for example from another tab.
   if (error && error.code !== '23505') throw new Error(error.message)
   revalidatePath(`/guides/${guideId}`)
+  revalidatePath('/dashboard/explorer')
 }

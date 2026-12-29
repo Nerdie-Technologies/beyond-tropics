@@ -47,10 +47,11 @@ export default async function TourGuideDashboardPage() {
       .from('bookings')
       .select('id, package_id, booking_date, num_pax, total_price_rmy, status, payment_status, explorer_id')
       .eq('tg_id', user.id)
-      .gte('booking_date', today)
       .in('status', ['pending', 'confirmed'])
+      // Confirmed tours stay listed after their date until marked complete.
+      .or(`booking_date.gte.${localToday},status.eq.confirmed`)
       .order('booking_date', { ascending: true })
-      .limit(12),
+      .limit(40),
     supabase
       .from('bookings')
       .select('booking_date')
@@ -83,9 +84,9 @@ export default async function TourGuideDashboardPage() {
       .from('bookings')
       .select('booking_date, tg_payout_rmy')
       .eq('tg_id', user.id)
-      .in('status', ['confirmed', 'completed'])
+      .eq('status', 'completed')
       .gte('booking_date', earningsSince)
-      .lt('booking_date', localToday),
+      .lte('booking_date', localToday),
     supabase
       .from('agency_guide_requests')
       .select('end_date, offered_rate_rmy')
@@ -158,8 +159,9 @@ export default async function TourGuideDashboardPage() {
     packageTitle: request.package_id ? packageTitleById.get(request.package_id) ?? 'Selected guide package' : null,
   }))
 
-  const totalRevenue = bookings.reduce((sum, b) => sum + Number(b.total_price_rmy), 0)
-  const totalGuests = bookings.reduce((sum, b) => sum + b.num_pax, 0)
+  const upcomingBookings = bookings.filter((booking) => booking.booking_date >= localToday)
+  const totalRevenue = upcomingBookings.reduce((sum, b) => sum + Number(b.total_price_rmy), 0)
+  const totalGuests = upcomingBookings.reduce((sum, b) => sum + b.num_pax, 0)
 
   const availability = (availabilityResult.data ?? []).map((slot) => ({
     date: slot.available_date,

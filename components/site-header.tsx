@@ -1,18 +1,14 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
+import { getSiteLinks, SiteNavLinks } from '@/components/host-status'
 import { PUBLIC_NAV_LINKS } from '@/components/nav-links'
 import { NotificationBell } from '@/components/notification-bell'
 import { SettingsLink } from '@/components/settings-link'
 import { SignOutButton } from '@/components/sign-out-button'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { ACCOUNT_PAGES } from '@/lib/account'
 import { getViewer, getViewerProfile } from '@/lib/supabase/session'
-
-const DASHBOARDS: Record<string, { href: string; label: string }> = {
-  tour_guide: { href: '/dashboard/tour-guide', label: 'Guide dashboard' },
-  agency: { href: '/dashboard/agency', label: 'Agency dashboard' },
-  explorer: { href: '/dashboard/explorer', label: 'Explorer dashboard' },
-}
 
 /** Static except for the account controls, which stream in once the session is read. */
 export function SiteHeader() {
@@ -27,9 +23,9 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-6 text-sm text-body lg:flex">
-          {PUBLIC_NAV_LINKS.map((link) => (
-            <Link key={link.label} href={link.href} className="hover:text-leaf">{link.label}</Link>
-          ))}
+          <Suspense fallback={<Link href={PUBLIC_NAV_LINKS[0].href} className="hover:text-leaf">{PUBLIC_NAV_LINKS[0].label}</Link>}>
+            <SiteNavLinks />
+          </Suspense>
         </nav>
 
         <div className="flex h-10 items-center gap-1">
@@ -43,8 +39,8 @@ export function SiteHeader() {
 }
 
 async function AccountControls() {
-  const [viewer, profile] = await Promise.all([getViewer(), getViewerProfile()])
-  const dashboard = DASHBOARDS[profile?.role ?? ''] ?? { href: '/onboarding', label: 'My account' }
+  const [viewer, profile, links] = await Promise.all([getViewer(), getViewerProfile(), getSiteLinks()])
+  const dashboard = ACCOUNT_PAGES[profile?.role ?? '']?.dashboard ?? { href: '/onboarding', label: 'My account' }
 
   return (
     <>
@@ -65,7 +61,7 @@ async function AccountControls() {
           <Link href="/auth/signup" className="press rounded-full bg-coral-fill px-4 py-2 text-sm font-medium text-white hover:bg-coral-hover">Sign up</Link>
         </>
       )}
-      <MobileMenu signedIn={Boolean(viewer)} profile={profile} />
+      <MobileMenu signedIn={Boolean(viewer)} profile={{ role: profile?.role }} links={links} />
     </>
   )
 }

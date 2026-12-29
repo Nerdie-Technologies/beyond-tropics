@@ -47,15 +47,15 @@ async function messageItems(supabase: Supabase, userId: string, since: string): 
 }
 
 async function bookingItems(supabase: Supabase, { id, role }: { id: string; role: string | null }, since: string): Promise<NotificationItem[]> {
-  const columns = 'id, booking_date, num_pax, status, created_at, updated_at'
+  const columns = 'id, tg_id, booking_date, num_pax, status, created_at, updated_at'
   if (role === 'explorer') {
     const { data } = await supabase.from('bookings').select(columns).eq('explorer_id', id).neq('status', 'pending').gte('updated_at', since).order('updated_at', { ascending: false }).limit(LIMIT)
     return (data ?? []).map((booking) => ({
       id: `booking-${booking.id}-${booking.status}`,
       category: 'bookings',
-      title: `Booking ${booking.status}`,
-      detail: `${formatDate(booking.booking_date)} · ${guests(booking.num_pax)}`,
-      href: '/messages',
+      title: booking.status === 'cancelled' ? 'Booking declined' : `Booking ${booking.status}`,
+      detail: booking.status === 'completed' && booking.tg_id ? 'Enjoyed it? Recommend your guide.' : `${formatDate(booking.booking_date)} · ${guests(booking.num_pax)}`,
+      href: booking.status === 'completed' && booking.tg_id ? `/guides/${booking.tg_id}` : '/messages',
       at: booking.updated_at,
     }))
   }

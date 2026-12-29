@@ -24,6 +24,8 @@ import {
   updatePackage,
   type DashboardActionState,
 } from '../package-actions'
+import { BookingStatusActions } from '@/components/booking-status-actions'
+import { monthGrid, WEEKDAYS } from '@/lib/month-grid'
 import { MetricCard } from '@/components/metric-card'
 import { PackageCarousel } from '@/components/package-carousel'
 import { GlassCard } from '@/components/liquid-glass'
@@ -66,7 +68,6 @@ type Review = { id: string; rating: number; comment: string | null; created_at: 
 type Availability = { date: string; isAvailable: boolean }
 
 const initialActionState: DashboardActionState = {}
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 const money = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 0 })
 const shortDate = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short' })
 
@@ -98,6 +99,7 @@ export function TourGuideDashboard({
   /** Today in Malaysia, the latest date a past job can have. */
   localToday: string
 }) {
+  const upcomingBookings = bookings.filter((booking) => booking.booking_date >= localToday)
   const activePackages = packages.filter((pkg) => pkg.is_active).length
   const availableDays = availability.filter((slot) => slot.isAvailable).length
   const initialMonth = new Date(`${today}T12:00:00`)
@@ -109,16 +111,7 @@ export function TourGuideDashboard({
   const [viewingBooking, setViewingBooking] = useState<Booking | null>(null)
   const bookedDates = new Set(reservedDates)
 
-  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1)
-  const gridStart = new Date(month.getFullYear(), month.getMonth(), 1 - firstDay.getDay())
-  const dates = Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index)
-    return {
-      key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
-      date,
-      inMonth: date.getMonth() === month.getMonth(),
-    }
-  })
+  const dates = monthGrid(month)
   const todayDate = new Date(`${today}T00:00:00`)
   const nextMonthLimit = new Date(todayDate.getFullYear(), todayDate.getMonth() + 12, 1)
 
@@ -139,43 +132,7 @@ export function TourGuideDashboard({
       <AppHeader role="tour_guide" label="Guide workspace" links={[{ href: '/packages', label: 'Marketplace' }, { href: '/messages', label: 'Messages' }, { href: '/dashboard/tour-guide/profile', label: 'Profile' }]} />
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <MetricCard
-            label="Packages"
-            value={packages.length}
-            detail={`${activePackages} published`}
-          />
-          <MetricCard
-            label="Upcoming bookings"
-            value={bookings.length}
-            detail={bookings[0] ? `Next ${shortDate.format(new Date(`${bookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'}
-          />
-          <MetricCard
-            label="Available dates"
-            value={availableDays}
-            detail="Marked on calendar"
-          />
-          <MetricCard
-            label="Total revenue"
-            value={`RM ${money.format(totalRevenue)}`}
-            detail="From upcoming bookings"
-          />
-          <MetricCard
-            label="Total guests"
-            value={totalGuests}
-            detail="Across upcoming bookings"
-          />
-          <MetricCard
-            label="Guest reviews"
-            value={reviews.length}
-            detail="Recent feedback"
-          />
-        </div>
-
-        <EarningsAnalytics months={monthlyEarnings} />
-        <PastJobs jobs={pastJobs} today={localToday} />
-
-        <section className="mt-8 glass-panel">
+        <section aria-label="Availability calendar" className="mb-8 glass-panel">
           <div className="border-b border-line-soft px-5 py-4">
             <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" /><h2 className="font-semibold text-ink">Availability calendar</h2></div>
             <p className="mt-1 text-sm text-body">Mark open dates for guests to request. Dates with bookings stay reserved.</p>
@@ -232,6 +189,42 @@ export function TourGuideDashboard({
           </div>
         </section>
 
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <MetricCard
+            label="Packages"
+            value={packages.length}
+            detail={`${activePackages} published`}
+          />
+          <MetricCard
+            label="Upcoming bookings"
+            value={upcomingBookings.length}
+            detail={upcomingBookings[0] ? `Next ${shortDate.format(new Date(`${upcomingBookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'}
+          />
+          <MetricCard
+            label="Available dates"
+            value={availableDays}
+            detail="Marked on calendar"
+          />
+          <MetricCard
+            label="Total revenue"
+            value={`RM ${money.format(totalRevenue)}`}
+            detail="From upcoming bookings"
+          />
+          <MetricCard
+            label="Total guests"
+            value={totalGuests}
+            detail="Across upcoming bookings"
+          />
+          <MetricCard
+            label="Guest reviews"
+            value={reviews.length}
+            detail="Recent feedback"
+          />
+        </div>
+
+        <EarningsAnalytics months={monthlyEarnings} />
+        <PastJobs jobs={pastJobs} today={localToday} />
+
         <section aria-labelledby="bookings-title" className="mt-8 glass-panel">
           <div className="border-b border-line-soft px-5 py-4">
             <div className="flex items-end justify-between gap-3">
@@ -239,13 +232,13 @@ export function TourGuideDashboard({
                 <p className="text-xs font-semibold uppercase text-quiet">Coming up</p>
                 <h2 id="bookings-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Bookings</h2>
               </div>
-              <span className="text-sm text-quiet">{bookings.length} upcoming</span>
+              <span className="text-sm text-quiet">{upcomingBookings.length} upcoming</span>
             </div>
           </div>
           <div className="divide-y divide-line">
             {bookings.length ? (
-              bookings.slice(0, 5).map((booking) => (
-                <div key={booking.id} className="flex items-center justify-between gap-3 py-4 px-5">
+              bookings.map((booking) => (
+                <div key={booking.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-ink">{booking.packageTitle}</p>
                     <p className="mt-1 text-xs text-quiet">{shortDate.format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
@@ -259,7 +252,7 @@ export function TourGuideDashboard({
                       </button>
                     )}
                   </div>
-                  <span className={`shrink-0 text-xs capitalize ${booking.status === 'confirmed' ? 'text-leaf' : 'text-clay'}`}>{booking.status}</span>
+                  <BookingStatusActions bookingId={booking.id} status={booking.status} date={booking.booking_date} today={localToday} />
                 </div>
               ))
             ) : <div className="px-5 py-8 text-center text-sm text-quiet">New booking requests will appear here.</div>}

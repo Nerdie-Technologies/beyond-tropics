@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
+import { ACCOUNT_PAGES } from '@/lib/account'
 import { iconButtonClass, type HeaderTone } from '@/components/icon-button'
 import { PUBLIC_NAV_LINKS, type NavLink } from '@/components/nav-links'
 
@@ -21,21 +22,7 @@ export type MobileMenuProps = {
   tone?: HeaderTone
 }
 
-const ACCOUNT_LINKS: Record<string, { dashboard: MobileMenuLink; profile: MobileMenuLink }> = {
-  tour_guide: {
-    dashboard: { href: '/dashboard/tour-guide', label: 'Guide dashboard' },
-    profile: { href: '/dashboard/tour-guide/profile', label: 'Profile' },
-  },
-  agency: {
-    dashboard: { href: '/dashboard/agency', label: 'Agency dashboard' },
-    profile: { href: '/dashboard/agency/profile', label: 'Profile' },
-  },
-  explorer: {
-    dashboard: { href: '/dashboard/explorer', label: 'Explorer dashboard' },
-    profile: { href: '/dashboard/explorer/profile', label: 'Profile' },
-  },
-}
-
+const SCROLL_TO_CLOSE = 120
 const linkClass = 'block px-3 py-2 text-sm font-medium text-body hover:bg-ink/10 rounded-lg hover:text-leaf'
 const accountLinkClass = 'block px-3 py-2 text-sm font-medium text-body/75 hover:text-ink hover:bg-ink/10 rounded-lg'
 const primaryLinkClass = 'block px-3 py-2 text-sm font-medium text-cream bg-brand rounded-lg'
@@ -51,11 +38,17 @@ export function MobileMenu({ profile, signedIn, links = PUBLIC_NAV_LINKS, tone =
   // The portal needs document.body, so it is first rendered when first opened.
   const [mounted, setMounted] = useState(false)
 
+  // Close once the page is really scrolled. Taps and the phone's address bar
+  // cause tiny scrolls, which must not close the menu under a finger.
   useEffect(() => {
-    const onScroll = () => setOpen(false)
+    if (!open) return
+    const openedAt = window.scrollY
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - openedAt) > SCROLL_TO_CLOSE) setOpen(false)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -76,7 +69,7 @@ export function MobileMenu({ profile, signedIn, links = PUBLIC_NAV_LINKS, tone =
 
   const close = () => setOpen(false)
   const pageHrefs = new Set(links.map((link) => link.href))
-  const account = profile?.role ? ACCOUNT_LINKS[profile.role] : undefined
+  const account = profile?.role ? ACCOUNT_PAGES[profile.role] : undefined
 
   const menuContent = (
     <m.div
@@ -115,7 +108,7 @@ export function MobileMenu({ profile, signedIn, links = PUBLIC_NAV_LINKS, tone =
                   {!pageHrefs.has(account.dashboard.href) && (
                     <Link href={account.dashboard.href} onClick={close} className={primaryLinkClass}>{account.dashboard.label}</Link>
                   )}
-                  {!pageHrefs.has(account.profile.href) && (
+                  {account.profile && !pageHrefs.has(account.profile.href) && (
                     <Link href={account.profile.href} onClick={close} className={accountLinkClass}>{account.profile.label}</Link>
                   )}
                 </>

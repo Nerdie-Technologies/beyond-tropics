@@ -52,3 +52,16 @@ export const getViewerProfile = cache(async () => {
     .maybeSingle()
   return data
 })
+
+/** Whether a guide is verified or an agency approved; null for everyone else. */
+export const getHostApproval = cache(async (): Promise<'approved' | 'waiting' | null> => {
+  const viewer = await getViewer()
+  if (!viewer) return null
+  const supabase = await getSupabase()
+  const [{ data: guide }, { data: agency }] = await Promise.all([
+    supabase.from('tour_guides').select('verification_status').eq('id', viewer.id).maybeSingle(),
+    supabase.from('agencies').select('application_status').eq('id', viewer.id).maybeSingle(),
+  ])
+  if (!guide && !agency) return null
+  return guide?.verification_status === 'verified' || agency?.application_status === 'approved' ? 'approved' : 'waiting'
+})

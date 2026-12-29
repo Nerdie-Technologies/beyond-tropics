@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { ArrowRight, MessageCircle } from 'lucide-react'
+import { dashboardHref } from '@/lib/account'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 
 export default async function MessagesInboxPage() {
@@ -41,7 +42,7 @@ export default async function MessagesInboxPage() {
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role={viewerProfile?.role} width="md" links={[{ href: '/onboarding', label: 'Dashboard' }, { href: '/packages', label: 'Explore tours' }]} />
+      <AppHeader role={viewerProfile?.role} width="md" links={[{ href: dashboardHref(viewerProfile?.role), label: 'Dashboard' }, { href: '/packages', label: 'Explore tours' }]} />
       <main className="mx-auto max-w-5xl px-4 py-9 sm:px-6">
         <p className="text-xs font-semibold uppercase text-clay">Your conversations</p>
         <h1 className="mt-1 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Messages</h1>

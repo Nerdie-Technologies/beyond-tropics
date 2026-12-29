@@ -7,7 +7,9 @@ import { createClient } from '@/lib/supabase/server'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/onboarding'
+  const requested = searchParams.get('next')
+  // Only paths on this site, so a crafted link cannot send people elsewhere.
+  const next = requested?.startsWith('/') && !requested.startsWith('//') ? requested : '/onboarding'
 
   if (code) {
     const supabase = await createClient()

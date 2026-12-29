@@ -332,6 +332,10 @@ export type Database = {
         Args: { p_request_id: string; p_response: 'accepted' | 'declined' }
         Returns: undefined
       }
+      update_booking_status: {
+        Args: { p_booking_id: string; p_status: 'confirmed' | 'cancelled' | 'completed' }
+        Returns: undefined
+      }
       create_guest_booking: {
         Args: { p_package_id: string; p_booking_date: string; p_num_pax: number }
         Returns: string

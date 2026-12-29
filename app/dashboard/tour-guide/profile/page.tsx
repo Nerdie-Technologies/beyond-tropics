@@ -71,25 +71,6 @@ export default async function TourGuideProfilePage() {
           </section>
         )}
 
-        <section className="mt-8 grid grid-cols-2 divide-x divide-line border-b border-line py-5 sm:grid-cols-4">
-          <div className="px-4 first:pl-0 last:pr-0 sm:px-5">
-            <p className="text-xs text-quiet">License</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{guide.tg_license_number}</p>
-          </div>
-          <div className="px-4 first:pl-0 last:pr-0 sm:px-5">
-            <p className="text-xs text-quiet">Employment</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{guide.employment_type.replace('_', ' ')}</p>
-          </div>
-          <div className="px-4 first:pl-0 last:pr-0 sm:px-5">
-            <p className="text-xs text-quiet">Languages</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{guide.badge_languages.join(', ') || '—'}</p>
-          </div>
-          <div className="px-4 first:pl-0 last:pr-0 sm:px-5">
-            <p className="text-xs text-quiet">Target markets</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{guide.target_markets.join(', ') || '—'}</p>
-          </div>
-        </section>
-
         <div className="mt-8 flex justify-end gap-3">
           <Link href="/dashboard/tour-guide" className="inline-flex h-10 items-center gap-2 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover rounded-full press">
             Go to dashboard

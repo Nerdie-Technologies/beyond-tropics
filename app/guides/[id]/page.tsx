@@ -63,7 +63,7 @@ export default async function PublicGuideProfilePage({ params }: { params: Promi
 
         <section aria-label="Recommendations" className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <RecommendedBy {...recommendations} />
-          {viewerProfile?.role === 'explorer' && (
+          {viewerProfile?.role !== 'explorer' ? <p className="text-sm text-quiet">Guests can recommend this guide from their own account.</p> : (
             <form action={setGuideRecommendation.bind(null, id, !recommended)}>
               <button type="submit" aria-pressed={recommended} className={`press inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium ${recommended ? 'border-leaf bg-good text-leaf' : 'border-line bg-surface text-ink hover:border-leaf'}`}>
                 <ThumbsUp className="h-4 w-4" />{recommended ? 'Recommended' : 'Recommend this guide'}

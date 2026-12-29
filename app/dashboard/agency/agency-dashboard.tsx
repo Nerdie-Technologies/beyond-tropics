@@ -7,6 +7,8 @@ import Link from 'next/link'
 import { MapPin, Star, UserSearch } from 'lucide-react'
 import { CreatePackageForm, PackageManagerItem, type PackageItem } from '../tour-guide/tour-guide-dashboard'
 import { createGuideRequest, type AgencyActionState } from './actions'
+import { BookingStatusActions } from '@/components/booking-status-actions'
+import { AgencyCalendar, type CalendarEntry } from './agency-calendar'
 import { MetricCard } from '@/components/metric-card'
 import { Modal } from '@/components/modal'
 import { PackageCarousel } from '@/components/package-carousel'
@@ -59,6 +61,7 @@ export function AgencyDashboard({
   guides,
   requests,
   guestRequests,
+  today,
   reviews,
   publishedPackages,
   pendingRequests,
@@ -68,12 +71,18 @@ export function AgencyDashboard({
   guides: GuideOption[]
   requests: GuideRequestRow[]
   guestRequests: GuestRequest[]
+  /** Today in Malaysia. */
+  today: string
   reviews: Review[]
   publishedPackages: number
   pendingRequests: number
 }) {
   const [query, setQuery] = useState('')
   const [showAllGuides, setShowAllGuides] = useState(false)
+  const calendarEntries: CalendarEntry[] = [
+    ...guestRequests.map((request): CalendarEntry => ({ id: request.id, start: request.date, end: request.date, title: request.packageTitle, detail: `Guest booking · ${request.guests} ${request.guests === 1 ? 'guest' : 'guests'} · ${request.status}`, kind: 'booking' })),
+    ...requests.filter((request) => request.status === 'pending' || request.status === 'accepted').map((request): CalendarEntry => ({ id: request.id, start: request.start_date, end: request.end_date, title: request.guideName, detail: `Guide job · ${request.status}${request.packageTitle ? ` · ${request.packageTitle}` : ''}`, kind: 'guide' })),
+  ]
   const visibleGuides = guides.filter((guide) => `${guide.name} ${guide.languages.join(' ')}`.toLowerCase().includes(query.toLowerCase()))
 
   return (
@@ -89,14 +98,16 @@ export function AgencyDashboard({
       />
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <AgencyCalendar entries={calendarEntries} today={today} />
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <MetricCard label="Packages" value={packages.length} detail={`${publishedPackages} published`} />
           <MetricCard label="Guide requests" value={requests.length} detail={`${pendingRequests} waiting for a response`} />
           <MetricCard label="Guide network" value={guides.length} detail="Verified guides" />
           <MetricCard label="Reviews" value={reviews.length} detail="Recent guest feedback" />
         </div>
 
-        <GuestRequests guestRequests={guestRequests} guides={guides} requests={requests} canBook={agency.applicationStatus === 'approved'} />
+        <GuestRequests guestRequests={guestRequests} guides={guides} requests={requests} canBook={agency.applicationStatus === 'approved'} today={today} />
 
         <div className="grid gap-10 pt-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <section aria-labelledby="agency-packages-title" className="min-w-0 self-start glass-panel">
@@ -146,7 +157,7 @@ export function AgencyDashboard({
   )
 }
 
-function GuestRequests({ guestRequests, guides, requests, canBook }: { guestRequests: GuestRequest[]; guides: GuideOption[]; requests: GuideRequestRow[]; canBook: boolean }) {
+function GuestRequests({ guestRequests, guides, requests, canBook, today }: { guestRequests: GuestRequest[]; guides: GuideOption[]; requests: GuideRequestRow[]; canBook: boolean; today: string }) {
   const [selected, setSelected] = useState<GuestRequest | null>(null)
   const contactedFor = (bookingId: string) => requests.filter((request) => request.booking_id === bookingId)
   const isFree = (guide: GuideOption) => selected?.freeGuideIds.includes(guide.id) ?? false
@@ -156,7 +167,7 @@ function GuestRequests({ guestRequests, guides, requests, canBook }: { guestRequ
     <section aria-labelledby="guest-requests-title" className="mt-8 glass-panel">
       <div className="flex items-end justify-between gap-3 border-b border-line-soft px-5 py-4">
         <div><p className="text-xs font-semibold uppercase text-clay">From your guests</p><h2 id="guest-requests-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Guest requests</h2></div>
-        <span className="text-sm text-quiet">{guestRequests.length} upcoming</span>
+        <span className="text-sm text-quiet">{guestRequests.filter((request) => request.date >= today).length} upcoming</span>
       </div>
       {guestRequests.length ? (
         <ul className="divide-y divide-line-soft">
@@ -167,7 +178,10 @@ function GuestRequests({ guestRequests, guides, requests, canBook }: { guestRequ
                 <p className="mt-1 text-xs text-quiet">{dateFormatter.format(new Date(`${request.date}T12:00:00`))} · {request.guests} {request.guests === 1 ? 'guest' : 'guests'} · <span className="capitalize">{request.status}</span></p>
                 {contactedFor(request.id).map((contact) => <p key={contact.id} className="mt-1 text-xs text-soft">{contact.guideName}: <span className="capitalize">{contact.status}</span></p>)}
               </div>
-              <button type="button" onClick={() => setSelected(request)} className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"><UserSearch className="h-4 w-4" /> Find a guide</button>
+              <div className="flex flex-wrap items-center gap-2">
+              <BookingStatusActions bookingId={request.id} status={request.status} date={request.date} today={today} />
+              {request.date >= today && <button type="button" onClick={() => setSelected(request)} className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"><UserSearch className="h-4 w-4" /> Find a guide</button>}
+              </div>
             </li>
           ))}
         </ul>
