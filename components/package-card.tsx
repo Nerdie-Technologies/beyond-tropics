@@ -99,8 +99,8 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
         </div>
 
         {pkg.guideName && (
-          pkg.agency_id ? (
-            <Link href={`/agencies/${pkg.agency_id}`} className="text-xs text-body/60 hover:text-leaf hover:underline">
+          pkg.agency_id || pkg.tg_id ? (
+            <Link href={pkg.agency_id ? `/agencies/${pkg.agency_id}` : `/guides/${pkg.tg_id}`} className="text-xs text-body/60 hover:text-leaf hover:underline">
               Hosted by {pkg.guideName}
             </Link>
           ) : (

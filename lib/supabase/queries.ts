@@ -106,6 +106,21 @@ export async function getAgencyPackages(agencyId: string): Promise<PackageListin
   return (await getCatalogue()).filter((pkg) => pkg.agency_id === agencyId)
 }
 
+export async function getGuidePackages(guideId: string): Promise<PackageListing[]> {
+  return (await getCatalogue()).filter((pkg) => pkg.tg_id === guideId)
+}
+
+/** Newest guests recommending a guide: pictures and a total, nothing that identifies them. */
+export async function getGuideRecommendations(supabase: PublicSupabase, guideId: string, limit = 10) {
+  const { data, count } = await supabase
+    .from('guide_public_recommendations')
+    .select('avatar_url', { count: 'exact' })
+    .eq('tour_guide_id', guideId)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  return { avatars: (data ?? []).map((row) => row.avatar_url), total: count ?? 0 }
+}
+
 export type PackageFilters = {
   q?: string
   location?: string

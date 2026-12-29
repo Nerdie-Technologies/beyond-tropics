@@ -17,6 +17,7 @@ const agencyProfileSchema = z.object({
 const guideRequestSchema = z.object({
   guideId: z.string().uuid(),
   packageId: z.union([z.literal(''), z.string().uuid()]),
+  bookingId: z.union([z.literal(''), z.string().uuid()]),
   startDate: z.string().date(),
   endDate: z.string().date(),
   guestCount: z.coerce.number().int().min(1).max(100),
@@ -71,6 +72,7 @@ export async function createGuideRequest(
   const parsed = guideRequestSchema.safeParse({
     guideId: formData.get('guideId'),
     packageId: formData.get('packageId') ?? '',
+    bookingId: formData.get('bookingId') ?? '',
     startDate: formData.get('startDate'),
     endDate: formData.get('endDate'),
     guestCount: formData.get('guestCount'),
@@ -114,10 +116,21 @@ export async function createGuideRequest(
     if (!guidePackage) return { error: 'Choose an active package owned by this guide.' }
   }
 
+  if (parsed.data.bookingId) {
+    const { data: booking } = await supabase
+      .from('bookings')
+      .select('id')
+      .eq('id', parsed.data.bookingId)
+      .eq('agency_id', agencyId)
+      .maybeSingle()
+    if (!booking) return { error: 'That guest request could not be found.' }
+  }
+
   const { error } = await supabase.from('agency_guide_requests').insert({
     agency_id: agencyId,
     tour_guide_id: parsed.data.guideId,
     package_id: parsed.data.packageId || null,
+    booking_id: parsed.data.bookingId || null,
     start_date: parsed.data.startDate,
     end_date: parsed.data.endDate,
     guest_count: parsed.data.guestCount,

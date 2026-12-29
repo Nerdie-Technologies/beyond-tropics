@@ -1,7 +1,7 @@
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
-import { AgencyDashboard, type GuideOption, type GuideRequestRow } from './agency-dashboard'
+import { AgencyDashboard, type GuestRequest, type GuideOption, type GuideRequestRow } from './agency-dashboard'
 import type { PackageItem } from '../tour-guide/tour-guide-dashboard'
 
 export default async function AgencyDashboardPage() {
@@ -9,7 +9,8 @@ export default async function AgencyDashboardPage() {
   const [supabase, user] = await Promise.all([getSupabase(), getViewer()])
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Fagency')
 
-  const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult] = await Promise.all([
+  const today = new Date().toISOString().slice(0, 10)
+  const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult, guestBookingsResult] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('agencies')
@@ -28,7 +29,7 @@ export default async function AgencyDashboardPage() {
       .limit(40),
     supabase
       .from('agency_guide_requests')
-      .select('id, tour_guide_id, package_id, start_date, end_date, guest_count, message, offered_rate_rmy, status, created_at')
+      .select('id, tour_guide_id, package_id, booking_id, start_date, end_date, guest_count, message, offered_rate_rmy, status, created_at')
       .eq('agency_id', user.id)
       .order('created_at', { ascending: false }),
     supabase
@@ -37,18 +38,30 @@ export default async function AgencyDashboardPage() {
       .eq('reviewee_id', user.id)
       .order('created_at', { ascending: false })
       .limit(6),
+    supabase
+      .from('bookings')
+      .select('id, package_id, booking_date, num_pax, status')
+      .eq('agency_id', user.id)
+      .gte('booking_date', today)
+      .in('status', ['pending', 'confirmed'])
+      .order('booking_date', { ascending: true }),
   ])
   if (profile?.role !== 'agency') redirect('/onboarding')
   if (!agency) redirect('/onboarding/agency')
 
   const guideIds = (guidesResult.data ?? []).map((guide) => guide.id)
-  const { data: guidePackages } = guideIds.length
-    ? await supabase
-        .from('tour_packages')
-        .select('id, tg_id, title')
-        .eq('is_active', true)
-        .in('tg_id', guideIds)
-    : { data: [] as { id: string; tg_id: string | null; title: string }[] }
+  const guestBookings = guestBookingsResult.data ?? []
+  const [{ data: guidePackages }, { data: freeGuides }] = await Promise.all([
+    supabase
+      .from('tour_packages')
+      .select('id, tg_id, title')
+      .eq('is_active', true)
+      .in('tg_id', guideIds),
+    supabase
+      .from('tour_guide_public_availability')
+      .select('tour_guide_id, available_date')
+      .in('available_date', [...new Set(guestBookings.map((booking) => booking.booking_date))]),
+  ])
 
   const packages: PackageItem[] = (packagesResult.data ?? []).map((pkg) => ({
     ...pkg,
@@ -81,6 +94,15 @@ export default async function AgencyDashboardPage() {
     packageTitle: request.package_id ? packageById.get(request.package_id) ?? 'Selected package' : null,
   }))
 
+  const guestRequests: GuestRequest[] = guestBookings.map((booking) => ({
+    id: booking.id,
+    date: booking.booking_date,
+    guests: booking.num_pax,
+    status: booking.status,
+    packageTitle: packageById.get(booking.package_id) ?? 'Tour package',
+    freeGuideIds: (freeGuides ?? []).filter((slot) => slot.available_date === booking.booking_date).map((slot) => slot.tour_guide_id),
+  }))
+
   const publishedPackages = packages.filter((pkg) => pkg.is_active).length
   const pendingRequests = requests.filter((request) => request.status === 'pending').length
 
@@ -94,6 +116,7 @@ export default async function AgencyDashboardPage() {
       packages={packages}
       guides={guideOptions}
       requests={requests}
+      guestRequests={guestRequests}
       reviews={reviewsResult.data ?? []}
       publishedPackages={publishedPackages}
       pendingRequests={pendingRequests}

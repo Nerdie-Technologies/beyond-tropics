@@ -144,6 +144,7 @@ export type Database = {
           message: string
           offered_rate_rmy: number | null
           status: 'pending' | 'accepted' | 'declined' | 'cancelled'
+          booking_id: string | null
           created_at: string
           updated_at: string
         }
@@ -154,6 +155,34 @@ export type Database = {
           end_date: string
         }
         Update: Partial<Database['public']['Tables']['agency_guide_requests']['Row']>
+        Relationships: []
+      }
+      guide_past_jobs: {
+        Row: {
+          id: string
+          tour_guide_id: string
+          title: string
+          job_date: string
+          location: string
+          client_name: string
+          guest_count: number | null
+          earnings_rmy: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['guide_past_jobs']['Row']> & {
+          tour_guide_id: string
+          title: string
+          job_date: string
+          earnings_rmy: number
+        }
+        Update: Partial<Database['public']['Tables']['guide_past_jobs']['Row']>
+        Relationships: []
+      }
+      guide_recommendations: {
+        Row: { tour_guide_id: string; recommender_id: string; created_at: string }
+        Insert: { tour_guide_id: string; recommender_id: string; created_at?: string }
+        Update: Partial<Database['public']['Tables']['guide_recommendations']['Row']>
         Relationships: []
       }
       bookings: {
@@ -234,6 +263,10 @@ export type Database = {
       }
       tour_guide_public_profiles: {
         Row: { id: string; full_name: string | null; avatar_url: string | null }
+        Relationships: []
+      }
+      guide_public_recommendations: {
+        Row: { tour_guide_id: string; avatar_url: string | null; created_at: string }
         Relationships: []
       }
       tour_agency_public_profiles: {

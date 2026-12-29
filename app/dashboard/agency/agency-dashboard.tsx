@@ -3,10 +3,12 @@
 import { AppHeader } from '@/components/app-header'
 import { useActionState } from 'react'
 import { useState } from 'react'
-import { MapPin, Star } from 'lucide-react'
+import Link from 'next/link'
+import { MapPin, Star, UserSearch } from 'lucide-react'
 import { CreatePackageForm, PackageManagerItem, type PackageItem } from '../tour-guide/tour-guide-dashboard'
 import { createGuideRequest, type AgencyActionState } from './actions'
 import { MetricCard } from '@/components/metric-card'
+import { Modal } from '@/components/modal'
 import { PackageCarousel } from '@/components/package-carousel'
 
 export type GuideOption = {
@@ -19,10 +21,22 @@ export type GuideOption = {
   packages: { id: string; title: string }[]
 }
 
+/** An upcoming booking a guest made for one of the agency's packages. */
+export type GuestRequest = {
+  id: string
+  date: string
+  guests: number
+  status: string
+  packageTitle: string
+  /** Guides who marked this date available. */
+  freeGuideIds: string[]
+}
+
 export type GuideRequestRow = {
   id: string
   tour_guide_id: string
   package_id: string | null
+  booking_id: string | null
   start_date: string
   end_date: string
   guest_count: number
@@ -44,6 +58,7 @@ export function AgencyDashboard({
   packages,
   guides,
   requests,
+  guestRequests,
   reviews,
   publishedPackages,
   pendingRequests,
@@ -52,11 +67,13 @@ export function AgencyDashboard({
   packages: PackageItem[]
   guides: GuideOption[]
   requests: GuideRequestRow[]
+  guestRequests: GuestRequest[]
   reviews: Review[]
   publishedPackages: number
   pendingRequests: number
 }) {
   const [query, setQuery] = useState('')
+  const [showAllGuides, setShowAllGuides] = useState(false)
   const visibleGuides = guides.filter((guide) => `${guide.name} ${guide.languages.join(' ')}`.toLowerCase().includes(query.toLowerCase()))
 
   return (
@@ -78,6 +95,8 @@ export function AgencyDashboard({
           <MetricCard label="Guide network" value={guides.length} detail="Verified guides" />
           <MetricCard label="Reviews" value={reviews.length} detail="Recent guest feedback" />
         </div>
+
+        <GuestRequests guestRequests={guestRequests} guides={guides} requests={requests} canBook={agency.applicationStatus === 'approved'} />
 
         <div className="grid gap-10 pt-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <section aria-labelledby="agency-packages-title" className="min-w-0 self-start glass-panel">
@@ -104,8 +123,9 @@ export function AgencyDashboard({
               </div>
               {guides.length ? (
                 <div className="divide-y divide-line border-y border-line">
-                  {visibleGuides.slice(0, 10).map((guide) => <GuideCard key={guide.id} guide={guide} canBook={agency.applicationStatus === 'approved'} />)}
+                  {(showAllGuides ? visibleGuides : visibleGuides.slice(0, 10)).map((guide) => <GuideCard key={guide.id} guide={guide} canBook={agency.applicationStatus === 'approved'} />)}
                   {!visibleGuides.length && <p className="py-8 text-sm text-quiet">No guides match your search.</p>}
+                  {visibleGuides.length > 10 && <button type="button" onClick={() => setShowAllGuides(!showAllGuides)} className="w-full py-3 text-sm font-medium text-leaf hover:underline">{showAllGuides ? 'Show fewer' : `Show all ${visibleGuides.length} guides`}</button>}
                 </div>
               ) : <p className="border-y border-line py-8 text-sm text-quiet">No verified guides are available yet.</p>}
             </section>
@@ -126,7 +146,62 @@ export function AgencyDashboard({
   )
 }
 
-function GuideCard({ guide, canBook }: { guide: GuideOption; canBook: boolean }) {
+function GuestRequests({ guestRequests, guides, requests, canBook }: { guestRequests: GuestRequest[]; guides: GuideOption[]; requests: GuideRequestRow[]; canBook: boolean }) {
+  const [selected, setSelected] = useState<GuestRequest | null>(null)
+  const contactedFor = (bookingId: string) => requests.filter((request) => request.booking_id === bookingId)
+  const isFree = (guide: GuideOption) => selected?.freeGuideIds.includes(guide.id) ?? false
+  const sortedGuides = [...guides].sort((a, b) => Number(isFree(b)) - Number(isFree(a)))
+
+  return (
+    <section aria-labelledby="guest-requests-title" className="mt-8 glass-panel">
+      <div className="flex items-end justify-between gap-3 border-b border-line-soft px-5 py-4">
+        <div><p className="text-xs font-semibold uppercase text-clay">From your guests</p><h2 id="guest-requests-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Guest requests</h2></div>
+        <span className="text-sm text-quiet">{guestRequests.length} upcoming</span>
+      </div>
+      {guestRequests.length ? (
+        <ul className="divide-y divide-line-soft">
+          {guestRequests.map((request) => (
+            <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-ink">{request.packageTitle}</p>
+                <p className="mt-1 text-xs text-quiet">{dateFormatter.format(new Date(`${request.date}T12:00:00`))} · {request.guests} {request.guests === 1 ? 'guest' : 'guests'} · <span className="capitalize">{request.status}</span></p>
+                {contactedFor(request.id).map((contact) => <p key={contact.id} className="mt-1 text-xs text-soft">{contact.guideName}: <span className="capitalize">{contact.status}</span></p>)}
+              </div>
+              <button type="button" onClick={() => setSelected(request)} className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"><UserSearch className="h-4 w-4" /> Find a guide</button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="px-5 py-8 text-center text-sm text-quiet">When a guest requests one of your packages, you can contact a guide for it here.</p>}
+
+      <Modal open={selected !== null} onClose={() => setSelected(null)} eyebrow={selected?.packageTitle} title={selected ? `Guides for ${dateFormatter.format(new Date(`${selected.date}T12:00:00`))}` : 'Guides'}>
+        {selected && (sortedGuides.length ? (
+          <div className="divide-y divide-line-soft">
+            {sortedGuides.map((guide) => (
+              <GuideCard
+                key={guide.id}
+                guide={guide}
+                canBook={canBook}
+                job={{
+                  bookingId: selected.id,
+                  date: selected.date,
+                  guests: selected.guests,
+                  message: `Guests have requested our tour “${selected.packageTitle}”. Are you able to guide it?`,
+                  isFree: isFree(guide),
+                  contactStatus: contactedFor(selected.id).find((contact) => contact.tour_guide_id === guide.id && contact.status !== 'cancelled')?.status,
+                }}
+              />
+            ))}
+          </div>
+        ) : <p className="py-6 text-center text-sm text-quiet">No verified guides are available yet.</p>)}
+      </Modal>
+    </section>
+  )
+}
+
+/** The guest request a guide is being contacted about; it fills in the form. */
+type GuideJob = { bookingId: string; date: string; guests: number; message: string; isFree: boolean; contactStatus?: string }
+
+function GuideCard({ guide, canBook, job }: { guide: GuideOption; canBook: boolean; job?: GuideJob }) {
   const [state, formAction, isPending] = useActionState(createGuideRequest, initialState)
   const [open, setOpen] = useState(false)
   return (
@@ -134,20 +209,22 @@ function GuideCard({ guide, canBook }: { guide: GuideOption; canBook: boolean })
       <div className="flex items-start gap-3">
         <Avatar name={guide.name} src={guide.avatarUrl} small />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><h3 className="font-medium text-ink">{guide.name}</h3><span className="inline-flex items-center gap-1 text-xs text-amber"><Star className="h-3.5 w-3.5 fill-coral text-coral" />{guide.rating.toFixed(1)} ({guide.reviewCount})</span></div>
+          <div className="flex flex-wrap items-center gap-2"><h3 className="font-medium text-ink"><Link href={`/guides/${guide.id}`} className="hover:underline">{guide.name}</Link></h3><span className="inline-flex items-center gap-1 text-xs text-amber"><Star className="h-3.5 w-3.5 fill-coral text-coral" />{guide.rating.toFixed(1)} ({guide.reviewCount})</span></div>
           <p className="mt-1 text-xs text-quiet">{guide.languages.join(' · ') || 'Languages not listed'}</p>
           {guide.packages.length > 0 && <p className="mt-1 text-xs text-quiet">{guide.packages.length} active {guide.packages.length === 1 ? 'package' : 'packages'}</p>}
+          {job && <p className={`mt-1 text-xs font-medium ${job.isFree ? 'text-leaf' : 'text-quiet'}`}>{job.contactStatus ? `Contacted · ${job.contactStatus}` : job.isFree ? 'Free that day' : 'Not marked free that day'}</p>}
         </div>
-        <button type="button" disabled={!canBook} onClick={() => setOpen((value) => !value)} title={canBook ? 'Request this guide' : 'Agency approval is required'} className="inline-flex h-9 shrink-0 items-center gap-1.5 bg-leaf-fill px-3 text-sm font-medium text-white hover:bg-leaf-hover disabled:cursor-not-allowed disabled:bg-faint rounded-full press">{open ? 'Close' : canBook ? 'Request' : 'Pending approval'}</button>
+        <button type="button" disabled={!canBook || (job && (!job.isFree || Boolean(job.contactStatus)))} onClick={() => setOpen((value) => !value)} title={canBook ? 'Request this guide' : 'Agency approval is required'} className="inline-flex h-9 shrink-0 items-center gap-1.5 bg-leaf-fill px-3 text-sm font-medium text-white hover:bg-leaf-hover disabled:cursor-not-allowed disabled:bg-faint rounded-full press">{open ? 'Close' : canBook ? 'Request' : 'Pending approval'}</button>
       </div>
-      {open && <form action={formAction} className="mt-4 grid gap-3 border-l-2 border-leaf pl-4 sm:grid-cols-2">
+      {open && !job?.contactStatus && <form action={formAction} className="mt-4 grid gap-3 border-l-2 border-leaf pl-4 sm:grid-cols-2">
         <input type="hidden" name="guideId" value={guide.id} />
+        {job && <input type="hidden" name="bookingId" value={job.bookingId} />}
         <label className="space-y-1 text-xs font-medium text-soft">Package (optional)<select name="packageId" defaultValue="" className={inputClass}><option value="">Discuss a custom tour</option>{guide.packages.map((pkg) => <option key={pkg.id} value={pkg.id}>{pkg.title}</option>)}</select></label>
-        <label className="space-y-1 text-xs font-medium text-soft">Guests<input name="guestCount" type="number" min="1" max="100" required defaultValue="1" className={inputClass} /></label>
-        <label className="space-y-1 text-xs font-medium text-soft">Start date<input name="startDate" type="date" min={new Date().toISOString().slice(0, 10)} required className={inputClass} /></label>
-        <label className="space-y-1 text-xs font-medium text-soft">End date<input name="endDate" type="date" min={new Date().toISOString().slice(0, 10)} required className={inputClass} /></label>
+        <label className="space-y-1 text-xs font-medium text-soft">Guests<input name="guestCount" type="number" min="1" max="100" required defaultValue={job?.guests ?? 1} className={inputClass} /></label>
+        <label className="space-y-1 text-xs font-medium text-soft">Start date<input name="startDate" type="date" defaultValue={job?.date} min={new Date().toISOString().slice(0, 10)} required className={inputClass} /></label>
+        <label className="space-y-1 text-xs font-medium text-soft">End date<input name="endDate" type="date" defaultValue={job?.date} min={new Date().toISOString().slice(0, 10)} required className={inputClass} /></label>
         <label className="space-y-1 text-xs font-medium text-soft">Offered fee (RM)<input name="offeredRate" type="number" min="0" step="1" placeholder="Optional" className={inputClass} /></label>
-        <label className="space-y-1 text-xs font-medium text-soft sm:col-span-2">Message<textarea name="message" rows={2} maxLength={1000} placeholder="Share itinerary context, group needs, or coordination details." className={inputClass} /></label>
+        <label className="space-y-1 text-xs font-medium text-soft sm:col-span-2">Message<textarea name="message" rows={2} maxLength={1000} defaultValue={job?.message} placeholder="Share itinerary context, group needs, or coordination details." className={inputClass} /></label>
         {state.error && <p role="alert" className="text-sm text-danger sm:col-span-2">{state.error}</p>}
         {state.success && <p role="status" className="text-sm text-leaf sm:col-span-2">{state.success}</p>}
         {state.fieldErrors && Object.values(state.fieldErrors).flat().map((error) => <p role="alert" key={error} className="text-sm text-danger sm:col-span-2">{error}</p>)}

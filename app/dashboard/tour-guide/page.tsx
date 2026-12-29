@@ -1,6 +1,7 @@
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
+import { buildMonthlyEarnings, firstMonthStart, malaysiaToday } from '@/lib/guide-analytics'
 import { TourGuideDashboard } from './tour-guide-dashboard'
 
 type ItineraryStop = string | { name?: string; label?: string }
@@ -33,7 +34,9 @@ export default async function TourGuideDashboardPage() {
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Ftour-guide')
 
   const today = new Date().toISOString().slice(0, 10)
-  const [profile, packagesResult, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult] = await Promise.all([
+  const localToday = malaysiaToday()
+  const earningsSince = firstMonthStart(localToday)
+  const [profile, packagesResult, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult, pastJobsResult, finishedToursResult, agencyJobsResult] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('tour_packages')
@@ -71,6 +74,25 @@ export default async function TourGuideDashboardPage() {
       .eq('tour_guide_id', user.id)
       .eq('status', 'pending')
       .order('created_at', { ascending: false }),
+    supabase
+      .from('guide_past_jobs')
+      .select('id, title, job_date, location, client_name, guest_count, earnings_rmy')
+      .eq('tour_guide_id', user.id)
+      .order('job_date', { ascending: false }),
+    supabase
+      .from('bookings')
+      .select('booking_date, tg_payout_rmy')
+      .eq('tg_id', user.id)
+      .in('status', ['confirmed', 'completed'])
+      .gte('booking_date', earningsSince)
+      .lt('booking_date', localToday),
+    supabase
+      .from('agency_guide_requests')
+      .select('end_date, offered_rate_rmy')
+      .eq('tour_guide_id', user.id)
+      .eq('status', 'accepted')
+      .gte('end_date', earningsSince)
+      .lt('end_date', localToday),
   ])
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
@@ -145,26 +167,12 @@ export default async function TourGuideDashboardPage() {
   }))
   const reviews = reviewsResult.data ?? []
 
-  const last7Days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date()
-    d.setDate(d.getDate() - 6 + i)
-    return d.toISOString().slice(0, 10)
+  const pastJobs = pastJobsResult.data ?? []
+  const monthlyEarnings = buildMonthlyEarnings(localToday, {
+    tours: (finishedToursResult.data ?? []).map((tour) => ({ date: tour.booking_date, amount: Number(tour.tg_payout_rmy) })),
+    agency: (agencyJobsResult.data ?? []).map((job) => ({ date: job.end_date, amount: Number(job.offered_rate_rmy ?? 0) })),
+    logged: pastJobs.map((job) => ({ date: job.job_date, amount: Number(job.earnings_rmy) })),
   })
-
-  const dailyRevenue = last7Days.map((date) =>
-    bookings
-      .filter((b) => b.booking_date === date)
-      .reduce((sum, b) => sum + Number(b.total_price_rmy), 0)
-  )
-  const dailyBookings = last7Days.map((date) =>
-    bookings.filter((b) => b.booking_date === date).length
-  )
-  const dailyAvailable = last7Days.map((date) =>
-    availability.filter((a) => a.date === date && a.isAvailable).length ? 1 : 0
-  )
-  const dailyReviews = last7Days.map((date) =>
-    reviews.filter((r) => r.created_at.startsWith(date)).length
-  )
 
   return (
     <TourGuideDashboard
@@ -177,12 +185,9 @@ export default async function TourGuideDashboardPage() {
       today={today}
       totalRevenue={totalRevenue}
       totalGuests={totalGuests}
-      sparklines={{
-        revenue: dailyRevenue,
-        bookings: dailyBookings,
-        available: dailyAvailable,
-        reviews: dailyReviews,
-      }}
+      pastJobs={pastJobs}
+      monthlyEarnings={monthlyEarnings}
+      localToday={localToday}
     />
   )
 }

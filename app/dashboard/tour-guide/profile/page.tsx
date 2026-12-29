@@ -3,6 +3,8 @@ import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { ShieldCheck, Star } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
+import { RecommendedBy } from '@/components/recommended-by'
+import { getGuideRecommendations } from '@/lib/supabase/queries'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import Link from 'next/link'
 
@@ -12,13 +14,14 @@ export default async function TourGuideProfilePage() {
 
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Ftour-guide%2Fprofile')
 
-  const [profile, { data: guide }] = await Promise.all([
+  const [profile, { data: guide }, recommendations] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('tour_guides')
       .select('tg_license_number, badge_languages, employment_type, target_markets, bio, verification_status, average_rating, total_reviews')
       .eq('id', user.id)
       .maybeSingle(),
+    getGuideRecommendations(supabase, user.id),
   ])
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
@@ -54,6 +57,11 @@ export default async function TourGuideProfilePage() {
             </p>
             <p className="mt-1 text-sm text-quiet">{guide.total_reviews} guest reviews</p>
           </div>
+        </section>
+
+        <section aria-label="Recommendations" className="mt-8 flex flex-wrap items-center justify-between gap-4 glass-panel p-6">
+          <RecommendedBy {...recommendations} />
+          {guide.verification_status === 'verified' && <Link href={`/guides/${user.id}`} className="text-sm font-medium text-leaf hover:underline">View public profile</Link>}
         </section>
 
         {guide.bio && (

@@ -28,6 +28,9 @@ import { MetricCard } from '@/components/metric-card'
 import { PackageCarousel } from '@/components/package-carousel'
 import { GlassCard } from '@/components/liquid-glass'
 import { Modal } from '@/components/modal'
+import type { MonthlyEarnings } from '@/lib/guide-analytics'
+import { EarningsAnalytics } from './earnings-analytics'
+import { PastJobs, type PastJob } from './past-jobs'
 import { GuestBookingModal, type GuestBookingDetails } from './guest-booking-modal'
 
 export type PackageItem = {
@@ -77,7 +80,9 @@ export function TourGuideDashboard({
   today,
   totalRevenue,
   totalGuests,
-  sparklines,
+  pastJobs,
+  monthlyEarnings,
+  localToday,
 }: {
   packages: PackageItem[]
   bookings: Booking[]
@@ -88,12 +93,10 @@ export function TourGuideDashboard({
   today: string
   totalRevenue: number
   totalGuests: number
-  sparklines?: {
-    revenue: number[]
-    bookings: number[]
-    available: number[]
-    reviews: number[]
-  }
+  pastJobs: PastJob[]
+  monthlyEarnings: MonthlyEarnings[]
+  /** Today in Malaysia, the latest date a past job can have. */
+  localToday: string
 }) {
   const activePackages = packages.filter((pkg) => pkg.is_active).length
   const availableDays = availability.filter((slot) => slot.isAvailable).length
@@ -146,19 +149,16 @@ export function TourGuideDashboard({
             label="Upcoming bookings"
             value={bookings.length}
             detail={bookings[0] ? `Next ${shortDate.format(new Date(`${bookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'}
-            points={sparklines?.bookings}
           />
           <MetricCard
             label="Available dates"
             value={availableDays}
             detail="Marked on calendar"
-            points={sparklines?.available}
           />
           <MetricCard
             label="Total revenue"
             value={`RM ${money.format(totalRevenue)}`}
             detail="From upcoming bookings"
-            points={sparklines?.revenue}
           />
           <MetricCard
             label="Total guests"
@@ -169,9 +169,11 @@ export function TourGuideDashboard({
             label="Guest reviews"
             value={reviews.length}
             detail="Recent feedback"
-            points={sparklines?.reviews}
           />
         </div>
+
+        <EarningsAnalytics months={monthlyEarnings} />
+        <PastJobs jobs={pastJobs} today={localToday} />
 
         <section className="mt-8 glass-panel">
           <div className="border-b border-line-soft px-5 py-4">
