@@ -54,7 +54,7 @@ export function MobileMenu({ signedIn, links, tone }: { signedIn: boolean; links
         onClick={() => setOpen(!open)}
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
-        className={`lg:hidden ${iconButtonClass(tone)}`}
+        className={`xl:hidden ${iconButtonClass(tone)}`}
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>

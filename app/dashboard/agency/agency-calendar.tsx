@@ -4,13 +4,13 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react'
 import { monthGrid, WEEKDAYS } from '@/lib/month-grid'
 
-export type CalendarEntry = { id: string; start: string; end: string; title: string; detail: string; kind: 'booking' | 'guide' }
+export type CalendarEntry = { id: string; start: string; end: string; title: string; detail: string }
 
 const monthName = new Intl.DateTimeFormat('en-MY', { month: 'long', year: 'numeric' })
 const fullDate = new Intl.DateTimeFormat('en-MY', { dateStyle: 'full' })
 const arrowClass = 'press grid h-9 w-9 place-items-center rounded-full border border-line text-ink hover:bg-inset disabled:opacity-30'
 
-/** Guest bookings and guide jobs by day. Pick a day to see what is on. */
+/** The agency's guide jobs by day, for reference. It never limits bookings. */
 export function AgencyCalendar({ entries, today }: { entries: CalendarEntry[]; today: string }) {
   const [year, monthNumber] = today.split('-').map(Number)
   const [month, setMonth] = useState(new Date(year, monthNumber - 1, 1))
@@ -22,8 +22,8 @@ export function AgencyCalendar({ entries, today }: { entries: CalendarEntry[]; t
   return (
     <section aria-labelledby="agency-calendar-title" className="glass-panel">
       <div className="border-b border-line-soft px-5 py-4">
-        <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" /><h2 id="agency-calendar-title" className="font-semibold text-ink">Schedule</h2></div>
-        <p className="mt-1 text-sm text-body">Your guest bookings and guide jobs. Select a day for details.</p>
+        <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" /><h2 id="agency-calendar-title" className="font-semibold text-ink">Calendar</h2></div>
+        <p className="mt-1 text-sm text-body">For your reference: the guides you have asked or booked. It does not limit the dates guests can request.</p>
       </div>
       <div className="grid gap-6 p-4 lg:grid-cols-[1.6fr_1fr]">
         <div>
@@ -44,20 +44,12 @@ export function AgencyCalendar({ entries, today }: { entries: CalendarEntry[]; t
                   aria-pressed={selected === key}
                   aria-label={`${fullDate.format(date)}, ${dayEntries.length ? `${dayEntries.length} scheduled` : 'nothing scheduled'}`}
                   onClick={() => setSelected(key)}
-                  className={`relative h-10 rounded-xl text-sm sm:h-14 ${inMonth ? '' : 'invisible'} ${selected === key ? 'bg-brand font-semibold text-white' : dayEntries.length ? 'bg-good font-semibold text-ink' : 'bg-inset text-body hover:bg-good'} ${key < today ? 'opacity-50' : ''}`}
+                  className={`h-10 rounded-xl text-sm sm:h-14 ${inMonth ? '' : 'invisible'} ${selected === key ? 'bg-brand font-semibold text-white' : dayEntries.length ? 'bg-good font-semibold text-ink' : 'bg-inset text-body hover:bg-good'} ${key < today ? 'opacity-50' : ''}`}
                 >
                   {date.getDate()}
-                  <span aria-hidden="true" className="absolute inset-x-0 bottom-1 flex justify-center gap-1">
-                    {dayEntries.some((entry) => entry.kind === 'booking') && <span className="h-1.5 w-1.5 rounded-full bg-coral" />}
-                    {dayEntries.some((entry) => entry.kind === 'guide') && <span className="h-1.5 w-1.5 rounded-full bg-leaf" />}
-                  </span>
                 </button>
               )
             })}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-soft">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-coral" />Guest booking</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-leaf" />Guide job</span>
           </div>
         </div>
         <div aria-live="polite">

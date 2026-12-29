@@ -1,8 +1,9 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { GUIDES_TAG } from '@/lib/supabase/queries'
 import { createClient } from '@/lib/supabase/server'
 
 const schema = z.object({ bookingId: z.string().uuid(), status: z.enum(['confirmed', 'cancelled', 'completed']) })
@@ -20,6 +21,7 @@ export async function setBookingStatus(bookingId: string, status: HostBookingSta
   const { error } = await supabase.rpc('update_booking_status', { p_booking_id: parsed.data.bookingId, p_status: parsed.data.status })
   if (error) return { error: error.message }
   revalidatePath('/dashboard/tour-guide')
+  updateTag(GUIDES_TAG)
   revalidatePath('/dashboard/agency')
   return {}
 }

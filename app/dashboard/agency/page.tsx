@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { malaysiaToday } from '@/lib/guide-analytics'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { AgencyDashboard, type GuestRequest, type GuideOption, type GuideRequestRow } from './agency-dashboard'
-import type { PackageItem } from '../tour-guide/tour-guide-dashboard'
+import type { PackageItem } from './package-manager'
 
 export default async function AgencyDashboardPage() {
   await connection()
@@ -42,7 +42,7 @@ export default async function AgencyDashboardPage() {
       .limit(6),
     supabase
       .from('bookings')
-      .select('id, package_id, booking_date, num_pax, status')
+      .select('id, package_id, title, booking_date, num_pax, status')
       .eq('agency_id', user.id)
       .in('status', ['pending', 'confirmed'])
       // Confirmed tours stay listed after their date until marked complete.
@@ -102,7 +102,7 @@ export default async function AgencyDashboardPage() {
     date: booking.booking_date,
     guests: booking.num_pax,
     status: booking.status,
-    packageTitle: packageById.get(booking.package_id) ?? 'Tour package',
+    packageTitle: booking.title ?? packageById.get(booking.package_id ?? '') ?? 'Tour package',
     freeGuideIds: (freeGuides ?? []).filter((slot) => slot.available_date === booking.booking_date).map((slot) => slot.tour_guide_id),
   }))
 

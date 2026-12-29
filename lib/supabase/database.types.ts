@@ -1,6 +1,9 @@
 // Hand-written types for the tables and functions used by the application.
 // Regenerate from Supabase before adding more database features.
 
+import type { RateUnit, Service } from '@/lib/guide-rates'
+import type { SavedDay } from '@/lib/saved-trips'
+
 export type UserRole = 'explorer' | 'tour_guide' | 'agency' | 'admin'
 export type EmploymentType = 'part_time' | 'full_time'
 export type VerificationStatus = 'pending' | 'verified' | 'rejected'
@@ -157,6 +160,68 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['agency_guide_requests']['Row']>
         Relationships: []
       }
+      guide_rates: {
+        Row: {
+          id: string
+          tour_guide_id: string
+          service: Service
+          label: string
+          price_rmy: number
+          unit: RateUnit
+          note: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['guide_rates']['Row']> & { service: Service; price_rmy: number; unit: RateUnit }
+        Update: Partial<Database['public']['Tables']['guide_rates']['Row']>
+        Relationships: []
+      }
+      trip_requests: {
+        // explorer_id is not readable through the API.
+        Row: {
+          id: string
+          guide_id: string | null
+          title: string
+          destination: string
+          details: string
+          start_date: string
+          end_date: string
+          num_pax: number
+          budget_rmy: number | null
+          status: 'open' | 'booked' | 'closed'
+          booking_id: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: { guide_id?: string | null; title: string; destination: string; details?: string; start_date: string; end_date: string; num_pax: number; budget_rmy?: number | null }
+        Update: Record<string, never>
+        Relationships: []
+      }
+      saved_trips: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          destination: string
+          summary: string
+          start_date: string
+          end_date: string
+          num_pax: number
+          budget_rmy: number | null
+          days: SavedDay[]
+          created_at: string
+          updated_at: string
+        }
+        Insert: Omit<Database['public']['Tables']['saved_trips']['Row'], 'id' | 'user_id' | 'created_at' | 'updated_at'>
+        Update: Partial<Database['public']['Tables']['saved_trips']['Insert']>
+        Relationships: []
+      }
+      trip_offers: {
+        Row: { id: string; request_id: string; host_id: string; price_rmy: number; message: string; status: 'pending' | 'accepted' | 'declined' | 'withdrawn'; created_at: string; updated_at: string }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       guide_past_jobs: {
         Row: {
           id: string
@@ -188,7 +253,8 @@ export type Database = {
       bookings: {
         Row: {
           id: string
-          package_id: string
+          package_id: string | null
+          title: string | null
           explorer_id: string
           tg_id: string | null
           agency_id: string | null
@@ -332,6 +398,12 @@ export type Database = {
         Args: { p_request_id: string; p_response: 'accepted' | 'declined' }
         Returns: undefined
       }
+      assign_guide_request: { Args: { p_request_id: string; p_booking_id: string | null }; Returns: undefined }
+      claim_trip_plan: { Args: Record<PropertyKey, never>; Returns: boolean }
+      close_trip_request: { Args: { p_request_id: string }; Returns: undefined }
+      submit_trip_offer: { Args: { p_request_id: string; p_price: number; p_message: string }; Returns: undefined }
+      withdraw_trip_offer: { Args: { p_offer_id: string }; Returns: undefined }
+      accept_trip_offer: { Args: { p_offer_id: string }; Returns: string }
       update_booking_status: {
         Args: { p_booking_id: string; p_status: 'confirmed' | 'cancelled' | 'completed' }
         Returns: undefined

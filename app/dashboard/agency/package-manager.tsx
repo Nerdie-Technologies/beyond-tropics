@@ -1,0 +1,143 @@
+'use client'
+
+import { useActionState, useState, type FormEvent, type ReactNode } from 'react'
+import { Clock3, MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { GlassCard } from '@/components/liquid-glass'
+import { Modal } from '@/components/modal'
+import { createPackage, deletePackage, setPackageActive, updatePackage, type DashboardActionState } from '../package-actions'
+
+export type PackageItem = {
+  id: string
+  title: string
+  description: string | null
+  location: string
+  base_price_rmy: number
+  duration_hours: number
+  max_group_size: number
+  itinerary: string[]
+  cover_image_url: string | null
+  is_active: boolean
+  created_at: string
+}
+
+const initialActionState: DashboardActionState = {}
+const money = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 0 })
+
+export function CreatePackageForm() {
+  const [state, formAction, isPending] = useActionState(createPackage, initialActionState)
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="press inline-flex h-10 items-center gap-2 rounded-full bg-coral-fill px-4 text-sm font-medium text-white hover:bg-coral-hover">
+        <Plus className="h-4 w-4" /> Add package
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} eyebrow="New tour package" title="Add the details guests compare">
+        <form action={formAction} className="space-y-4">
+          <PackageFields prefix="new" />
+          <ActionMessage state={state} />
+          <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
+            <button type="submit" disabled={isPending} className="press inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Creating…' : 'Create package'}</button>
+          </div>
+        </form>
+      </Modal>
+    </>
+  )
+}
+
+export function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
+  const [editState, editAction, editPending] = useActionState(updatePackage, initialActionState)
+  const [deleteState, deleteAction, deletePending] = useActionState(deletePackage, initialActionState)
+  const [editOpen, setEditOpen] = useState(false)
+  return (
+    <GlassCard className="flex w-full flex-col overflow-hidden">
+      <div className="relative aspect-[4/3] m-1.5 overflow-hidden rounded-[1.4rem] bg-sand-line/30">
+        {pkg.cover_image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pkg.cover_image_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full flex-col justify-end p-5 text-white" style={{ backgroundColor: locationColor(pkg.location) }}>
+            <p className="text-xs font-medium uppercase text-white/70">Beyond Tropics</p>
+            <p className="mt-1 text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>{pkg.location}</p>
+          </div>
+        )}
+        <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-forest/90 px-2.5 py-1 text-xs font-medium text-cream">
+          <span className={`h-1.5 w-1.5 rounded-full ${pkg.is_active ? 'bg-[#4ADE80]' : 'bg-faint'}`} />
+          {pkg.is_active ? 'Published' : 'Paused'}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div>
+          <h3 className="text-lg font-semibold leading-tight text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{pkg.title}</h3>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-quiet">
+            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{pkg.location}</span>
+            <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{pkg.duration_hours}h</span>
+            <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />Up to {pkg.max_group_size}</span>
+          </p>
+        </div>
+        {pkg.description && <p className="line-clamp-2 text-sm text-soft">{pkg.description}</p>}
+        <p className="mt-auto text-lg font-semibold text-coral" style={{ fontFamily: 'var(--font-fraunces)' }}>
+          RM {money.format(pkg.base_price_rmy)} <span className="text-sm font-normal text-faint" style={{ fontFamily: 'var(--font-work-sans)' }}>per person</span>
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setEditOpen(true)} className="inline-flex h-8 items-center gap-1.5 border border-line bg-surface px-3 text-xs font-medium text-body hover:bg-inset rounded-full press"><Pencil className="h-3.5 w-3.5" /> Edit</button>
+          <form action={setPackageActive.bind(null, pkg.id, !pkg.is_active)}>
+            <button type="submit" className="h-8 border border-line bg-surface px-3 text-xs font-medium text-body hover:bg-inset rounded-full press">{pkg.is_active ? 'Pause listing' : 'Publish listing'}</button>
+          </form>
+          <form action={deleteAction} onSubmit={(event: FormEvent<HTMLFormElement>) => { if (!window.confirm(`Delete “${pkg.title}”? This cannot be undone.`)) event.preventDefault() }}>
+            <input type="hidden" name="packageId" value={pkg.id} />
+            <button type="submit" disabled={deletePending} aria-label={`Delete ${pkg.title}`} className="inline-flex h-8 items-center gap-1.5 border border-danger bg-surface px-3 text-xs font-medium text-danger hover:bg-bad disabled:opacity-50 rounded-full press"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+          </form>
+        </div>
+        <ActionMessage state={deleteState} />
+      </div>
+
+      <Modal open={editOpen} onClose={() => setEditOpen(false)} eyebrow="Edit tour package" title={pkg.title}>
+        <form action={editAction} className="space-y-4">
+          <input type="hidden" name="packageId" value={pkg.id} />
+          <PackageFields prefix={`edit-${pkg.id}`} pkg={pkg} />
+          <ActionMessage state={editState} />
+          <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
+            <button type="button" onClick={() => setEditOpen(false)} className="h-9 border border-line px-4 text-sm font-medium text-body hover:bg-inset rounded-full press">Close</button>
+            <button type="submit" disabled={editPending} className="h-9 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50 rounded-full press">{editPending ? 'Saving…' : 'Save changes'}</button>
+          </div>
+        </form>
+      </Modal>
+    </GlassCard>
+  )
+}
+
+function PackageFields({ prefix, pkg }: { prefix: string; pkg?: PackageItem }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Field label="Package title" htmlFor={`${prefix}-title`} className="sm:col-span-2"><input id={`${prefix}-title`} name="title" required minLength={3} maxLength={90} defaultValue={pkg?.title} placeholder="Penang food and heritage walk" className={inputClass} /></Field>
+      <Field label="Destination" htmlFor={`${prefix}-location`}><input id={`${prefix}-location`} name="location" required maxLength={80} defaultValue={pkg?.location} placeholder="George Town, Penang" className={inputClass} /></Field>
+      <Field label="Price per guest (RM)" htmlFor={`${prefix}-price`}><input id={`${prefix}-price`} name="basePrice" type="number" min="0" max="100000" step="1" required defaultValue={pkg?.base_price_rmy} className={inputClass} /></Field>
+      <Field label="Duration (hours)" htmlFor={`${prefix}-duration`}><input id={`${prefix}-duration`} name="durationHours" type="number" min="1" max="72" step="1" required defaultValue={pkg?.duration_hours} className={inputClass} /></Field>
+      <Field label="Maximum group size" htmlFor={`${prefix}-group-size`}><input id={`${prefix}-group-size`} name="maxGroupSize" type="number" min="1" max="100" step="1" required defaultValue={pkg?.max_group_size} className={inputClass} /></Field>
+      <Field label="Cover image URL" htmlFor={`${prefix}-cover`} className="sm:col-span-2"><input id={`${prefix}-cover`} name="coverImageUrl" type="url" defaultValue={pkg?.cover_image_url ?? ''} placeholder="https://… (optional)" className={inputClass} /></Field>
+      <Field label="Description" htmlFor={`${prefix}-description`} className="sm:col-span-2"><textarea id={`${prefix}-description`} name="description" rows={3} maxLength={1200} defaultValue={pkg?.description ?? ''} className={inputClass} /></Field>
+      <Field label="Itinerary stops" htmlFor={`${prefix}-itinerary`} className="sm:col-span-2"><textarea id={`${prefix}-itinerary`} name="itinerary" rows={3} maxLength={1500} defaultValue={pkg?.itinerary.join('\n') ?? ''} placeholder={'Old town walk\nLocal lunch\nSunset viewpoint'} className={inputClass} /></Field>
+    </div>
+  )
+}
+
+function Field({ label, htmlFor, className = '', children }: { label: string; htmlFor: string; className?: string; children: ReactNode }) {
+  return <label htmlFor={htmlFor} className={`block space-y-1.5 text-xs font-medium text-soft ${className}`}><span>{label}</span>{children}</label>
+}
+
+function ActionMessage({ state }: { state: DashboardActionState }) {
+  if (!state.error && !state.success) return null
+  return <p role={state.error ? 'alert' : 'status'} className={`text-sm ${state.error ? 'text-danger' : 'text-leaf'}`}>{state.error ?? state.success}</p>
+}
+
+function locationColor(location: string) {
+  const colors: Record<string, string> = {
+    Johor: '#5B7A67', Kedah: '#B58A4A', Kelantan: '#A65D52', 'Kuala Lumpur': '#5D6878',
+    Malacca: '#C06C47', 'Negeri Sembilan': '#3D7A78', Pahang: '#557A4C', Penang: '#B66B78',
+    Perak: '#6D7F9A', Perlis: '#8A7653', Selangor: '#537B8C', Terengganu: '#4C8A80',
+  }
+  return colors[location] ?? '#5B7A67'
+}
+
+const inputClass = 'w-full border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15 rounded-xl'

@@ -142,3 +142,14 @@ export async function createGuideRequest(
   revalidatePath('/dashboard/tour-guide')
   return { success: 'Guide request sent.' }
 }
+
+/** Links a guide request to a guest booking, or unlinks it. Ownership and dates are checked by the function. */
+export async function assignGuideRequest(requestId: string, bookingId: string | null): Promise<{ error?: string }> {
+  const parsed = z.object({ requestId: z.string().uuid(), bookingId: z.string().uuid().nullable() }).safeParse({ requestId, bookingId })
+  if (!parsed.success) return { error: 'That guide request could not be found.' }
+  const { supabase } = await requireAgency()
+  const { error } = await supabase.rpc('assign_guide_request', { p_request_id: parsed.data.requestId, p_booking_id: parsed.data.bookingId })
+  if (error) return { error: error.message }
+  revalidatePath('/dashboard/agency')
+  return {}
+}

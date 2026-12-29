@@ -12,8 +12,9 @@ const BOOKING_DETAIL: Record<string, string> = {
   agency: 'When a guest asks to book one of your tours',
 }
 const REQUEST_COPY: Record<string, { label: string; detail: string }> = {
-  tour_guide: { label: 'Agency requests', detail: 'When an agency wants to book you as a guide' },
-  agency: { label: 'Guide responses', detail: 'When a guide accepts or declines your request' },
+  explorer: { label: 'Offers', detail: 'When a guide or agency answers your trip request' },
+  tour_guide: { label: 'Requests', detail: 'When a guest posts a trip request or an agency wants to book you' },
+  agency: { label: 'Requests', detail: 'When a guest posts a trip request or a guide answers yours' },
   admin: { label: 'Reviews to do', detail: 'When a guide or agency is waiting for approval' },
 }
 

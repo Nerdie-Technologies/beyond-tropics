@@ -5,6 +5,8 @@ import { ShieldCheck, Star } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { RecommendedBy } from '@/components/recommended-by'
 import { getGuideRecommendations } from '@/lib/supabase/queries'
+import { sortRates } from '@/lib/guide-rates'
+import { RateManager } from './rate-manager'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import Link from 'next/link'
 
@@ -14,7 +16,7 @@ export default async function TourGuideProfilePage() {
 
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Ftour-guide%2Fprofile')
 
-  const [profile, { data: guide }, recommendations] = await Promise.all([
+  const [profile, { data: guide }, recommendations, { data: rates }] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('tour_guides')
@@ -22,6 +24,7 @@ export default async function TourGuideProfilePage() {
       .eq('id', user.id)
       .maybeSingle(),
     getGuideRecommendations(supabase, user.id),
+    supabase.from('guide_rates').select('id, service, label, price_rmy, unit, note').eq('tour_guide_id', user.id),
   ])
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
@@ -70,6 +73,8 @@ export default async function TourGuideProfilePage() {
             <p className="mt-2 text-sm leading-6 text-soft">{guide.bio}</p>
           </section>
         )}
+
+        <RateManager rates={sortRates(rates ?? [])} />
 
         <div className="mt-8 flex justify-end gap-3">
           <Link href="/dashboard/tour-guide" className="inline-flex h-10 items-center gap-2 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover rounded-full press">

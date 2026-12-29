@@ -22,6 +22,7 @@ export async function getNotificationFeed(
     prefs.messages ? messageItems(supabase, viewer.id, since) : [],
     prefs.bookings ? bookingItems(supabase, viewer, since) : [],
     prefs.requests ? requestItems(supabase, viewer, since) : [],
+    prefs.requests ? tripItems(supabase, viewer, since) : [],
   ])
   return groups.flat().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, LIMIT)
 }
@@ -96,5 +97,32 @@ async function requestItems(supabase: Supabase, { id, role }: { id: string; role
     detail: `${formatDate(request.start_date)} – ${formatDate(request.end_date)} · ${guests(request.guest_count)}`,
     href: role === 'tour_guide' ? '/dashboard/tour-guide' : '/dashboard/agency',
     at: role === 'tour_guide' ? request.created_at : request.updated_at,
+  }))
+}
+
+/** New trip requests for hosts, and new offers for guests. */
+async function tripItems(supabase: Supabase, { id, role }: { id: string; role: string | null }, since: string): Promise<NotificationItem[]> {
+  if (role === 'explorer') {
+    const { data: offers } = await supabase.from('trip_offers').select('id, request_id, price_rmy, updated_at').eq('status', 'pending').gte('updated_at', since).order('updated_at', { ascending: false }).limit(LIMIT)
+    const { data: requests } = await supabase.from('trip_requests').select('id, title').in('id', (offers ?? []).map((offer) => offer.request_id))
+    const titles = new Map((requests ?? []).map((request) => [request.id, request.title]))
+    return (offers ?? []).map((offer) => ({
+      id: `offer-${offer.id}`,
+      category: 'requests',
+      title: `New offer: RM ${Number(offer.price_rmy).toLocaleString('en-MY')}`,
+      detail: titles.get(offer.request_id) ?? 'Your trip request',
+      href: '/trips',
+      at: offer.updated_at,
+    }))
+  }
+  if (role !== 'tour_guide' && role !== 'agency') return []
+  const { data } = await supabase.from('trip_requests').select('id, guide_id, title, start_date, num_pax, created_at').eq('status', 'open').gte('created_at', since).order('created_at', { ascending: false }).limit(LIMIT)
+  return (data ?? []).map((request) => ({
+    id: `trip-${request.id}`,
+    category: 'requests',
+    title: request.guide_id === id ? 'A guest asked for you' : 'New trip request',
+    detail: `${request.title} · ${formatDate(request.start_date)} · ${guests(request.num_pax)}`,
+    href: '/trip-requests',
+    at: request.created_at,
   }))
 }

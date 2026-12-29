@@ -1,5 +1,6 @@
+import Link from 'next/link'
 import { Suspense } from 'react'
-import { ShieldCheck, Lock, Sparkles } from 'lucide-react'
+import { CalendarCheck, HandCoins, ShieldCheck, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { HostInvitation } from '@/components/host-status'
 import { SiteFooter } from '@/components/site-footer'
@@ -14,17 +15,17 @@ const VALUE_PROPS = [
   {
     icon: ShieldCheck,
     title: 'Verified guides',
-    body: 'Every host is checked against their official TG license before they can list a tour.',
+    body: 'Every host is checked against their official TG license before guests can book them.',
   },
   {
-    icon: Lock,
-    title: 'Secure payments',
-    body: 'Pay by card, FPX, GrabPay, or Touch \u2019n Go — your booking is protected either way.',
+    icon: HandCoins,
+    title: 'Offers from locals',
+    body: 'Say what you want to do. Guides and agencies send you their price, and you choose.',
   },
   {
     icon: Sparkles,
-    title: 'AI itinerary planning',
-    body: 'Describe the trip you want and get a draft itinerary to send straight to a guide.',
+    title: 'Trip planning',
+    body: 'Describe your trip and build a plan around tours you can book and guides who are free.',
   },
 ]
 
@@ -49,6 +50,10 @@ export default function HomePage() {
             </p>
 
             <PackageSearch />
+            <div className="mt-4 flex flex-wrap gap-3 text-sm font-medium">
+              <Link href="/free-today" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><CalendarCheck className="h-4 w-4" /> Guides free today</Link>
+              <Link href="/trips" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><Sparkles className="h-4 w-4" /> Plan a trip</Link>
+            </div>
           </div>
 
           <div className="hidden items-center justify-center md:flex">

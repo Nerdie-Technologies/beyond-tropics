@@ -1,9 +1,12 @@
 import 'server-only'
 import { cacheLife, cacheTag } from 'next/cache'
+import { sortRates, type GuideRate } from '@/lib/guide-rates'
 import { getPublicSupabase } from '@/lib/supabase/public'
 
 /** Expire this tag whenever a package, its host or its visibility changes. */
 export const PACKAGES_TAG = 'packages'
+/** Expire this tag when a guide's rates or open dates change. */
+export const GUIDES_TAG = 'guides'
 
 export type ItineraryStop = { label?: string; name?: string } | string
 
@@ -97,6 +100,9 @@ async function getCatalogue(): Promise<PackageListing[]> {
   return withGuideNames(supabase, data as unknown as RawPackageRow[])
 }
 
+/** The whole catalogue, for the trip planner. */
+export const getPackageCatalogue = () => getCatalogue()
+
 /** Homepage "Featured packages" — most recently listed active packages. */
 export async function getFeaturedPackages(limit = 6): Promise<PackageListing[]> {
   return (await getCatalogue()).slice(0, limit)
@@ -104,10 +110,6 @@ export async function getFeaturedPackages(limit = 6): Promise<PackageListing[]> 
 
 export async function getAgencyPackages(agencyId: string): Promise<PackageListing[]> {
   return (await getCatalogue()).filter((pkg) => pkg.agency_id === agencyId)
-}
-
-export async function getGuidePackages(guideId: string): Promise<PackageListing[]> {
-  return (await getCatalogue()).filter((pkg) => pkg.tg_id === guideId)
 }
 
 /** Newest guests recommending a guide: pictures and a total, nothing that identifies them. */
@@ -156,4 +158,52 @@ export async function searchPackages(query: string, limit = 6) {
 /** Distinct locations across active packages, for the discovery page's location filter. */
 export async function getDistinctLocations(): Promise<string[]> {
   return [...new Set((await getCatalogue()).map((pkg) => pkg.location))].sort()
+}
+
+export type FreeGuide = {
+  id: string
+  name: string
+  avatarUrl: string | null
+  rating: number
+  reviewCount: number
+  languages: string[]
+  rates: GuideRate[]
+  /** Which of the requested dates the guide is free on. */
+  dates: string[]
+}
+
+/** Verified guides who marked at least one of these dates free. */
+export async function getFreeGuides(dates: string[]): Promise<FreeGuide[]> {
+  'use cache'
+  cacheTag(GUIDES_TAG)
+  const supabase = getPublicSupabase()
+  if (!supabase) {
+    cacheLife('seconds')
+    return []
+  }
+
+  const { data: slots, error } = await supabase.from('tour_guide_public_availability').select('tour_guide_id, available_date').in('available_date', dates)
+  if (error) {
+    cacheLife('seconds')
+    return []
+  }
+  cacheLife('minutes')
+  const ids = [...new Set(slots.map((slot) => slot.tour_guide_id))]
+  if (!ids.length) return []
+  const [{ data: guides }, { data: rates }] = await Promise.all([
+    supabase.from('tour_guide_public_details').select('id, full_name, avatar_url, average_rating, total_reviews, badge_languages').in('id', ids),
+    supabase.from('guide_rates').select('id, tour_guide_id, service, label, price_rmy, unit, note').in('tour_guide_id', ids),
+  ])
+  return (guides ?? [])
+    .map((guide) => ({
+      id: guide.id,
+      name: guide.full_name ?? 'Local tour guide',
+      avatarUrl: guide.avatar_url,
+      rating: Number(guide.average_rating),
+      reviewCount: guide.total_reviews,
+      languages: guide.badge_languages,
+      rates: sortRates((rates ?? []).filter((rate) => rate.tour_guide_id === guide.id)),
+      dates: slots.filter((slot) => slot.tour_guide_id === guide.id).map((slot) => slot.available_date).sort(),
+    }))
+    .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name))
 }

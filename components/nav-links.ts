@@ -8,6 +8,7 @@ export type NavLink = { href: string; label: string }
  */
 export const PUBLIC_NAV_LINKS: NavLink[] = [
   { href: '/packages', label: 'Explore tours' },
+  { href: '/free-today', label: 'Free today' },
   { href: '/auth/signup', label: 'Become a guide' },
   { href: '/auth/signup', label: 'Register an agency' },
 ]

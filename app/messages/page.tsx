@@ -20,9 +20,9 @@ export default async function MessagesInboxPage() {
 
   const bookingIds = [...new Set((conversations ?? []).map((conversation) => conversation.booking_id))]
   const { data: bookings } = bookingIds.length
-    ? await supabase.from('bookings').select('id, package_id, booking_date').in('id', bookingIds)
-    : { data: [] as { id: string; package_id: string; booking_date: string }[] }
-  const packageIds = [...new Set((bookings ?? []).map((booking) => booking.package_id))]
+    ? await supabase.from('bookings').select('id, package_id, title, booking_date').in('id', bookingIds)
+    : { data: [] as { id: string; package_id: string | null; title: string | null; booking_date: string }[] }
+  const packageIds = [...new Set((bookings ?? []).flatMap((booking) => booking.package_id ?? []))]
   const { data: packages } = packageIds.length
     ? await supabase.from('tour_packages').select('id, title').in('id', packageIds)
     : { data: [] as { id: string; title: string }[] }
@@ -46,7 +46,7 @@ export default async function MessagesInboxPage() {
           const booking = bookingById.get(conversation.booking_id)
           const lastMessage = lastMessageByConversation.get(conversation.id)
           return <Link key={conversation.id} href={`/messages/${conversation.id}`} className="flex items-center justify-between gap-4 py-5 hover:bg-surface/60">
-            <div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-good text-leaf"><MessageCircle className="h-5 w-5" /></span><span className="min-w-0"><span className="block truncate font-medium text-ink">{conversation.title}</span><span className="mt-1 block truncate text-sm text-quiet">{packageById.get(booking?.package_id ?? '') ?? 'Tour booking'} · {booking?.booking_date ?? ''}</span><span className="mt-1 block truncate text-xs text-faint">{lastMessage?.body ?? 'Start coordinating your tour'} · {memberCountByConversation.get(conversation.id) ?? 0} members</span></span></div>
+            <div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-good text-leaf"><MessageCircle className="h-5 w-5" /></span><span className="min-w-0"><span className="block truncate font-medium text-ink">{conversation.title}</span><span className="mt-1 block truncate text-sm text-quiet">{booking?.title ?? packageById.get(booking?.package_id ?? '') ?? 'Tour booking'} · {booking?.booking_date ?? ''}</span><span className="mt-1 block truncate text-xs text-faint">{lastMessage?.body ?? 'Start coordinating your tour'} · {memberCountByConversation.get(conversation.id) ?? 0} members</span></span></div>
             <ArrowRight className="h-4 w-4 shrink-0 text-quiet" />
           </Link>
         })}</div> : <div className="mt-8 border-y border-dashed border-line py-12 text-center"><MessageCircle className="mx-auto h-7 w-7 text-faint" /><p className="mt-3 font-medium text-ink">No booking conversations yet</p><p className="mt-1 text-sm text-quiet">After you request a tour, the host’s group chat will appear here.</p><Link href="/packages" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-leaf">Browse tours <ArrowRight className="h-4 w-4" /></Link></div>}

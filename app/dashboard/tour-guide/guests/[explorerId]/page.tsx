@@ -30,14 +30,14 @@ export default async function GuestProfilePage({ params }: { params: Promise<{ e
       .maybeSingle(),
     supabase
       .from('bookings')
-      .select('id, booking_date, num_pax, total_price_rmy, status, payment_status, package_id')
+      .select('id, booking_date, num_pax, total_price_rmy, status, payment_status, package_id, title')
       .eq('explorer_id', explorerId)
       .eq('tg_id', user.id)
       .order('booking_date', { ascending: false }),
   ])
   if (!explorerProfile) notFound()
 
-  const packageIds = [...new Set((bookings ?? []).map((b) => b.package_id))]
+  const packageIds = [...new Set((bookings ?? []).flatMap((b) => b.package_id ?? []))]
   const { data: packages } = packageIds.length
     ? await supabase.from('tour_packages').select('id, title').in('id', packageIds)
     : { data: [] as { id: string; title: string }[] }
@@ -117,7 +117,7 @@ export default async function GuestProfilePage({ params }: { params: Promise<{ e
               (bookings ?? []).map((booking) => (
                 <div key={booking.id} className="flex items-center justify-between gap-3 py-4 px-5">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-ink">{packageById.get(booking.package_id) ?? 'Tour package'}</p>
+                    <p className="text-sm font-medium text-ink">{booking.title ?? packageById.get(booking.package_id ?? '') ?? 'Tour package'}</p>
                     <p className="mt-1 text-xs text-quiet">{new Intl.DateTimeFormat('en-MY', { dateStyle: 'medium' }).format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
                   </div>
                   <span className={`shrink-0 text-xs capitalize ${booking.status === 'confirmed' ? 'text-leaf' : booking.status === 'cancelled' ? 'text-danger' : 'text-clay'}`}>{booking.status}</span>

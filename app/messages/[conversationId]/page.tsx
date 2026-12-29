@@ -31,7 +31,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
 
   const bookingResult = await supabase
     .from('bookings')
-    .select('package_id, booking_date, num_pax')
+    .select('package_id, title, booking_date, num_pax')
     .eq('id', conversation.booking_id)
     .maybeSingle()
   const { data: pkg } = bookingResult.data?.package_id
@@ -54,7 +54,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
       <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
         <p className="text-xs font-semibold uppercase text-clay">Booking group chat</p>
         <h1 className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{conversation.title}</h1>
-        <p className="mt-2 text-sm text-quiet">{pkg?.title ?? 'Tour booking'} · {bookingResult.data?.booking_date ?? ''} · {bookingResult.data?.num_pax ?? 1} guests · {members.length} members</p>
+        <p className="mt-2 text-sm text-quiet">{bookingResult.data?.title ?? pkg?.title ?? 'Tour booking'} · {bookingResult.data?.booking_date ?? ''} · {bookingResult.data?.num_pax ?? 1} guests · {members.length} members</p>
         <div className="mt-6"><ConversationChat conversationId={conversationId} currentUserId={user.id} members={members} messages={messages} /></div>
       </main>
     </div>

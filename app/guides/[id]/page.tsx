@@ -3,10 +3,9 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { ArrowLeft, ShieldCheck, Star, ThumbsUp } from 'lucide-react'
 import { AppHeader } from '@/components/app-header'
-import { PackageCard } from '@/components/package-card'
-import { PackageCarousel } from '@/components/package-carousel'
 import { RecommendedBy } from '@/components/recommended-by'
-import { getGuidePackages, getGuideRecommendations } from '@/lib/supabase/queries'
+import { formatRate, rateName, sortRates } from '@/lib/guide-rates'
+import { getGuideRecommendations } from '@/lib/supabase/queries'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { setGuideRecommendation } from './actions'
 
@@ -17,13 +16,13 @@ export default async function PublicGuideProfilePage({ params }: { params: Promi
   const { id } = await params
   const [supabase, user] = await Promise.all([getSupabase(), getViewer()])
 
-  const [{ data: guide }, packages, reviewsResult, recommendations, viewerProfile, ownRecommendation] = await Promise.all([
+  const [{ data: guide }, { data: rateRows }, reviewsResult, recommendations, viewerProfile, ownRecommendation] = await Promise.all([
     supabase
       .from('tour_guide_public_details')
       .select('id, full_name, avatar_url, average_rating, total_reviews, badge_languages')
       .eq('id', id)
       .maybeSingle(),
-    getGuidePackages(id),
+    supabase.from('guide_rates').select('id, service, label, price_rmy, unit, note').eq('tour_guide_id', id),
     supabase
       .from('reviews')
       .select('id, rating, comment, created_at')
@@ -41,6 +40,7 @@ export default async function PublicGuideProfilePage({ params }: { params: Promi
   const name = guide.full_name ?? 'Local tour guide'
   const recommended = Boolean(ownRecommendation.data)
   const reviews = reviewsResult.data ?? []
+  const rates = sortRates(rateRows ?? [])
 
   return (
     <div className="min-h-screen bg-canvas text-body">
@@ -72,10 +72,16 @@ export default async function PublicGuideProfilePage({ params }: { params: Promi
           )}
         </section>
 
-        <section className="mt-7" aria-label="Tour packages">
-          <PackageCarousel title="Tour packages" emptyState={<p className="py-12 text-center text-sm text-quiet">This guide has not published packages yet.</p>}>
-            {packages.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
-          </PackageCarousel>
+        <section aria-labelledby="guide-rates-title" className="glass-panel mt-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+            <h2 id="guide-rates-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Services and rates</h2>
+            {viewerProfile?.role === 'explorer' && <Link href={`/trips?guide=${id}#request`} className="press inline-flex h-10 items-center rounded-full bg-brand px-5 text-sm font-medium text-white hover:bg-brand-hover">Request this guide</Link>}
+          </div>
+          {rates.length ? (
+            <ul className="divide-y divide-line-soft">
+              {rates.map((rate) => <li key={rate.id} className="flex items-center justify-between gap-4 px-5 py-4"><div><p className="text-sm font-medium text-ink">{rateName(rate)}</p>{rate.note && <p className="mt-1 text-xs text-quiet">{rate.note}</p>}</div><p className="shrink-0 text-sm font-semibold text-ink">{formatRate(rate)}</p></li>)}
+            </ul>
+          ) : <p className="px-5 py-8 text-center text-sm text-quiet">This guide has not listed rates yet. Send a request and they will reply with a price.</p>}
         </section>
 
         <section aria-labelledby="guide-reviews-title" className="mt-12 border-t border-line pt-8">

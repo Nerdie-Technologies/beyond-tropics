@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Routes that don't require a signed-in user.
-const PUBLIC_ROUTES = ['/', '/packages', '/api/search', '/auth/logout', '/account-status', '/auth/confirm', '/auth/confirmed']
+const PUBLIC_ROUTES = ['/', '/packages', '/free-today', '/api/search', '/auth/logout', '/account-status', '/auth/confirm', '/auth/confirmed']
 const AUTH_ROUTES = ['/auth/login', '/auth/signup']
 
 // Remembers that an account was active a moment ago, so moving between pages
@@ -87,8 +87,11 @@ export async function updateSession(request: NextRequest) {
     if (profile) rememberActive(userId)
   }
 
-  if (!userId && !isPublicPath(pathname)) {
-    return redirectTo('/auth/login', { next: pathname })
+  // The planner introduces itself to visitors. Asking for a particular guide,
+  // or opening a saved trip, needs an account.
+  const isPlannerIntro = pathname === '/trips' && !searchParams.has('guide')
+  if (!userId && !isPublicPath(pathname) && !isPlannerIntro) {
+    return redirectTo('/auth/login', { next: pathname + request.nextUrl.search })
   }
 
   if (userId && AUTH_ROUTES.some((route) => pathname.startsWith(route))) {

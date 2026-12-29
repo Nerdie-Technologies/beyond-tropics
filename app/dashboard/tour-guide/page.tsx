@@ -5,15 +5,6 @@ import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session
 import { buildMonthlyEarnings, firstMonthStart, malaysiaToday } from '@/lib/guide-analytics'
 import { TourGuideDashboard } from './tour-guide-dashboard'
 
-type ItineraryStop = string | { name?: string; label?: string }
-
-function getItinerary(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return value
-    .map((stop: ItineraryStop) => typeof stop === 'string' ? stop : stop.name ?? stop.label ?? '')
-    .filter(Boolean)
-}
-
 async function getBookingChats(supabase: Awaited<ReturnType<typeof getSupabase>>, bookingIds: string[]) {
   const { data: conversations } = bookingIds.length
     ? await supabase.from('conversations').select('id, booking_id').in('booking_id', bookingIds)
@@ -37,16 +28,11 @@ export default async function TourGuideDashboardPage() {
   const today = new Date().toISOString().slice(0, 10)
   const localToday = malaysiaToday()
   const earningsSince = firstMonthStart(localToday)
-  const [profile, packagesResult, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult, pastJobsResult, finishedToursResult, agencyJobsResult] = await Promise.all([
+  const [profile, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult, pastJobsResult, finishedToursResult, agencyJobsResult] = await Promise.all([
     getViewerProfile(),
     supabase
-      .from('tour_packages')
-      .select('id, title, description, location, base_price_rmy, duration_hours, max_group_size, itinerary_summary, cover_image_url, is_active, created_at')
-      .eq('tg_id', user.id)
-      .order('created_at', { ascending: false }),
-    supabase
       .from('bookings')
-      .select('id, package_id, booking_date, num_pax, total_price_rmy, status, payment_status, explorer_id')
+      .select('id, package_id, title, booking_date, num_pax, total_price_rmy, status, payment_status, explorer_id')
       .eq('tg_id', user.id)
       .in('status', ['pending', 'confirmed'])
       // Confirmed tours stay listed after their date until marked complete.
@@ -98,19 +84,14 @@ export default async function TourGuideDashboardPage() {
   ])
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
-  const packages = (packagesResult.data ?? []).map((pkg) => ({
-    ...pkg,
-    itinerary: getItinerary(pkg.itinerary_summary),
-  }))
-  const packageTitleById = new Map(packages.map((pkg) => [pkg.id, pkg.title]))
-
+  const packageIds = [...new Set([...(bookingsResult.data ?? []), ...(agencyRequestsResult.data ?? [])].flatMap((row) => row.package_id ?? []))]
   const explorerIds = [...new Set((bookingsResult.data ?? []).map((booking) => booking.explorer_id).filter(Boolean))]
   const bookingIds = (bookingsResult.data ?? []).map((booking) => booking.id)
   const agencyIds = [...new Set((agencyRequestsResult.data ?? []).map((request) => request.agency_id))]
 
   // Each lookup stays separate so a failure in one never affects the
   // bookings list itself, but they all run at the same time.
-  const [{ data: explorerProfiles }, { data: explorerProfileRows }, { data: explorerPhoneRows }, chats, { data: agencyProfiles }] = await Promise.all([
+  const [{ data: explorerProfiles }, { data: explorerProfileRows }, { data: explorerPhoneRows }, chats, { data: agencyProfiles }, { data: packageRows }] = await Promise.all([
     supabase
       .from('explorers')
       .select('id, age, country, travel_style, planned_visit_date, search_destinations, group_type, group_age_range, dietary_requirements, special_requirements, budget_per_person_rmy, num_pax')
@@ -119,7 +100,9 @@ export default async function TourGuideDashboardPage() {
     supabase.from('profiles').select('id, phone').in('id', explorerIds),
     getBookingChats(supabase, bookingIds),
     supabase.from('tour_agency_public_profiles').select('id, agency_name').in('id', agencyIds),
+    supabase.from('tour_packages').select('id, title').in('id', packageIds),
   ])
+  const packageTitleById = new Map((packageRows ?? []).map((pkg) => [pkg.id, pkg.title]))
   const explorerById = new Map((explorerProfiles ?? []).map((e) => [e.id, e]))
   const explorerProfileById = new Map((explorerProfileRows ?? []).map((p) => [p.id, p]))
   const explorerPhoneById = new Map((explorerPhoneRows ?? []).map((p) => [p.id, p.phone]))
@@ -131,7 +114,7 @@ export default async function TourGuideDashboardPage() {
     return {
       ...booking,
       explorerId: booking.explorer_id,
-      packageTitle: packageTitleById.get(booking.package_id) ?? 'Tour package',
+      packageTitle: booking.title ?? packageTitleById.get(booking.package_id ?? '') ?? 'Tour package',
       guestName: explorerProfile?.full_name ?? 'Guest',
       guestAvatarUrl: explorerProfile?.avatar_url ?? null,
       guestCountry: explorer?.country ?? null,
@@ -181,7 +164,6 @@ export default async function TourGuideDashboardPage() {
     <>
       <AppHeader />
       <TourGuideDashboard
-        packages={packages}
         bookings={bookings}
         agencyRequests={agencyRequests}
         reservedDates={[...new Set((reservedDatesResult.data ?? []).map((booking) => booking.booking_date))]}

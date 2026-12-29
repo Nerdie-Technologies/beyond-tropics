@@ -19,17 +19,19 @@ async function getHostLink(): Promise<NavLink | null> {
 
 /**
  * Every menu on the platform, in order:
- * Explore tours, the role's own item, Dashboard, Messages, Profile.
+ * Explore tours, the role's own items, Dashboard, Messages, Profile.
  */
 export async function getMenuLinks(): Promise<NavLink[]> {
   if (!(await getViewer())) return PUBLIC_NAV_LINKS
   const [profile, host] = await Promise.all([getViewerProfile(), getHostLink()])
   const pages = ACCOUNT_PAGES[profile?.role ?? '']
   if (!pages) return [EXPLORE, { href: '/onboarding', label: 'Finish signing up' }]
-  const roleItem = profile?.role === 'explorer' ? { href: '/dashboard/explorer#guides', label: 'Recommend a guide' } : host
+  const roleItems = profile?.role === 'explorer'
+    ? [{ href: '/trips', label: 'Plan a trip' }, { href: '/dashboard/explorer#guides', label: 'Recommend a guide' }]
+    : host ? [host, { href: '/trip-requests', label: 'Trip requests' }] : []
   return [
     EXPLORE,
-    ...(roleItem ? [roleItem] : []),
+    ...roleItems,
     { href: pages.dashboard.href, label: 'Dashboard' },
     { href: '/messages', label: 'Messages' },
     ...(pages.profile ? [{ href: pages.profile.href, label: 'Profile' }] : []),
@@ -50,10 +52,10 @@ export async function HostInvitation() {
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <GlassCard className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{host ? 'Your tours on Beyond Tropics' : 'Host tours of your own'}</h2>
+            <h2 className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{host ? 'Your work on Beyond Tropics' : 'Work with guests on Beyond Tropics'}</h2>
             <p className="mt-2 max-w-md text-sm text-body/70">{host
-              ? 'Manage your packages, bookings and earnings from your dashboard.'
-              : 'List your packages, manage bookings, and get paid out — once your TG license is verified.'}</p>
+              ? 'Answer trip requests, and manage bookings and earnings from your dashboard.'
+              : 'Guides post their rates and open dates. Agencies list tours. Both answer guests’ trip requests once approved.'}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href={host?.href ?? '/auth/signup'} className="press rounded-full bg-brand px-6 py-3 font-medium text-cream hover:bg-brand-hover">{host?.label ?? 'Become a guide'}</Link>
@@ -71,7 +73,7 @@ export async function FooterAccountLinks({ column }: { column: 'explorers' | 'gu
   const links: NavLink[] = !viewer
     ? column === 'explorers'
       ? [{ href: '/auth/signup', label: 'Create an account' }]
-      : [{ href: '/auth/signup', label: 'List your tours' }, { href: '/auth/login', label: 'Guide login' }]
+      : [{ href: '/auth/signup', label: 'Offer your services' }, { href: '/auth/login', label: 'Guide login' }]
     : column === 'explorers'
       ? [{ href: '/messages', label: 'Messages' }]
       : [(await getHostLink()) ?? EXPLORE]

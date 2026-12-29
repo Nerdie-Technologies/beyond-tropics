@@ -49,7 +49,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
           <h2 className="text-xl font-semibold text-ink">{pkg.title}</h2>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-quiet"><MapPin className="h-4 w-4" />{pkg.location} · Hosted by {hostName}</p>
           {pkg.description && <p className="mt-3 text-sm leading-6 text-soft">{pkg.description}</p>}
-          <div className="mt-4 flex flex-wrap gap-5 text-sm text-soft"><span>RM {Math.round(Number(pkg.base_price_rmy))} per guest</span><span className="inline-flex items-center gap-1"><Users className="h-4 w-4" />Up to {pkg.max_group_size}</span><span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" />{pkg.tg_id ? `${availableDates.length} dates available` : 'Date by arrangement'}</span></div>
+          <div className="mt-4 flex flex-wrap gap-5 text-sm text-soft"><span>RM {Math.round(Number(pkg.base_price_rmy))} per guest</span><span className="inline-flex items-center gap-1"><Users className="h-4 w-4" />Up to {pkg.max_group_size}</span><span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" />{pkg.tg_id ? `${availableDates.length} dates available` : 'Choose any date'}</span></div>
         </article>
         <BookingRequestForm packageId={pkg.id} maxGroupSize={pkg.max_group_size} defaultGuests={1} guideHosted={Boolean(pkg.tg_id)} availableDates={availableDates} today={today} />
         <p className="mt-5 text-xs leading-5 text-quiet">This sends a pending booking request. A private group chat opens with your host after the request is created.</p>

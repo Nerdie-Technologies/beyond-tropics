@@ -7,7 +7,6 @@ import { createClient } from '@/lib/supabase/server'
 import { PACKAGES_TAG } from '@/lib/supabase/queries'
 
 export type DashboardActionState = { error?: string; success?: string }
-type PackageOwner = { supabase: Awaited<ReturnType<typeof createClient>>; userId: string; role: 'tour_guide' | 'agency' }
 
 const packageSchema = z.object({
   title: z.string().trim().min(3, 'Use a title with at least 3 characters.').max(90),
@@ -20,7 +19,7 @@ const packageSchema = z.object({
   coverImageUrl: z.union([z.literal(''), z.string().url()]),
 })
 
-async function requirePackageOwner(): Promise<PackageOwner> {
+async function requireAgency() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth/login')
@@ -31,12 +30,8 @@ async function requirePackageOwner(): Promise<PackageOwner> {
     .eq('id', user.id)
     .maybeSingle()
 
-  if (profile?.role !== 'tour_guide' && profile?.role !== 'agency') redirect('/onboarding')
-  return { supabase, userId: user.id, role: profile.role }
-}
-
-function ownerDashboard(role: PackageOwner['role']) {
-  return role === 'agency' ? '/dashboard/agency' : '/dashboard/tour-guide'
+  if (profile?.role !== 'agency') redirect('/onboarding')
+  return { supabase, agencyId: user.id }
 }
 
 function parsePackage(formData: FormData) {
@@ -74,20 +69,17 @@ export async function createPackage(
   _previousState: DashboardActionState,
   formData: FormData,
 ): Promise<DashboardActionState> {
-  const owner = await requirePackageOwner()
+  const owner = await requireAgency()
   const parsed = parsePackage(formData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the package details.' }
 
-  const ownerFields = owner.role === 'agency'
-    ? { tg_id: null, agency_id: owner.userId }
-    : { tg_id: owner.userId, agency_id: null }
   const { error } = await owner.supabase.from('tour_packages').insert({
     ...toPackageRow(parsed.data),
-    ...ownerFields,
+    agency_id: owner.agencyId,
   })
 
   if (error) return { error: error.message }
-  revalidatePath(ownerDashboard(owner.role))
+  revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
   return { success: 'Package created.' }
 }
@@ -96,21 +88,18 @@ export async function updatePackage(
   _previousState: DashboardActionState,
   formData: FormData,
 ): Promise<DashboardActionState> {
-  const owner = await requirePackageOwner()
+  const owner = await requireAgency()
   const packageId = String(formData.get('packageId') ?? '')
   if (!z.string().uuid().safeParse(packageId).success) return { error: 'Invalid package.' }
   const parsed = parsePackage(formData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the package details.' }
 
-  let query = owner.supabase.from('tour_packages').update(toPackageRow(parsed.data)).eq('id', packageId)
-  query = owner.role === 'agency'
-    ? query.eq('agency_id', owner.userId)
-    : query.eq('tg_id', owner.userId)
+  const query = owner.supabase.from('tour_packages').update(toPackageRow(parsed.data)).eq('id', packageId).eq('agency_id', owner.agencyId)
   const { data, error } = await query.select('id').maybeSingle()
 
   if (error) return { error: error.message }
   if (!data) return { error: 'Package not found or you do not have permission to change it.' }
-  revalidatePath(ownerDashboard(owner.role))
+  revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
   return { success: 'Package updated.' }
 }
@@ -119,14 +108,11 @@ export async function deletePackage(
   _previousState: DashboardActionState,
   formData: FormData,
 ): Promise<DashboardActionState> {
-  const owner = await requirePackageOwner()
+  const owner = await requireAgency()
   const packageId = String(formData.get('packageId') ?? '')
   if (!z.string().uuid().safeParse(packageId).success) return { error: 'Invalid package.' }
 
-  let query = owner.supabase.from('tour_packages').delete().eq('id', packageId)
-  query = owner.role === 'agency'
-    ? query.eq('agency_id', owner.userId)
-    : query.eq('tg_id', owner.userId)
+  const query = owner.supabase.from('tour_packages').delete().eq('id', packageId).eq('agency_id', owner.agencyId)
   const { data, error } = await query.select('id').maybeSingle()
 
   if (error) {
@@ -134,21 +120,18 @@ export async function deletePackage(
     return { error: error.message }
   }
   if (!data) return { error: 'Package not found or you do not have permission to delete it.' }
-  revalidatePath(ownerDashboard(owner.role))
+  revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
   return { success: 'Package deleted.' }
 }
 
 export async function setPackageActive(packageId: string, isActive: boolean) {
-  const owner = await requirePackageOwner()
+  const owner = await requireAgency()
   if (!z.string().uuid().safeParse(packageId).success) throw new Error('Invalid package.')
 
-  let query = owner.supabase.from('tour_packages').update({ is_active: isActive }).eq('id', packageId)
-  query = owner.role === 'agency'
-    ? query.eq('agency_id', owner.userId)
-    : query.eq('tg_id', owner.userId)
+  const query = owner.supabase.from('tour_packages').update({ is_active: isActive }).eq('id', packageId).eq('agency_id', owner.agencyId)
   const { error } = await query
   if (error) throw new Error(error.message)
-  revalidatePath(ownerDashboard(owner.role))
+  revalidatePath('/dashboard/agency')
   updateTag(PACKAGES_TAG)
 }

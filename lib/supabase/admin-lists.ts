@@ -142,7 +142,7 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
     title: 'Bookings',
     searchLabel: 'Search by tour title',
     async load(supabase, { query, from, to }) {
-      let request = supabase.from('bookings').select('id, package_id, explorer_id, tg_id, agency_id, booking_date, num_pax, total_price_rmy, status, payment_status', { count: 'exact' })
+      let request = supabase.from('bookings').select('id, package_id, title, explorer_id, tg_id, agency_id, booking_date, num_pax, total_price_rmy, status, payment_status', { count: 'exact' })
       if (query) {
         const { data } = await supabase.from('tour_packages').select('id').ilike('title', like(query)).limit(500)
         request = request.in('package_id', (data ?? []).map((pkg) => pkg.id))
@@ -152,14 +152,14 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
       const [people, agencies, { data: packages }] = await Promise.all([
         profilesById(supabase, bookings.flatMap((booking) => [booking.explorer_id, booking.tg_id])),
         agencyNames(supabase, bookings.map((booking) => booking.agency_id)),
-        supabase.from('tour_packages').select('id, title').in('id', [...new Set(bookings.map((booking) => booking.package_id))]),
+        supabase.from('tour_packages').select('id, title').in('id', [...new Set(bookings.flatMap((booking) => booking.package_id ?? []))]),
       ])
       const titles = new Map((packages ?? []).map((pkg) => [pkg.id, pkg.title]))
       return {
         total: count ?? 0,
         rows: bookings.map((booking) => ({
           id: booking.id,
-          title: titles.get(booking.package_id) ?? 'Tour package',
+          title: booking.title ?? titles.get(booking.package_id ?? '') ?? 'Tour package',
           detail: details(
             formatDate(booking.booking_date),
             `${people.get(booking.explorer_id)?.full_name ?? 'Guest'}, ${booking.num_pax} ${booking.num_pax === 1 ? 'guest' : 'guests'}`,
