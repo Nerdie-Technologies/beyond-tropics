@@ -48,27 +48,28 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   const guideHref = trip.guide ? `/guides/${trip.guide.id}` : null
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
-        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusClass}`}>{statusLabel}</span>
-        <h1 className="mt-3 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{trip.title}</h1>
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-soft">
-          <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-clay" />{formatRange(trip.date, addDays(trip.date, trip.days - 1))}</span>
-          <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-clay" />{countGuests(trip.guests)}</span>
-          {trip.location && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-clay" />{trip.location}</span>}
+      <main className="page-shell py-8 lg:py-10">
+        <span className={`rounded-full px-2 py-1 text-xs font-medium ${statusClass}`}>{statusLabel}</span>
+        <h1 className="type-h1 mt-4 text-ink">{trip.title}</h1>
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-soft">
+          <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" />{formatRange(trip.date, addDays(trip.date, trip.days - 1))}</span>
+          <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-clay" />{countGuests(trip.guests)}</span>
+          {trip.location && <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-clay" />{trip.location}</span>}
         </p>
         <p className="mt-2 text-sm text-soft">
           Hosted by {trip.hostName ? <Link href={trip.hostKind === 'agency' ? `/agencies/${trip.hostId}` : `/guides/${trip.hostId}`} className="font-medium text-leaf hover:underline">{trip.hostName}</Link> : 'your host'}
           {trip.hostKind === 'agency' && (guideHref ? <> · Guide: <Link href={guideHref} className="font-medium text-leaf hover:underline">{trip.guide?.name ?? 'Tour guide'}</Link></> : ' · No guide assigned yet')}
           {trip.price !== null ? ` · ${formatRinggit(trip.price)} in total` : trip.priceEach !== null ? ` · ${formatRinggit(trip.priceEach)} per guest` : ''}
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-4">
           {trip.conversationId && <Link href={`/messages/${trip.conversationId}`} className={primaryClass}><MessageCircle className="h-4 w-4" /> Group chat</Link>}
           {isTraveller && isOpen && <Link href="/verify" className={outlineClass}><ScanLine className="h-4 w-4" /> Check your guide</Link>}
           {isTraveller && trip.status === 'completed' && <Link href={`/bookings/${trip.id}/story`} className={outlineClass}><Camera className="h-4 w-4" /> Tell the story</Link>}
         </div>
 
+        <div className="mt-8 grid items-start gap-6 xl:grid-cols-2">
         <StopsPanel bookingId={trip.id} startDate={trip.date} days={trip.days} canPlan={trip.role === 'host' || trip.role === 'guide'} canChange={isOpen} viewerId={user.id} stops={stops ?? []} muslimFriendly={trip.muslimFriendly} />
         {trip.muslimFriendly && <PrayerPanel forHost={!isTraveller} startDate={trip.date} days={trip.days} initialState={stateOf(trip.location)} location={trip.location} />}
         {trip.price !== null && (isOpen || Boolean(deposits?.length)) && (
@@ -86,6 +87,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
         {seesMoney && isOpen && trip.date >= today && (trip.role === 'guest' || trip.group) && (
           <GroupPanel bookingId={trip.id} isHost={trip.role === 'host'} group={trip.group} profileOpen={Boolean(groupProfile?.is_open)} room={Math.min(20, (trip.maxGuests ?? 100) - trip.guests)} />
         )}
+        </div>
       </main>
     </div>
   )

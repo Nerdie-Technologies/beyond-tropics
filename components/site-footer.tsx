@@ -6,9 +6,9 @@ import { FooterAccountLinks } from '@/components/host-status'
 export function SiteFooter() {
   return (
     <footer className="border-t border-leaf/40 bg-forest text-cream">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+      <div className="page-shell grid gap-10 py-12 md:grid-cols-3">
         <div>
-          <p className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>
+          <p className="type-h3">
             Beyond Tropics
           </p>
           <p className="mt-2 max-w-xs text-sm text-cream/70">
@@ -18,7 +18,7 @@ export function SiteFooter() {
 
         <div className="text-sm">
           <p className="font-medium text-cream/90">For explorers</p>
-          <ul className="mt-3 space-y-2 text-cream/70">
+          <ul className="mt-4 space-y-2 text-cream/70">
             <li><Link href="/packages" className="hover:text-cream">Explore tours</Link></li>
             <li><Link href="/trails" className="hover:text-cream">Kampung trails</Link></li>
             <li><Link href="/stories" className="hover:text-cream">Trip stories</Link></li>
@@ -28,7 +28,7 @@ export function SiteFooter() {
 
         <div className="text-sm">
           <p className="font-medium text-cream/90">For tour guides</p>
-          <ul className="mt-3 min-h-12 space-y-2 text-cream/70">
+          <ul className="mt-4 min-h-12 space-y-2 text-cream/70">
             <Suspense><FooterAccountLinks column="guides" /></Suspense>
           </ul>
         </div>

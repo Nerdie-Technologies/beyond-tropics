@@ -16,14 +16,14 @@ export function PackageFilters({ locations, current }: Props) {
   return (
     <details
       open
-      className="glass-panel h-fit p-5 lg:[&>*]:!block lg:[&>summary]:!hidden"
+      className="glass-panel h-fit p-4 sm:p-6 lg:[&>*]:!block lg:[&>summary]:!hidden"
     >
       <summary className="cursor-pointer text-sm font-medium text-ink lg:hidden">
         Filters
       </summary>
 
-      <form method="GET" action="/packages" className="mt-4 space-y-5 lg:mt-0">
-        <div className="space-y-1.5">
+      <form method="GET" action="/packages" className="mt-4 space-y-6 lg:mt-0">
+        <div className="space-y-2">
           <label htmlFor="q" className="text-sm font-medium text-ink">
             Search
           </label>
@@ -33,11 +33,11 @@ export function PackageFilters({ locations, current }: Props) {
             type="text"
             defaultValue={current.q}
             placeholder="Tour name or activity"
-            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
+            className="w-full rounded-xl border border-line bg-surface px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <label htmlFor="location" className="text-sm font-medium text-ink">
             Location
           </label>
@@ -45,7 +45,7 @@ export function PackageFilters({ locations, current }: Props) {
             id="location"
             name="location"
             defaultValue={current.location ?? ''}
-            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
+            className="w-full rounded-xl border border-line bg-surface px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
           >
             <option value="">Anywhere</option>
             {locations.map((loc) => (
@@ -56,7 +56,7 @@ export function PackageFilters({ locations, current }: Props) {
           </select>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <span className="text-sm font-medium text-ink">Price (RM)</span>
           <div className="flex items-center gap-2">
             <input
@@ -65,7 +65,7 @@ export function PackageFilters({ locations, current }: Props) {
               min={0}
               defaultValue={current.minPrice}
               placeholder="Min"
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
             />
             <span className="text-body/50">–</span>
             <input
@@ -74,14 +74,14 @@ export function PackageFilters({ locations, current }: Props) {
               min={0}
               defaultValue={current.maxPrice}
               placeholder="Max"
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-leaf"
             />
           </div>
         </div>
 
-        <fieldset className="space-y-1.5">
+        <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ink">Guide language</legend>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             {BADGE_LANGUAGES.map((lang) => (
               <label key={lang} className="flex items-center gap-2 text-sm text-body">
                 <input
@@ -104,7 +104,7 @@ export function PackageFilters({ locations, current }: Props) {
 
         <button
           type="submit"
-          className="w-full press rounded-full bg-brand px-4 py-2.5 text-sm font-medium text-cream hover:bg-brand-hover"
+          className="w-full press rounded-full bg-brand px-4 py-2 text-sm font-medium text-cream hover:bg-brand-hover"
         >
           Apply filters
         </button>

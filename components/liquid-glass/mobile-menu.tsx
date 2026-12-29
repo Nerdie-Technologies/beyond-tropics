@@ -10,7 +10,7 @@ import type { NavLink } from '@/components/nav-links'
 import { NavLinks } from '@/components/nav-links-list'
 
 const SCROLL_TO_CLOSE = 120
-const linkClass = 'block rounded-lg px-3 py-2 text-sm font-medium text-body hover:bg-ink/10 hover:text-leaf aria-[current]:bg-good aria-[current]:text-leaf'
+const linkClass = 'block rounded-lg px-4 py-2 text-sm font-medium text-body hover:bg-ink/10 hover:text-leaf aria-[current]:bg-good aria-[current]:text-leaf'
 
 /** The header menu on phones and tablets: the same items in the same order. */
 export function MobileMenu({ signedIn, links, tone }: { signedIn: boolean; links: NavLink[]; tone: HeaderTone }) {
@@ -74,18 +74,18 @@ export function MobileMenu({ signedIn, links, tone }: { signedIn: boolean; links
           <nav aria-label="Main" className="space-y-1 pr-10">
             <NavLinks links={links} className={linkClass} onNavigate={close} />
           </nav>
-          <div className="mt-3 space-y-1 border-t border-line-soft pt-3">
+          <div className="mt-4 space-y-1 border-t border-line-soft pt-4">
             {signedIn ? (
               <>
                 <NavLinks links={[{ href: '/settings', label: 'Settings' }]} className={linkClass} onNavigate={close} />
                 <form action="/auth/logout" method="post">
-                  <button type="submit" className={`${linkClass} flex w-full items-center gap-1.5 text-left`}><LogOut className="h-4 w-4" /> Sign out</button>
+                  <button type="submit" className={`${linkClass} flex w-full items-center gap-2 text-left`}><LogOut className="h-4 w-4" /> Sign out</button>
                 </form>
               </>
             ) : (
               <>
                 <Link href="/auth/login" onClick={close} className={linkClass}>Log in</Link>
-                <Link href="/auth/signup" onClick={close} className="block rounded-lg bg-coral-fill px-3 py-2 text-sm font-medium text-white hover:bg-coral-hover">Sign up</Link>
+                <Link href="/auth/signup" onClick={close} className="block rounded-lg bg-coral-fill px-4 py-2 text-sm font-medium text-white hover:bg-coral-hover">Sign up</Link>
               </>
             )}
           </div>

@@ -32,13 +32,13 @@ type ExplorerProfile = {
 
 export function ExplorerDashboard({ profile, packages, guides }: { profile: ExplorerProfile; packages: PackageListing[]; guides: GuideSummary[] }) {
   return (
-    <div className="min-h-screen bg-canvas text-body">
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-11">
-        <section className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-center">
+    <div className="min-h-screen text-body">
+      <main className="page-shell py-8 lg:py-12">
+        <section className="flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-center">
           <ProfilePhotoManager name={profile.name} avatarUrl={profile.avatarUrl} avatarPath={profile.avatarPath} />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase text-clay">Guest profile</p>
-            <h1 className="mt-1 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{profile.name}</h1>
+            <p className="type-eyebrow text-clay">Guest profile</p>
+            <h1 className="type-h1 mt-1 text-ink">{profile.name}</h1>
             <p className="mt-2 text-sm text-soft">{profile.country} · {capitalize(profile.travelStyle)} traveler</p>
           </div>
           <Link href="/packages" className="inline-flex h-10 items-center gap-2 bg-coral-fill px-4 text-sm font-medium text-white hover:bg-coral-hover rounded-full press">Find a tour <Compass className="h-4 w-4" /></Link>
@@ -46,9 +46,9 @@ export function ExplorerDashboard({ profile, packages, guides }: { profile: Expl
 
         <section className="grid gap-8 py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
           <div>
-            <p className="text-xs font-semibold uppercase text-quiet">Your travel brief</p>
-            <h2 className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>What you&apos;re looking for</h2>
-            <p className="mt-4 flex items-start gap-2 text-lg font-medium leading-7 text-ink">
+            <p className="type-eyebrow text-quiet">Your travel brief</p>
+            <h2 className="type-h2 mt-1 text-ink">What you&apos;re looking for</h2>
+            <p className="mt-4 flex items-start gap-2 text-xl font-medium text-ink">
               <MapPin className="mt-1 h-5 w-5 shrink-0 text-clay" />
               {profile.destinations || 'Add destinations to shape your recommendations'}
             </p>
@@ -66,17 +66,13 @@ export function ExplorerDashboard({ profile, packages, guides }: { profile: Expl
 
         <GuideList guides={guides} />
 
-        <section className="border-t border-line pt-7">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="text-xs font-semibold uppercase text-clay">Picked for your next trip</p><h2 className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour ideas</h2></div>
-            <Link href="/packages" className="text-sm font-medium text-leaf hover:underline">Browse all tours</Link>
-          </div>
+        <section className="border-t border-line pt-8">
           <PackageCarousel
             title="Tour ideas"
             subtitle={packages.length > 0 ? `${packages.length} tours match your brief` : undefined}
             showAllLink="/packages"
             emptyState={
-              <div className="px-5 py-8 text-center">
+              <div className="px-4 sm:px-6 py-8 text-center">
                 <p className="rounded-lg border border-dashed border-line p-8 text-center text-sm text-quiet inline-block">
                   Tours will appear here as local guides publish packages.
                 </p>
@@ -87,7 +83,7 @@ export function ExplorerDashboard({ profile, packages, guides }: { profile: Expl
           </PackageCarousel>
         </section>
 
-        <section className="mt-10 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="mt-10 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 text-sm text-soft"><Users className="h-4 w-4 text-clay" /> Your details stay private and are shared with guides only when you request a booking.</div>
           <Link href="/packages" className="inline-flex items-center gap-1 text-sm font-medium text-leaf">Explore destinations <ArrowRight className="h-4 w-4" /></Link>
         </section>
@@ -100,11 +96,11 @@ function ProfileEditor({ profile }: { profile: ExplorerProfile }) {
   const [state, formAction, isPending] = useActionState(updateExplorerProfile, initialState)
   return (
     <details className="group glass-panel self-start">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden">
-        <span><span className="block text-xs font-semibold uppercase text-clay">Your details</span><span className="mt-1 block font-medium text-ink">Profile and trip preferences</span></span>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 [&::-webkit-details-marker]:hidden">
+        <span><span className="block type-eyebrow text-clay">Your details</span><span className="mt-1 block font-medium text-ink">Profile and trip preferences</span></span>
         <Pencil className="h-4 w-4 text-quiet" />
       </summary>
-      <form action={formAction} className="grid gap-3 border-t border-line-soft px-4 py-4 sm:grid-cols-2">
+      <form action={formAction} className="grid gap-4 border-t border-line-soft px-4 py-4 sm:grid-cols-2">
         <Field label="Name" name="fullName" required defaultValue={profile.name} />
         <Field label="Phone" name="phone" required defaultValue={profile.phone} />
         <Field label="Country" name="country" required defaultValue={profile.country} />
@@ -132,9 +128,9 @@ function Field({ label, name, defaultValue, type = 'text', required, min, max, p
 }
 
 function BriefItem({ label, value }: { label: string; value: string }) {
-  return <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0"><p className="text-xs text-faint">{label}</p><p className="mt-1 text-sm font-medium text-body">{value}</p></div>
+  return <div className="border-b border-line-soft px-4 py-4 first:pl-0 sm:odd:pl-0"><p className="text-xs text-faint">{label}</p><p className="mt-1 text-sm font-medium text-body">{value}</p></div>
 }
 
 function capitalize(value: string) { return value.charAt(0).toUpperCase() + value.slice(1) }
 
-const inputClass = 'w-full border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15 rounded-xl'
+const inputClass = 'w-full border border-line bg-surface px-4 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15 rounded-xl'

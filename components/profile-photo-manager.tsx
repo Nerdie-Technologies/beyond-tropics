@@ -113,7 +113,7 @@ export function ProfilePhotoManager({
 
   return (
     <div className="flex items-center gap-4">
-      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-good text-lg font-semibold text-leaf">
+      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-good text-xl font-semibold text-leaf">
         {photo.url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo.url} alt={`${name} profile`} className="h-full w-full object-cover" />
@@ -122,13 +122,13 @@ export function ProfilePhotoManager({
       <div className="min-w-0">
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => void uploadPhoto(event.target.files?.[0])} />
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="inline-flex h-9 items-center gap-1.5 border border-line bg-surface px-3 text-xs font-medium text-body hover:bg-inset disabled:opacity-50 rounded-full press">
-            {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+          <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="inline-flex h-10 items-center gap-2 border border-line bg-surface px-4 text-xs font-medium text-body hover:bg-inset disabled:opacity-50 rounded-full press">
+            {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
             {photo.url ? 'Change photo' : 'Add photo'}
           </button>
-          {photo.url && <button type="button" disabled={busy} onClick={() => void removePhoto()} className="inline-flex h-9 items-center gap-1.5 border border-danger px-3 text-xs font-medium text-danger hover:bg-bad disabled:opacity-50 rounded-full press"><Trash2 className="h-3.5 w-3.5" />Remove</button>}
+          {photo.url && <button type="button" disabled={busy} onClick={() => void removePhoto()} className="inline-flex h-10 items-center gap-2 border border-danger px-4 text-xs font-medium text-danger hover:bg-bad disabled:opacity-50 rounded-full press"><Trash2 className="h-4 w-4" />Remove</button>}
         </div>
-        <p className="mt-1.5 text-xs text-faint">JPG, PNG, or WebP · max 5 MB</p>
+        <p className="mt-2 text-xs text-faint">JPG, PNG, or WebP · max 5 MB</p>
         {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
         {success && <p role="status" className="mt-1 text-xs text-leaf">{success}</p>}
       </div>

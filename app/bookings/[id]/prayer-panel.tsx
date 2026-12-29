@@ -12,10 +12,10 @@ export function PrayerPanel({ forHost, startDate, days, initialState, location }
   const nearby = (what: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${what} near ${location || state}, Malaysia`)}`
 
   return (
-    <section aria-labelledby="prayer-title" className="glass-panel mt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+    <section aria-labelledby="prayer-title" className="glass-panel min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-soft px-4 sm:px-6 py-4">
         <div>
-          <h2 id="prayer-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Muslim-friendly trip</h2>
+          <h2 id="prayer-title" className="type-h3 text-ink">Muslim-friendly trip</h2>
           <p className="mt-1 text-sm text-quiet">{forHost ? 'A guest asked for halal food and time to pray.' : 'Your host can see that you want halal food and time to pray.'}</p>
         </div>
         <div className="flex gap-2">
@@ -23,10 +23,10 @@ export function PrayerPanel({ forHost, startDate, days, initialState, location }
           <select aria-label="State" value={state} onChange={(event) => setState(event.target.value)} className={inputClass}>{STATE_NAMES.map((name) => <option key={name}>{name}</option>)}</select>
         </div>
       </div>
-      <dl className="grid grid-cols-3 gap-x-3 gap-y-4 px-5 py-4 text-center sm:grid-cols-5">
+      <dl className="grid grid-cols-3 gap-x-4 gap-y-4 px-4 sm:px-6 py-4 text-center sm:grid-cols-5">
         {prayerTimes(state, addDays(startDate, day)).map(({ name, time }) => <div key={name}><dt className="text-xs text-quiet">{name}</dt><dd className="mt-1 text-sm font-semibold text-ink">{time}</dd></div>)}
       </dl>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-line-soft px-5 py-3 text-sm">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line-soft px-4 sm:px-6 py-4 text-sm">
         <a href={nearby('masjid')} target="_blank" rel="noreferrer" className="font-medium text-leaf hover:underline">Find a mosque or surau</a>
         <a href={nearby('halal food')} target="_blank" rel="noreferrer" className="font-medium text-leaf hover:underline">Find halal food</a>
         <a href="https://www.e-solat.gov.my/" target="_blank" rel="noreferrer" className="font-medium text-leaf hover:underline">Official times (JAKIM)</a>

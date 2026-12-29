@@ -12,7 +12,7 @@ export function AgencyProfileForm({
 }) {
   const [state, formAction, isPending] = useActionState(saveAgencyProfile, initialState)
   return (
-    <form action={formAction} className="mt-7 space-y-5 border-y border-line py-6">
+    <form action={formAction} className="glass-panel space-y-6 p-4 sm:p-8">
       <Field label="Agency name" name="agencyName" required defaultValue={initial.agencyName} placeholder="Your company name" />
       <Field label="Business registration number" name="registrationNumber" defaultValue={initial.registrationNumber} placeholder="Optional" />
       <Field label="Logo or profile image URL" name="avatarUrl" type="url" defaultValue={initial.avatarUrl} placeholder="https://…" />
@@ -22,7 +22,7 @@ export function AgencyProfileForm({
       </label>
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       {state.fieldErrors && Object.values(state.fieldErrors).flat().map((error) => <p role="alert" key={error} className="text-sm text-danger">{error}</p>)}
-      <button type="submit" disabled={isPending} className="h-11 bg-brand px-5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Saving profile…' : 'Save and continue'}</button>
+      <button type="submit" disabled={isPending} className="press h-12 rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Saving profile…' : 'Save and continue'}</button>
     </form>
   )
 }
@@ -50,4 +50,4 @@ function Field({
   )
 }
 
-const inputClass = 'w-full border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15 rounded-xl'
+const inputClass = 'w-full border border-line bg-surface px-4 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15 rounded-xl'

@@ -8,7 +8,7 @@ export function RecommendedBy({ avatars, total }: { avatars: (string | null)[]; 
   if (total === 0) return <p className="text-sm text-quiet">No recommendations yet.</p>
   const hidden = total - avatars.length
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-4">
       <p className="text-sm font-medium text-ink">Recommended by</p>
       <div role="img" aria-label={`${total} ${total === 1 ? 'guest' : 'guests'}`} className="flex -space-x-2">
         {avatars.map((src, index) => src ? (

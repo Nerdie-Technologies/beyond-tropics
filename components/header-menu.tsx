@@ -16,7 +16,7 @@ export async function HeaderMenu({ tone }: { tone: HeaderTone }) {
 
   return (
     <div className="flex items-center gap-1">
-      <nav aria-label="Main" className={`mr-3 hidden items-center gap-5 text-sm xl:flex ${dark ? 'text-cream' : 'text-body'}`}>
+      <nav aria-label="Main" className={`mr-4 hidden items-center gap-6 text-sm xl:flex ${dark ? 'text-cream' : 'text-body'}`}>
         <NavLinks links={links} className={dark ? 'hover:text-white aria-[current]:text-white aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8' : 'hover:text-leaf aria-[current]:text-leaf aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8'} />
       </nav>
       {viewer ? (
@@ -29,7 +29,7 @@ export async function HeaderMenu({ tone }: { tone: HeaderTone }) {
         <>
           <ThemeToggle tone={tone} />
           <Link href="/auth/login" className={`mx-2 hidden text-sm font-medium sm:block ${dark ? 'text-cream hover:text-white' : 'text-body hover:text-leaf'}`}>Log in</Link>
-          <Link href="/auth/signup" className="press rounded-full bg-coral-fill px-4 py-2 text-sm font-medium text-white hover:bg-coral-hover">Sign up</Link>
+          <Link href="/auth/signup" className="press whitespace-nowrap rounded-full bg-coral-fill px-4 py-2 text-sm font-medium text-white hover:bg-coral-hover">Sign up</Link>
         </>
       )}
       <MobileMenu signedIn={Boolean(viewer)} links={links} tone={tone} />

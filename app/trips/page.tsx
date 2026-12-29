@@ -76,11 +76,11 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
   const guide = guideResult.data ? { id: guideResult.data.id, name: guideResult.data.full_name ?? 'this guide' } : null
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Plan a trip</h1>
-        <p className="mb-6 mt-2 text-sm text-quiet">{isGuest ? 'Plan and save a trip, send it to local guides and agencies, and choose the offer you like.' : 'Plan a trip around our tours and guides, then save and edit it.'}</p>
+      <main className="page-shell py-8 lg:py-10">
+        <h1 className="type-h1 text-ink">Plan a trip</h1>
+        <p className="type-lead mb-8 mt-2 text-soft">{isGuest ? 'Plan and save a trip, send it to local guides and agencies, and choose the offer you like.' : 'Plan a trip around our tours and guides, then save and edit it.'}</p>
         <TripPlannerForm
           key={`${guide?.id ?? ''}${startDate}${chosen ? chosen.id + chosen.updatedAt : ''}`}
           canRequest={isGuest}
@@ -90,15 +90,15 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
           defaults={chosen ? { title: chosen.title, destination: chosen.destination, details: tripText(chosen), startDate: chosen.startDate, endDate: chosen.endDate, guests: chosen.guests, budget: chosen.budget } : { title: '', destination: '', details: '', startDate, endDate: asked ? startDate : addDays(startDate, 1), guests: explorer?.num_pax ?? 2, budget: null }}
         />
         <section id="my-trips" aria-labelledby="my-trips-title" className="mt-10 scroll-mt-24">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="my-trips-title" className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>My trips</h2>
-            <Link href="/trips/new" className="press inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-5 text-sm font-medium text-ink hover:bg-inset"><Plus className="h-4 w-4" /> Write your own</Link>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 id="my-trips-title" className="type-h2 text-ink">My trips</h2>
+            <Link href="/trips/new" className="press inline-flex h-10 items-center gap-2 rounded-full border border-line px-6 text-sm font-medium text-ink hover:bg-inset"><Plus className="h-4 w-4" /> Write your own</Link>
           </div>
-          {savedTrips.length ? <ul className="mt-4 space-y-4">{savedTrips.map((trip) => <SavedTripCard key={trip.id} trip={trip} canRequest={isGuest} />)}</ul> : <p className="mt-3 text-sm text-quiet">Trips you save will appear here, ready to edit.</p>}
+          {savedTrips.length ? <ul className="mt-4 grid items-start gap-4 sm:gap-6 lg:grid-cols-2 2xl:grid-cols-3">{savedTrips.map((trip) => <SavedTripCard key={trip.id} trip={trip} canRequest={isGuest} />)}</ul> : <p className="mt-4 text-sm text-quiet">Trips you save will appear here, ready to edit.</p>}
         </section>
         {isGuest && <section aria-labelledby="my-requests-title" className="mt-10">
-          <h2 id="my-requests-title" className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>My requests</h2>
-          {trips.length ? <ul className="mt-4 space-y-4">{trips.map((trip) => <RequestCard key={trip.id} request={trip} />)}</ul> : <p className="mt-3 text-sm text-quiet">Requests you send, and the offers you get, will appear here.</p>}
+          <h2 id="my-requests-title" className="type-h2 text-ink">My requests</h2>
+          {trips.length ? <ul className="mt-4 grid items-start gap-4 sm:gap-6 lg:grid-cols-2 2xl:grid-cols-3">{trips.map((trip) => <RequestCard key={trip.id} request={trip} />)}</ul> : <p className="mt-4 text-sm text-quiet">Requests you send, and the offers you get, will appear here.</p>}
         </section>}
       </main>
     </div>
@@ -107,14 +107,14 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
 
 function SignedOutTrips() {
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <SiteHeader />
-      <main className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Plan a trip</h1>
-        <p className="mx-auto mt-3 max-w-md text-sm text-soft">Plan your days around local tours and guides, save the trip, edit it whenever you like, and ask our guides and agencies for offers.</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link href="/auth/login?next=%2Ftrips" className="press inline-flex h-11 items-center rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover">Log in to plan</Link>
-          <Link href="/auth/signup" className="press inline-flex h-11 items-center rounded-full border border-line px-6 text-sm font-medium text-ink hover:bg-inset">Create an account</Link>
+      <main className="page-shell grid min-h-[calc(100svh-4rem)] content-center justify-items-center py-16 text-center">
+        <h1 className="type-h1 text-ink">Plan a trip</h1>
+        <p className="type-lead mt-4 max-w-2xl text-soft">Plan your days around local tours and guides, save the trip, edit it whenever you like, and ask our guides and agencies for offers.</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <Link href="/auth/login?next=%2Ftrips" className="press inline-flex h-12 items-center rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover">Log in to plan</Link>
+          <Link href="/auth/signup" className="press inline-flex h-12 items-center rounded-full border border-line px-6 text-sm font-medium text-ink hover:bg-inset">Create an account</Link>
         </div>
       </main>
     </div>

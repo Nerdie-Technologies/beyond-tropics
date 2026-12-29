@@ -60,19 +60,19 @@ export function GuestBookingModal({ booking, onClose }: { booking: GuestBookingD
       )}
     >
       {booking && (
-        <div className="space-y-5">
-          <div className="flex items-center gap-3">
+        <div className="space-y-6">
+          <div className="flex items-center gap-4">
             <GuestAvatar name={booking.guestName} src={booking.guestAvatarUrl} />
             <div className="min-w-0">
               <p className="truncate font-medium text-ink">{booking.guestName}</p>
-              <p className="mt-0.5 text-sm text-soft">
+              <p className="mt-1 text-sm text-soft">
                 {[booking.guestCountry, booking.guestTravelStyle ? `${capitalize(booking.guestTravelStyle)} traveler` : null].filter(Boolean).join(' · ') || 'Traveler'}
               </p>
             </div>
           </div>
 
           <section>
-            <p className="text-xs font-semibold uppercase text-quiet">Booking details</p>
+            <p className="type-eyebrow text-quiet">Booking details</p>
             <dl className="mt-2 grid gap-0 border-y border-line sm:grid-cols-2">
               <Detail label="Tour" value={booking.packageTitle} wide />
               <Detail label="Date" value={fullDate.format(new Date(`${booking.booking_date}T12:00:00`))} />
@@ -85,7 +85,7 @@ export function GuestBookingModal({ booking, onClose }: { booking: GuestBookingD
 
           {guest && (
             <section>
-              <p className="text-xs font-semibold uppercase text-clay">About the guest</p>
+              <p className="type-eyebrow text-clay">About the guest</p>
               <dl className="mt-2 grid gap-0 border-y border-line sm:grid-cols-2">
                 {guest.phone && <Detail label="Phone" value={guest.phone} />}
                 <Detail label="Age" value={guest.age === null ? 'Not specified' : String(guest.age)} />
@@ -108,7 +108,7 @@ export function GuestBookingModal({ booking, onClose }: { booking: GuestBookingD
 function Detail({ label, value, wide = false, tone }: { label: string; value: string; wide?: boolean; tone?: 'good' | 'pending' }) {
   const toneClass = tone === 'good' ? 'text-leaf' : tone === 'pending' ? 'text-clay' : 'text-body'
   return (
-    <div className={`border-b border-line-soft py-3 last:border-b-0 sm:pr-3 ${wide ? 'sm:col-span-2' : ''}`}>
+    <div className={`border-b border-line-soft py-4 last:border-b-0 sm:pr-4 ${wide ? 'sm:col-span-2' : ''}`}>
       <dt className="text-xs text-faint">{label}</dt>
       <dd className={`mt-1 text-sm font-medium ${toneClass}`}>{value}</dd>
     </div>

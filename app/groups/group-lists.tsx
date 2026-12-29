@@ -10,13 +10,13 @@ import { countGuests, formatDate, formatRinggit, type GroupRequestRow, type Grou
 import { answerGroupRequest, endGroupRequest, inviteTraveller, requestToJoin } from './actions'
 
 function Heading({ id, title, detail }: { id: string; title: string; detail?: string }) {
-  return <><h2 id={id} className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{title}</h2>{detail && <p className="mt-1 text-sm text-quiet">{detail}</p>}</>
+  return <><h2 id={id} className="type-h2 text-ink">{title}</h2>{detail && <p className="mt-1 text-sm text-quiet">{detail}</p>}</>
 }
 
 function Face({ name, src }: { name: string; src: string | null }) {
   // eslint-disable-next-line @next/next/no-img-element
-  if (src) return <img src={src} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
-  return <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-good font-semibold text-leaf">{name.slice(0, 1).toUpperCase()}</span>
+  if (src) return <img src={src} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+  return <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-good font-semibold text-leaf">{name.slice(0, 1).toUpperCase()}</span>
 }
 
 const STATUS_TEXT: Record<GroupRequestRow['status'], string> = { pending: 'Waiting for an answer', accepted: 'On the trip', declined: 'Declined', withdrawn: 'Taken back', left: 'No longer on the trip' }
@@ -40,7 +40,7 @@ function RequestItem({ request }: { request: GroupRequestRow }) {
     ? request.is_my_trip ? `${other} asked to join${people}` : `You asked to join ${other}${people}`
     : request.is_my_trip ? `You invited ${other}` : `${other} invited you`
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <li className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-4">
       <div className="min-w-0 flex-1 basis-60">
         <p className="text-sm font-medium text-ink">{headline}</p>
         <p className="mt-1 text-xs text-quiet">{request.title} · {formatDate(request.trip_date)} · about {formatRinggit(Number(request.price_each))} each</p>
@@ -70,21 +70,21 @@ export function TripList({ trips, canAsk }: { trips: GroupTripRow[]; canAsk: boo
     <section aria-labelledby="open-trips-title" className="mt-10">
       <Heading id="open-trips-title" title="Trips with room" detail="Booked by other guests, with their host’s agreement." />
       {trips.length ? (
-        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+        <ul className="mt-4 card-grid">
           {trips.map((trip) => (
-            <li key={trip.booking_id} className="glass-panel flex flex-col p-5">
-              <p className="text-lg font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{trip.title}</p>
+            <li key={trip.booking_id} className="glass-panel flex flex-col p-4 sm:p-6">
+              <p className="type-h3 text-ink">{trip.title}</p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-soft">
                 <Fact icon={<CalendarDays className="h-4 w-4 text-clay" />}>{formatDate(trip.trip_date)}</Fact>
                 {trip.location && <Fact icon={<MapPin className="h-4 w-4 text-clay" />}>{trip.location}</Fact>}
                 <Fact icon={<Users className="h-4 w-4 text-clay" />}>{countGuests(trip.guests)}, room for {trip.spots} more</Fact>
               </p>
-              <div className="mt-4 flex items-start gap-3">
+              <div className="mt-4 flex items-start gap-4">
                 <Face name={trip.display_name} src={trip.avatar_url} />
-                <div className="min-w-0 text-sm"><p className="font-medium text-ink">{trip.display_name}</p>{(trip.note || trip.intro) && <p className="mt-0.5 break-words text-soft">{trip.note || trip.intro}</p>}</div>
+                <div className="min-w-0 text-sm"><p className="font-medium text-ink">{trip.display_name}</p>{(trip.note || trip.intro) && <p className="mt-1 break-words text-soft">{trip.note || trip.intro}</p>}</div>
               </div>
               <p className="mt-4 text-xs text-quiet">{trip.host_name && `Hosted by ${trip.host_name}`}{trip.muslim_friendly && ' · Muslim-friendly'}</p>
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-4">
                 <p className="text-sm font-semibold text-ink">{trip.price_is_shared ? `${formatRinggit(Number(trip.price_each) * trip.guests)} shared by everyone` : `${formatRinggit(Number(trip.price_each))} each`}</p>
                 {trip.request_status === 'pending' ? <span className="text-sm text-quiet">{STATUS_TEXT.pending}</span>
                   : trip.request_status === 'declined' ? <span className="text-sm text-quiet">Declined</span>
@@ -110,9 +110,9 @@ export function TravellerList({ travellers, myTrips }: { travellers: GroupTravel
     <section aria-labelledby="travellers-title" className="mt-10">
       <Heading id="travellers-title" title="Guests open to joining" detail={myTrips.length ? 'Invite someone to one of your open trips.' : 'To invite someone, first open one of your trips from its trip page.'} />
       {travellers.length ? (
-        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+        <ul className="mt-4 card-grid">
           {travellers.map((traveller) => (
-            <li key={traveller.id} className="glass-panel flex items-start gap-3 p-5">
+            <li key={traveller.id} className="glass-panel flex items-start gap-4 p-4 sm:p-6">
               <Face name={traveller.display_name} src={traveller.avatar_url} />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="font-medium text-ink">{traveller.display_name}{traveller.country && <span className="font-normal text-quiet"> · {traveller.country}</span>}</p>
@@ -133,7 +133,7 @@ export function TravellerList({ travellers, myTrips }: { travellers: GroupTravel
   )
 }
 
-const Fact = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => <span className="inline-flex items-center gap-1.5">{icon}{children}</span>
+const Fact = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => <span className="inline-flex items-center gap-2">{icon}{children}</span>
 
 function MessageForm({ max, submitLabel, placeholder, onSend, onDone, children }: { max?: number; submitLabel: string; placeholder: string; onSend: (message: string, pax: number) => Promise<{ error?: string }>; onDone: () => void; children: ReactNode }) {
   const { run, error, pending } = useRun()

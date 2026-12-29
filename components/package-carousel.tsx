@@ -57,10 +57,10 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
   return (
     <section className={`min-w-0 overflow-hidden ${title ? 'glass-panel' : ''}`}>
       {title && (
-        <div className="px-5 py-4 border-b border-line-soft/50 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-4 border-b border-line-soft/50 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase text-clay">{title}</p>
-            {subtitle && <p className="mt-1 text-xs text-quiet">{subtitle}</p>}
+            <h2 className="type-h2 text-ink">{title}</h2>
+            {subtitle && <p className="mt-1 text-sm text-quiet">{subtitle}</p>}
           </div>
           {showAllLink && (
             <Link href={showAllLink} className="text-sm font-medium text-leaf hover:underline">
@@ -77,17 +77,17 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
             role="group"
             aria-label={title ?? 'Tour packages'}
             onScroll={updateEdges}
-            className="px-4 py-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-4 sm:scroll-px-5 sm:px-5"
+            className="px-4 py-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 sm:px-6"
           >
             <div className="flex gap-4">
               {items.map((item, index) => (
-                <div key={isValidElement(item) && item.key !== null ? item.key : index} className="flex snap-start shrink-0 w-[85%] max-w-[20rem] sm:w-72">
+                <div key={isValidElement(item) && item.key !== null ? item.key : index} className="flex snap-start shrink-0 w-[85%] max-w-[20rem] sm:w-80">
                   {item}
                 </div>
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-between px-4 py-2 sm:px-5">
+          <div className="flex items-center justify-between px-4 py-2 sm:px-6">
             <button
               type="button"
               aria-label="Previous tours"

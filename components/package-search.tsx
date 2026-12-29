@@ -44,9 +44,9 @@ export function PackageSearch() {
   const showResults = focused && isEligible
 
   return (
-    <form action="/packages" role="search" className="relative mt-8 flex max-w-xl flex-col gap-2 rounded-[1.75rem] border border-cream/15 bg-sand/5 p-2 sm:flex-row">
+    <form action="/packages" role="search" className="relative glass-hero mt-8 flex max-w-3xl flex-col gap-2 rounded-[2rem] p-2 sm:flex-row">
       <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-soft" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-soft" />
         <input
           name="q"
           type="search"
@@ -60,27 +60,27 @@ export function PackageSearch() {
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 120)}
           placeholder="Search a destination or activity"
-          className="w-full rounded-full border-0 bg-surface py-2.5 pl-10 pr-4 text-body placeholder:text-body/50 focus:outline-none focus:ring-2 focus:ring-coral"
+          className="h-12 w-full rounded-full border-0 bg-surface pl-12 pr-4 text-body placeholder:text-body/50 focus:outline-none focus:ring-2 focus:ring-coral"
         />
         {showResults && (
-          <m.div key="results" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} id="package-search-results" role="listbox" className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden glass-panel text-body shadow-xl">
-            {loading ? <p className="px-4 py-3 text-sm text-quiet">Searching tours…</p> : results.length ? results.map((item) => (
+          <m.div key="results" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} id="package-search-results" role="listbox" className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 glass-lens overflow-hidden rounded-3xl text-body">
+            {loading ? <p className="px-4 py-4 text-sm text-quiet">Searching tours…</p> : results.length ? results.map((item) => (
               <Link
                 key={item.id}
                 href={`/packages?q=${encodeURIComponent(item.title)}`}
                 role="option"
                 aria-selected="false"
                 onClick={() => setFocused(false)}
-                className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3 last:border-0 hover:bg-inset"
+                className="flex items-center justify-between gap-4 border-b border-line-soft px-4 py-4 last:border-0 hover:bg-inset"
               >
                 <span className="min-w-0"><span className="block truncate text-sm font-medium text-ink">{item.title}</span><span className="mt-1 flex items-center gap-1 text-xs text-quiet"><MapPin className="h-3 w-3" />{item.location}</span></span>
                 <span className="shrink-0 text-sm font-medium text-clay">RM {Math.round(item.base_price_rmy)}</span>
               </Link>
-            )) : <p className="px-4 py-3 text-sm text-quiet">No matching tours yet.</p>}
+            )) : <p className="px-4 py-4 text-sm text-quiet">No matching tours yet.</p>}
           </m.div>
         )}
       </div>
-      <button type="submit" className="shrink-0 press rounded-full bg-coral-fill px-6 py-2.5 font-medium text-white hover:bg-coral-hover">Search tours</button>
+      <button type="submit" className="shrink-0 press rounded-full h-12 bg-coral-fill px-8 font-semibold text-white hover:bg-coral-hover">Search tours</button>
     </form>
   )
 }

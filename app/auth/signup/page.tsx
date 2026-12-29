@@ -1,17 +1,10 @@
 import Link from 'next/link'
+import { AuthShell } from '@/components/auth-shell'
 import { SignupForm } from './signup-form'
 
 export default function SignupPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="space-y-1 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
-          <p className="text-sm text-muted-foreground">
-            Join Beyond Tropics as an explorer or a tour guide.
-          </p>
-        </div>
-
+    <AuthShell title="Create your account" detail="Join Beyond Tropics as an explorer or a tour guide.">
         <SignupForm />
 
         <p className="text-center text-sm text-muted-foreground">
@@ -20,7 +13,6 @@ export default function SignupPage() {
             Log in
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   )
 }

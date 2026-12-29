@@ -30,47 +30,46 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
 
   return (
     <GlassCard className="lift flex w-full flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] bg-sand-line/30 m-1.5 rounded-[1.4rem] overflow-hidden">
+      <div className="relative aspect-[4/3] bg-sand-line/30 m-2 rounded-[1rem] overflow-hidden">
         {pkg.cover_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pkg.cover_image_url} alt={pkg.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
         ) : (
           <div
-            className="flex h-full w-full flex-col justify-end p-5 text-white"
+            className="flex h-full w-full flex-col justify-end p-4 sm:p-6 text-white"
             style={{ backgroundColor: REGION_COLORS[pkg.location] ?? '#5B7A67' }}
           >
             <p className="text-xs font-medium uppercase text-white/70">Beyond Tropics</p>
-            <p className="mt-1 text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>{pkg.location}</p>
+            <p className="mt-1 type-h3">{pkg.location}</p>
           </div>
         )}
         {pkg.is_active && (
-          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-forest/90 px-2.5 py-1 text-xs font-medium text-cream">
+          <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-forest/90 px-2 py-1 text-xs font-medium text-cream">
             <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
             Open for booking
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-4 p-4">
         <div>
           <h3
-            className="text-lg font-semibold leading-tight text-ink"
-            style={{ fontFamily: 'var(--font-fraunces)' }}
+            className="type-h3 text-ink"
           >
             {pkg.title}
           </h3>
           <p className="mt-1 flex items-center gap-1 text-sm text-body/70">
-            <MapPin className="h-3.5 w-3.5" /> {pkg.location}
+            <MapPin className="h-4 w-4" /> {pkg.location}
           </p>
         </div>
 
         {pkg.muslim_friendly && <p className="text-xs font-medium text-leaf">Muslim-friendly: halal food and time to pray</p>}
         {tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-sand-line/50 px-2.5 py-1 text-xs font-medium text-body"
+                className="rounded-full bg-sand-line/50 px-2 py-1 text-xs font-medium text-body"
               >
                 {tag}
               </span>
@@ -79,20 +78,19 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
         )}
 
         <div className="mt-auto flex items-center justify-between pt-2">
-          <div className="flex items-center gap-3 text-sm text-body/70">
+          <div className="flex items-center gap-4 text-sm text-body/70">
             <span className="flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" /> {pkg.kind === 'trail' ? `${pkg.trail_days.length} days` : `${pkg.duration_hours}h`}
+              <Clock className="h-4 w-4" /> {pkg.kind === 'trail' ? `${pkg.trail_days.length} days` : `${pkg.duration_hours}h`}
             </span>
             {pkg.totalReviews > 0 && (
               <span className="flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 fill-coral text-coral" />
+                <Star className="h-4 w-4 fill-coral text-coral" />
                 {pkg.averageRating.toFixed(1)} ({pkg.totalReviews})
               </span>
             )}
           </div>
           <p
-            className="text-lg font-semibold text-coral"
-            style={{ fontFamily: 'var(--font-fraunces)' }}
+            className="type-h3 text-coral"
           >
             RM {pkg.base_price_rmy.toFixed(0)}
           </p>
