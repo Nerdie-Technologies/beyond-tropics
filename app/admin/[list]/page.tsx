@@ -45,43 +45,43 @@ export default async function AdminListPage({ params, searchParams }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="page-shell py-8">
         <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Administration</Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{list.title}</h1>
+            <h1 className="type-h1 text-ink">{list.title}</h1>
             <p className="mt-1 text-sm text-quiet">{total.toLocaleString('en-MY')} {query ? 'found' : 'in total'}</p>
           </div>
           <form role="search" className="relative w-full sm:w-72">
             {status && <input type="hidden" name="status" value={status} />}
             {featured && <input type="hidden" name="featured" value="1" />}
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
-            <input type="search" name="q" defaultValue={query} aria-label={list.searchLabel} placeholder={list.searchLabel} className="h-10 w-full rounded-full border border-line bg-surface pl-9 pr-4 text-sm text-body placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/25" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+            <input type="search" name="q" defaultValue={query} aria-label={list.searchLabel} placeholder={list.searchLabel} className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-sm text-body placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/25" />
           </form>
         </div>
 
         {slug === 'accounts' && (
-          <nav aria-label="Account status" className="mt-5 flex flex-wrap gap-2">
+          <nav aria-label="Account status" className="mt-6 flex flex-wrap gap-2">
             {[null, ...STATUSES].map((value) => (
-              <Link key={value ?? 'all'} href={hrefFor({ status: value })} aria-current={value === status ? 'true' : undefined} className="press rounded-full border border-line bg-surface px-4 py-1.5 text-sm capitalize text-body hover:border-leaf aria-[current]:border-leaf aria-[current]:bg-good aria-[current]:text-leaf">{value ?? 'All'}</Link>
+              <Link key={value ?? 'all'} href={hrefFor({ status: value })} aria-current={value === status ? 'true' : undefined} className="press rounded-full border border-line bg-surface px-4 py-2 text-sm capitalize text-body hover:border-leaf aria-[current]:border-leaf aria-[current]:bg-good aria-[current]:text-leaf">{value ?? 'All'}</Link>
             ))}
           </nav>
         )}
 
         {slug === 'packages' && (
-          <nav aria-label="Which packages" className="mt-5 flex flex-wrap gap-2">
+          <nav aria-label="Which packages" className="mt-6 flex flex-wrap gap-2">
             {[false, true].map((value) => (
-              <Link key={String(value)} href={hrefFor({ featured: value })} aria-current={value === featured ? 'true' : undefined} className="press rounded-full border border-line bg-surface px-4 py-1.5 text-sm text-body hover:border-leaf aria-[current]:border-leaf aria-[current]:bg-good aria-[current]:text-leaf">{value ? 'Featured' : 'All'}</Link>
+              <Link key={String(value)} href={hrefFor({ featured: value })} aria-current={value === featured ? 'true' : undefined} className="press rounded-full border border-line bg-surface px-4 py-2 text-sm text-body hover:border-leaf aria-[current]:border-leaf aria-[current]:bg-good aria-[current]:text-leaf">{value ? 'Featured' : 'All'}</Link>
             ))}
           </nav>
         )}
 
         <section aria-label={list.title} className="glass-panel mt-6">
           {rows.length ? <ul className="divide-y divide-line-soft">{rows.map((row) => <Row key={row.id} row={row} />)}</ul> : (
-            <p className="px-5 py-12 text-center text-sm text-quiet">{query ? `Nothing matches “${query}”.` : slug === 'review' ? 'No one is waiting for a decision.' : featured ? 'No tours are featured. Choose some from “All”.' : 'Nothing here yet.'}</p>
+            <p className="px-4 sm:px-6 py-12 text-center text-sm text-quiet">{query ? `Nothing matches “${query}”.` : slug === 'review' ? 'No one is waiting for a decision.' : featured ? 'No tours are featured. Choose some from “All”.' : 'Nothing here yet.'}</p>
           )}
         </section>
 
@@ -99,7 +99,7 @@ export default async function AdminListPage({ params, searchParams }: Props) {
 
 function Row({ row }: { row: AdminRow }) {
   return (
-    <li className="flex flex-col justify-between gap-4 px-5 py-4 lg:flex-row lg:items-center">
+    <li className="flex flex-col justify-between gap-4 px-4 sm:px-6 py-4 lg:flex-row lg:items-center">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {row.href ? <Link href={row.href} className="font-medium text-ink hover:underline">{row.title}</Link> : <p className="font-medium text-ink">{row.title}</p>}

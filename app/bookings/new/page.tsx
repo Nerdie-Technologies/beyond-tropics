@@ -40,20 +40,22 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
   const availableDates = (availableDateRows ?? []).map((row) => row.available_date)
 
   return (
-    <main className="min-h-screen bg-canvas px-4 py-8 text-body sm:py-12">
-      <div className="mx-auto max-w-3xl">
+    <main className="page-shell min-h-screen py-8 text-body lg:py-12">
         <Link href="/packages" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Back to tours</Link>
-        <p className="mt-7 text-xs font-semibold uppercase text-clay">Booking request</p>
-        <h1 className="mt-2 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Request this tour</h1>
-        <article className="mt-6 border-y border-line py-5">
-          <h2 className="text-xl font-semibold text-ink">{pkg.title}</h2>
-          <p className="mt-2 flex items-center gap-1.5 text-sm text-quiet"><MapPin className="h-4 w-4" />{pkg.location} · Hosted by {hostName}</p>
-          {pkg.description && <p className="mt-3 text-sm leading-6 text-soft">{pkg.description}</p>}
-          <div className="mt-4 flex flex-wrap gap-5 text-sm text-soft"><span>RM {Math.round(Number(pkg.base_price_rmy))} per guest</span><span className="inline-flex items-center gap-1"><Users className="h-4 w-4" />Up to {pkg.max_group_size}</span><span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" />{pkg.tg_id ? `${availableDates.length} dates available` : 'Choose any date'}</span></div>
+        <p className="mt-8 type-eyebrow text-clay">Booking request</p>
+        <h1 className="type-h1 mt-2 text-ink">Request this tour</h1>
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+        <article>
+          <h2 className="type-h3 text-ink">{pkg.title}</h2>
+          <p className="mt-2 flex items-center gap-2 text-sm text-quiet"><MapPin className="h-4 w-4" />{pkg.location} · Hosted by {hostName}</p>
+          {pkg.description && <p className="mt-4 text-sm leading-6 text-soft">{pkg.description}</p>}
+          <div className="mt-4 flex flex-wrap gap-6 text-sm text-soft"><span>RM {Math.round(Number(pkg.base_price_rmy))} per guest</span><span className="inline-flex items-center gap-1"><Users className="h-4 w-4" />Up to {pkg.max_group_size}</span><span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" />{pkg.tg_id ? `${availableDates.length} dates available` : 'Choose any date'}</span></div>
         </article>
+        <div className="glass-panel p-4 sm:p-6">
         <BookingRequestForm packageId={pkg.id} maxGroupSize={pkg.max_group_size} defaultGuests={1} guideHosted={Boolean(pkg.tg_id)} availableDates={availableDates} today={today} />
-        <p className="mt-5 text-xs leading-5 text-quiet">This sends a pending booking request. A private group chat opens with your host after the request is created.</p>
-      </div>
+        <p className="mt-6 text-xs leading-5 text-quiet">This sends a pending booking request. A private group chat opens with your host after the request is created.</p>
+        </div>
+        </div>
     </main>
   )
 }

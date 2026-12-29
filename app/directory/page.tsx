@@ -22,11 +22,11 @@ const one = (value: string | string[] | undefined) => (typeof value === 'string'
 
 export default function DirectoryPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <SiteHeader />
-      <main className="mx-auto min-h-[60vh] max-w-6xl px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Local businesses</h1>
-        <p className="mt-2 max-w-2xl text-sm text-quiet">Places to eat, stay, shop and unwind, run by people who live there.</p>
+      <main className="page-shell min-h-[60vh] py-10">
+        <h1 className="type-h1 text-ink">Local businesses</h1>
+        <p className="type-lead mt-2 max-w-3xl text-soft">Places to eat, stay, shop and unwind, run by people who live there.</p>
         <Suspense fallback={<div role="status" aria-label="Loading businesses" className="skeleton mt-8 h-[36rem]" />}>
           <Directory searchParams={searchParams} />
         </Suspense>

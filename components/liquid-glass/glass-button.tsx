@@ -10,9 +10,9 @@ export type GlassButtonProps = ComponentProps<'button'> & {
 }
 
 const sizes: Record<GlassButtonSize, string> = {
-  sm: 'h-8 gap-1.5 px-3 text-xs [&_svg]:size-3.5',
+  sm: 'h-8 gap-2 px-3 text-xs [&_svg]:size-4',
   md: 'h-10 gap-2 px-4 text-sm [&_svg]:size-4',
-  lg: 'h-12 gap-2 px-5 text-base [&_svg]:size-5',
+  lg: 'h-12 gap-2 px-4 sm:px-6 text-base [&_svg]:size-5',
 }
 
 export function GlassButton({ size = 'md', asChild = false, className = '', type = 'button', ...rest }: GlassButtonProps) {

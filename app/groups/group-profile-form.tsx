@@ -29,15 +29,15 @@ export function GroupProfileForm({ profile, firstName, hasPhoto }: { profile: Gr
   }
 
   return (
-    <section id="profile" aria-labelledby="group-profile-title" className="glass-panel mt-8 scroll-mt-24 p-5 sm:p-6">
+    <section id="profile" aria-labelledby="group-profile-title" className="glass-panel mt-8 scroll-mt-24 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 basis-64">
-          <h2 id="group-profile-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Your group profile</h2>
+          <h2 id="group-profile-title" className="type-h3 text-ink">Your group profile</h2>
           <p className="mt-1 text-sm text-quiet">{isOpen ? 'Other signed-in guests can see this profile and invite you to their trips.' : 'Closed. Other guests cannot see you or invite you.'}</p>
         </div>
-        <button type="button" role="switch" aria-checked={isOpen} disabled={pending} onClick={toggle} className="press inline-flex items-center gap-3 text-sm font-medium text-ink disabled:opacity-50">
+        <button type="button" role="switch" aria-checked={isOpen} disabled={pending} onClick={toggle} className="press inline-flex items-center gap-4 text-sm font-medium text-ink disabled:opacity-50">
           Open to requests
-          <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full p-1 ${isOpen ? 'justify-end bg-leaf-fill' : 'justify-start bg-line'}`}><span className="h-5 w-5 rounded-full bg-white" /></span>
+          <span aria-hidden="true" className={`flex h-8 w-12 items-center rounded-full p-1 ${isOpen ? 'justify-end bg-leaf-fill' : 'justify-start bg-line'}`}><span className="h-5 w-5 rounded-full bg-white" /></span>
         </button>
       </div>
       {!editing && profile ? (
@@ -45,10 +45,10 @@ export function GroupProfileForm({ profile, firstName, hasPhoto }: { profile: Gr
           <p className="font-medium text-ink">{profile.displayName}</p>
           {profile.intro && <p className="mt-1 whitespace-pre-wrap text-soft">{profile.intro}</p>}
           {profile.destinations && <p className="mt-1 text-quiet">{profile.destinations}</p>}
-          <button type="button" onClick={() => setEditing(true)} className="mt-3 font-medium text-leaf hover:underline">Edit profile</button>
+          <button type="button" onClick={() => setEditing(true)} className="mt-4 font-medium text-leaf hover:underline">Edit profile</button>
         </div>
       ) : (
-        <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-2">
+        <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
           <label className={labelClass}><span>Name others see</span><input name="displayName" required minLength={2} maxLength={40} defaultValue={profile?.displayName ?? firstName} className={inputClass} /></label>
           <label className={labelClass}><span>Where you want to go</span><input name="destinations" maxLength={120} defaultValue={profile?.destinations} placeholder="Penang, Taman Negara" className={inputClass} /></label>
           <label className={labelClass}><span>Free from</span><input name="dateFrom" type="date" defaultValue={profile?.dateFrom} className={inputClass} /></label>
@@ -59,7 +59,7 @@ export function GroupProfileForm({ profile, firstName, hasPhoto }: { profile: Gr
           <button type="submit" disabled={pending} className={`${primaryClass} justify-self-start`}>{pending ? 'Saving…' : 'Save profile'}</button>
         </form>
       )}
-      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
     </section>
   )
 }

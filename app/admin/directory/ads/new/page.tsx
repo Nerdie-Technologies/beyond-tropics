@@ -16,11 +16,11 @@ export default async function NewAdPage() {
   const { data: businesses } = await supabase.from('businesses').select('id, name').eq('is_published', true).order('name')
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="page-shell py-8">
         <Link href="/admin/directory?tab=ads" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Adverts</Link>
-        <h1 className="mt-4 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>New advert</h1>
+        <h1 className="type-h1 mt-4 text-ink">New advert</h1>
         <AdForm id={null} initial={emptyAd(malaysiaToday())} businesses={businesses ?? []} />
       </main>
     </div>

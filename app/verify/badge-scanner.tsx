@@ -83,15 +83,15 @@ export function BadgeScanner() {
   }
 
   return (
-    <div className="glass-panel mt-6 p-5">
+    <div className="glass-panel p-4 sm:p-6">
       {scanning
         ? <video ref={videoRef} muted playsInline aria-label="Camera view" className="aspect-square w-full rounded-2xl bg-forest object-cover" />
         : <div className="grid aspect-square w-full place-items-center rounded-2xl bg-forest text-cream"><button type="button" onClick={() => { setMessage(''); setScanning(true) }} className="press inline-flex h-12 items-center gap-2 rounded-full bg-coral-fill px-6 font-medium text-white hover:bg-coral-hover"><ScanLine className="h-5 w-5" /> Scan a badge</button></div>}
       {scanning && <button type="button" onClick={() => setScanning(false)} className={`${outlineClass} mt-4 w-full`}>Stop camera</button>}
-      <p aria-live="polite" className="mt-3 text-sm text-danger">{message}</p>
-      <details className="mt-3 border-t border-line-soft pt-3">
+      <p aria-live="polite" className="mt-4 text-sm text-danger">{message}</p>
+      <details className="mt-4 border-t border-line-soft pt-4">
         <summary className="cursor-pointer text-sm font-medium text-leaf">Type the code instead</summary>
-        <form onSubmit={submit} className="mt-3 space-y-3">
+        <form onSubmit={submit} className="mt-4 space-y-4">
           <label className={labelClass}><span>Badge code</span><input name="code" required autoComplete="off" autoCapitalize="none" className={inputClass} /></label>
           <button type="submit" className={primaryClass}>Check</button>
         </form>

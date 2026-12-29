@@ -97,11 +97,13 @@ export function TourGuideDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
-      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
-        <section id="calendar" aria-label="Availability calendar" className="scroll-mt-24 mb-8 glass-panel">
-          <div className="border-b border-line-soft px-5 py-4">
-            <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" /><h2 className="font-semibold text-ink">Availability calendar</h2></div>
+    <div className="min-h-screen text-body">
+      <main className="page-shell py-8 lg:py-10">
+        <h1 className="type-h1 mb-6 text-ink">Dashboard</h1>
+        <div className="grid items-start gap-8 xl:grid-cols-2 [&>*]:min-w-0">
+        <section id="calendar" aria-label="Availability calendar" className="scroll-mt-24 glass-panel">
+          <div className="border-b border-line-soft px-4 sm:px-6 py-4">
+            <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" /><h2 className="type-h2 text-ink">Availability calendar</h2></div>
             <p className="mt-1 text-sm text-body">Mark open dates for guests to request. Dates with bookings stay reserved.</p>
           </div>
           <div className="p-4">
@@ -111,15 +113,15 @@ export function TourGuideDashboard({
                 aria-label="Previous month"
                 disabled={month.getFullYear() === todayDate.getFullYear() && month.getMonth() === todayDate.getMonth()}
                 onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-                className="grid h-9 w-9 place-items-center border border-line text-ink hover:bg-inset disabled:opacity-30 rounded-full press"
+                className="grid h-10 w-10 place-items-center border border-line text-ink hover:bg-inset disabled:opacity-30 rounded-full press"
               ><ArrowLeft className="h-4 w-4" /></button>
-              <h3 className="font-medium text-ink">{new Intl.DateTimeFormat('en-MY', { month: 'long', year: 'numeric' }).format(month)}</h3>
+              <h3 className="type-title text-ink">{new Intl.DateTimeFormat('en-MY', { month: 'long', year: 'numeric' }).format(month)}</h3>
               <button
                 type="button"
                 aria-label="Next month"
                 disabled={month >= nextMonthLimit}
                 onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-                className="grid h-9 w-9 place-items-center border border-line text-ink hover:bg-inset disabled:opacity-30 rounded-full press"
+                className="grid h-10 w-10 place-items-center border border-line text-ink hover:bg-inset disabled:opacity-30 rounded-full press"
               ><ArrowRight className="h-4 w-4" /></button>
             </div>
             <div className="grid grid-cols-7 gap-1 text-center">
@@ -147,21 +149,21 @@ export function TourGuideDashboard({
                 )
               })}
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-line-soft pt-3 text-xs text-soft">
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-line-soft pt-4 text-xs text-soft">
               <Legend color="bg-leaf-fill" label="Available" />
               <Legend color="bg-inset border border-line" label="Closed" />
               <Legend color="bg-bad" label="Booked" />
             </div>
-            {calendarError && <p role="alert" className="mt-3 text-sm text-danger">{calendarError}</p>}
+            {calendarError && <p role="alert" className="mt-4 text-sm text-danger">{calendarError}</p>}
           </div>
         </section>
 
-        <section id="bookings" aria-labelledby="bookings-title" className="scroll-mt-24 mt-8 glass-panel">
-          <div className="border-b border-line-soft px-5 py-4">
-            <div className="flex items-end justify-between gap-3">
+        <section id="bookings" aria-labelledby="bookings-title" className="scroll-mt-24 glass-panel">
+          <div className="border-b border-line-soft px-4 sm:px-6 py-4">
+            <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase text-quiet">Coming up</p>
-                <h2 id="bookings-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Upcoming bookings</h2>
+                <p className="type-eyebrow text-quiet">Coming up</p>
+                <h2 id="bookings-title" className="type-h2 mt-1 text-ink">Upcoming bookings</h2>
               </div>
               <span className="text-sm text-quiet">{upcomingBookings.length} upcoming</span>
             </div>
@@ -169,7 +171,7 @@ export function TourGuideDashboard({
           <div className="divide-y divide-line">
             {bookings.length ? (
               bookings.map((booking) => (
-                <div key={booking.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <div key={booking.id} className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-4">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-ink">{booking.packageTitle}</p>
                     <p className="mt-1 text-xs text-quiet">{shortDate.format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
@@ -184,30 +186,33 @@ export function TourGuideDashboard({
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/bookings/${booking.id}`} aria-label={`Trip plan for ${booking.packageTitle}`} className="press inline-flex h-9 items-center rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset">Trip plan</Link>
+                    <Link href={`/bookings/${booking.id}`} aria-label={`Trip plan for ${booking.packageTitle}`} className="press inline-flex h-10 items-center rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset">Trip plan</Link>
                     <BookingStatusActions bookingId={booking.id} status={booking.status} date={booking.booking_date} today={localToday} />
                   </div>
                 </div>
               ))
-            ) : <div className="px-5 py-8 text-center text-sm text-quiet">New booking requests will appear here.</div>}
+            ) : <div className="px-4 sm:px-6 py-8 text-center text-sm text-quiet">New booking requests will appear here.</div>}
           </div>
         </section>
 
-        <section aria-labelledby="agency-requests-title" className="mt-8 glass-panel">
-          <div className="border-b border-line-soft px-5 py-4">
-            <div className="flex items-center justify-between gap-3">
+        </div>
+
+        <div className="mt-8 grid items-start gap-8 xl:grid-cols-2 [&>*]:min-w-0">
+        <section aria-labelledby="agency-requests-title" className="glass-panel">
+          <div className="border-b border-line-soft px-4 sm:px-6 py-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase text-clay">Agency coordination</p>
-                <h2 id="agency-requests-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2>
+                <p className="type-eyebrow text-clay">Agency coordination</p>
+                <h2 id="agency-requests-title" className="type-h2 mt-1 text-ink">Guide requests</h2>
               </div>
             </div>
           </div>
           {assignedTrips.length > 0 && (
             <ul aria-label="Trips you guide for agencies" className="divide-y divide-line border-b border-line-soft">
               {assignedTrips.map((trip) => (
-                <li key={trip.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <li key={trip.id} className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-4">
                   <div><p className="text-sm font-medium text-ink">{trip.title}</p><p className="mt-1 text-xs text-quiet">You are guiding this for {trip.hostName ?? 'an agency'} · {shortDate.format(new Date(`${trip.date}T12:00:00`))} · {trip.guests} guests</p></div>
-                  <Link href={`/bookings/${trip.id}`} aria-label={`Trip plan for ${trip.title}`} className="press inline-flex h-9 items-center rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset">Trip plan</Link>
+                  <Link href={`/bookings/${trip.id}`} aria-label={`Trip plan for ${trip.title}`} className="press inline-flex h-10 items-center rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset">Trip plan</Link>
                 </li>
               ))}
             </ul>
@@ -215,17 +220,17 @@ export function TourGuideDashboard({
           <div className="divide-y divide-line">
             {agencyRequests.length ? (
               agencyRequests.map((request) => (
-                <article key={request.id} className="py-4 px-5">
-                  <div className="flex items-start justify-between gap-3">
+                <article key={request.id} className="py-4 px-4 sm:px-6">
+                  <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-sm font-medium text-ink">{request.agencyName}{request.packageTitle ? ` · ${request.packageTitle}` : ''}</p>
                       <p className="mt-1 text-xs text-quiet">{shortDate.format(new Date(`${request.start_date}T12:00:00`))} – {shortDate.format(new Date(`${request.end_date}T12:00:00`))} · {request.guest_count} guests</p>
                       {request.offered_rate_rmy !== null && <p className="mt-1 text-xs text-quiet">Offered RM {money.format(request.offered_rate_rmy)}</p>}
                       {request.message && <p className="mt-2 text-sm text-soft">{request.message}</p>}
                     </div>
-                    <div className="mt-3 flex gap-2">
+                    <div className="mt-4 flex gap-2">
                       <form action={respondToAgencyGuideRequest.bind(null, request.id, 'accepted')}>
-                        <button type="submit" className="inline-flex h-8 items-center gap-1.5 bg-leaf-fill px-3 text-xs font-medium text-white hover:bg-leaf-hover rounded-full press"><Check className="h-3.5 w-3.5" />Accept</button>
+                        <button type="submit" className="inline-flex h-8 items-center gap-2 bg-leaf-fill px-3 text-xs font-medium text-white hover:bg-leaf-hover rounded-full press"><Check className="h-4 w-4" />Accept</button>
                       </form>
                       <form action={respondToAgencyGuideRequest.bind(null, request.id, 'declined')}>
                         <button type="submit" className="h-8 border border-danger px-3 text-xs font-medium text-danger hover:bg-bad rounded-full press">Decline</button>
@@ -235,43 +240,45 @@ export function TourGuideDashboard({
                 </article>
               ))
             ) : (
-              <div className="px-5 py-8 text-center text-sm text-quiet">Agency booking requests will appear here.</div>
+              <div className="px-4 sm:px-6 py-8 text-center text-sm text-quiet">Agency booking requests will appear here.</div>
             )}
           </div>
         </section>
 
-        <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 mt-8 glass-panel">
-          <div className="px-5 py-4 border-b border-line-soft">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+        <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 glass-panel">
+          <div className="px-4 sm:px-6 py-4 border-b border-line-soft">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase text-clay">Explorer feedback</p>
-                <h2 id="reviews-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Recent reviews</h2>
+                <p className="type-eyebrow text-clay">Explorer feedback</p>
+                <h2 id="reviews-title" className="type-h2 mt-1 text-ink">Recent reviews</h2>
               </div>
               <p className="text-sm text-quiet">{reviews.length} total reviews</p>
             </div>
           </div>
           <div className="divide-y divide-line">
             {reviews.length ? (
-              reviews.map((review, index) => (
-                <article key={review.id} className="px-5 py-4" style={{ borderColor: ['#2E7D5B', '#C46B50', '#637A92'][index % 3] }}>
-                  <div className="flex items-center justify-between gap-3">
+              reviews.map((review) => (
+                <article key={review.id} className="px-4 sm:px-6 py-4">
+                  <div className="flex items-center justify-between gap-4">
                     <span className="text-sm font-medium text-body">Guest review</span>
                     <span className="flex items-center gap-1 text-sm font-medium text-amber"><Star className="h-4 w-4 fill-coral text-coral" /> {review.rating}/5</span>
                   </div>
-                  <p className="mt-3 min-h-10 text-sm leading-5 text-soft">{review.comment || 'This guest left a rating without a written comment.'}</p>
-                  <p className="mt-3 text-xs text-faint">{shortDate.format(new Date(review.created_at))}</p>
+                  <p className="mt-4 min-h-10 text-sm leading-5 text-soft">{review.comment || 'This guest left a rating without a written comment.'}</p>
+                  <p className="mt-4 text-xs text-faint">{shortDate.format(new Date(review.created_at))}</p>
                 </article>
               ))
             ) : (
-              <div className="px-5 py-8 text-center text-sm text-quiet">Your guest reviews will appear here after completed tours.</div>
+              <div className="px-4 sm:px-6 py-8 text-center text-sm text-quiet">Your guest reviews will appear here after completed tours.</div>
             )}
           </div>
         </section>
 
+        </div>
+
         <section aria-labelledby="analytics-heading" className="mt-12">
-          <h2 id="analytics-heading" className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Analytics</h2>
+          <h2 id="analytics-heading" className="type-h2 text-ink">Analytics</h2>
           <div className="mt-4">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
               <MetricCard
                 href="#bookings"
                 label="Upcoming bookings"
@@ -315,5 +322,5 @@ export function TourGuideDashboard({
 }
 
 function Legend({ color, label }: { color: string; label: string }) {
-  return <span className="inline-flex items-center gap-1.5"><span className={`h-3 w-3 ${color}`} />{label}</span>
+  return <span className="inline-flex items-center gap-2"><span className={`h-3 w-3 ${color}`} />{label}</span>
 }

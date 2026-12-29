@@ -57,8 +57,8 @@ export function TripEditor({ trip: initial, id }: { trip: TripDetails; id: strin
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
-      <section aria-label="Trip details" className="glass-panel grid gap-4 p-5 sm:grid-cols-4 sm:p-6">
+    <form onSubmit={onSubmit} className="grid items-start gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+      <section aria-label="Trip details" className="glass-panel col-span-full grid gap-4 p-4 sm:grid-cols-4 sm:p-6">
         <label className={`${labelClass} sm:col-span-2`}>Trip title<input name="title" required minLength={3} maxLength={120} value={trip.title} onChange={(event) => set({ title: event.target.value })} className={inputClass} /></label>
         <label className={`${labelClass} sm:col-span-2`}>Where to?<input name="destination" required minLength={2} maxLength={120} value={trip.destination} onChange={(event) => set({ destination: event.target.value })} className={inputClass} /></label>
         <label className={labelClass}>From<input name="startDate" type="date" required value={trip.startDate} onChange={(event) => setDates(event.target.value, trip.endDate)} className={inputClass} /></label>
@@ -68,40 +68,40 @@ export function TripEditor({ trip: initial, id }: { trip: TripDetails; id: strin
         <label className={`${labelClass} sm:col-span-4`}>Summary<textarea name="summary" rows={2} maxLength={1000} value={trip.summary} onChange={(event) => set({ summary: event.target.value })} placeholder="Optional" className={inputClass} /></label>
       </section>
 
-      {count === null && <p role="status" className="text-sm text-danger">Choose an end date on or after the start, up to {MAX_DAYS} days in all.</p>}
+      {count === null && <p role="status" className="col-span-full text-sm text-danger">Choose an end date on or after the start, up to {MAX_DAYS} days in all.</p>}
       {visibleDays.map((day, dayIndex) => {
         const date = formatDay(addDays(trip.startDate, dayIndex))
         return (
-          <section key={dayIndex} aria-label={date} className="glass-panel p-5 sm:p-6">
-            <h2 className="text-xs font-semibold uppercase text-clay">{date}</h2>
-            <label className={`${labelClass} mt-3`}>Heading<input maxLength={160} value={day.heading} onChange={(event) => setDay(dayIndex, { heading: event.target.value })} placeholder="Food and heritage" className={inputClass} /></label>
-            <ul className="mt-4 space-y-3">
+          <section key={dayIndex} aria-label={date} className="glass-panel p-4 sm:p-6">
+            <h2 className="type-eyebrow text-clay">{date}</h2>
+            <label className={`${labelClass} mt-4`}>Heading<input maxLength={160} value={day.heading} onChange={(event) => setDay(dayIndex, { heading: event.target.value })} placeholder="Food and heritage" className={inputClass} /></label>
+            <ul className="mt-4 space-y-4">
               {day.activities.map((activity, index) => (
                 <li key={index} className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <textarea aria-label={`${date}, activity ${index + 1}`} required rows={2} maxLength={500} value={activity.text} onChange={(event) => setActivity(dayIndex, index, { text: event.target.value })} className={inputClass} />
                     {activity.suggestion && (
-                      <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-good px-3 py-1 text-xs font-medium text-leaf">
+                      <span className="mt-2 inline-flex items-center gap-2 rounded-full bg-good px-4 py-1 text-xs font-medium text-leaf">
                         {activity.suggestion.kind === 'tour' ? 'Tour' : 'Guide'}: {activity.suggestion.label}
                         <button type="button" aria-label={`Remove ${activity.suggestion.label}`} onClick={() => setActivity(dayIndex, index, { suggestion: null })} className="-mr-1 rounded-full p-0.5 hover:bg-inset"><X className="h-3 w-3" /></button>
                       </span>
                     )}
                   </div>
-                  <button type="button" aria-label={`Remove activity ${index + 1} on ${date}`} onClick={() => setDay(dayIndex, { activities: day.activities.filter((_, position) => position !== index) })} className="press mt-1.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-quiet hover:bg-inset"><X className="h-4 w-4" /></button>
+                  <button type="button" aria-label={`Remove activity ${index + 1} on ${date}`} onClick={() => setDay(dayIndex, { activities: day.activities.filter((_, position) => position !== index) })} className="press mt-2 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-quiet hover:bg-inset"><X className="h-4 w-4" /></button>
                 </li>
               ))}
             </ul>
-            {day.activities.length < 20 && <button type="button" onClick={() => setDay(dayIndex, { activities: [...day.activities, { text: '', suggestion: null }] })} className="press mt-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset"><Plus className="h-4 w-4" /> Add activity</button>}
+            {day.activities.length < 20 && <button type="button" onClick={() => setDay(dayIndex, { activities: [...day.activities, { text: '', suggestion: null }] })} className="press mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset"><Plus className="h-4 w-4" /> Add activity</button>}
           </section>
         )
       })}
 
-      {dropped > 0 && <p role="status" className="text-sm text-amber">Saving will remove the plans for {dropped} {dropped === 1 ? 'day' : 'days'} after your new end date.</p>}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <button type="submit" disabled={isSaving || count === null} className="press h-11 rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isSaving ? 'Saving…' : 'Save trip'}</button>
+      {dropped > 0 && <p role="status" className="col-span-full text-sm text-amber">Saving will remove the plans for {dropped} {dropped === 1 ? 'day' : 'days'} after your new end date.</p>}
+      {error && <p role="alert" className="col-span-full text-sm text-danger">{error}</p>}
+      <button type="submit" disabled={isSaving || count === null} className="press col-span-full h-12 justify-self-start rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isSaving ? 'Saving…' : 'Save trip'}</button>
     </form>
   )
 }
 
 const labelClass = 'block text-xs font-medium text-soft'
-const inputClass = 'mt-1.5 block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15'
+const inputClass = 'mt-2 block w-full rounded-xl border border-line bg-surface px-4 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15'

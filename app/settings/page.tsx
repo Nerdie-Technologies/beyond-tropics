@@ -15,12 +15,13 @@ export default async function SettingsPage() {
   const { data: explorer } = role === 'explorer' ? await (await getSupabase()).from('explorers').select('muslim_friendly').eq('id', viewer.id).maybeSingle() : { data: null }
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-10">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Settings</h1>
-        <p className="mt-2 text-sm text-quiet">Signed in as {viewer.email}</p>
+      <main className="page-shell py-8 lg:py-10">
+        <h1 className="type-h1 text-ink">Settings</h1>
+        <p className="type-lead mt-2 text-soft">Signed in as {viewer.email}</p>
 
+        <div className="mt-8 gap-6 lg:columns-2 2xl:columns-3">
         <Section id="appearance" title="Appearance" detail="Saved on this device.">
           <AppearanceSettings />
         </Section>
@@ -31,6 +32,7 @@ export default async function SettingsPage() {
         <Section id="password" title="Password" detail="Changing it signs you out on your other devices.">
           <PasswordForm email={viewer.email} />
         </Section>
+        </div>
       </main>
     </div>
   )
@@ -38,10 +40,10 @@ export default async function SettingsPage() {
 
 function Section({ id, title, detail, children }: { id: string; title: string; detail?: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="glass-panel mt-6 scroll-mt-24 p-5 sm:p-6">
-      <h2 id={`${id}-title`} className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{title}</h2>
+    <section id={id} aria-labelledby={`${id}-title`} className="glass-panel mb-6 break-inside-avoid scroll-mt-24 p-4 sm:p-6">
+      <h2 id={`${id}-title`} className="type-h3 text-ink">{title}</h2>
       {detail && <p className="mt-1 text-sm text-quiet">{detail}</p>}
-      <div className="mt-5">{children}</div>
+      <div className="mt-6">{children}</div>
     </section>
   )
 }

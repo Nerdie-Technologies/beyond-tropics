@@ -46,14 +46,16 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
   }))
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
-        <p className="text-xs font-semibold uppercase text-clay">Booking group chat</p>
-        <h1 className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{conversation.title}</h1>
+      <main className="page-shell grid items-start gap-8 py-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+        <div className="min-w-0">
+        <p className="type-eyebrow text-clay">Booking group chat</p>
+        <h1 className="type-h2 mt-1 break-words text-ink">{conversation.title}</h1>
         <p className="mt-2 text-sm text-quiet">{trip ? `${trip.title} · ${formatDate(trip.date)} · ${countGuests(trip.guests)} · ` : ''}{members.length} members</p>
         {trip && <Link href={`/bookings/${trip.id}`} className={`${outlineClass} mt-4`}><MapIcon className="h-4 w-4" /> Trip details and stops</Link>}
-        <div className="mt-6"><ConversationChat conversationId={conversationId} currentUserId={user.id} members={members} messages={messages} /></div>
+        </div>
+        <div className="min-w-0"><ConversationChat conversationId={conversationId} currentUserId={user.id} members={members} messages={messages} /></div>
       </main>
     </div>
   )

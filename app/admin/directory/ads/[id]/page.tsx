@@ -29,12 +29,12 @@ export default async function EditAdPage({ params, searchParams }: Props) {
   const image = imagePath ? { path: imagePath, url: supabase.storage.from(BUSINESS_PHOTOS_BUCKET).getPublicUrl(imagePath).data.publicUrl } : null
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="page-shell py-8">
         <Link href="/admin/directory?tab=ads" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Adverts</Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{ad.title}</h1>
+          <h1 className="type-h1 text-ink">{ad.title}</h1>
           <div className="flex flex-col items-end gap-1"><DeleteButton kind="ad" id={id} name={ad.title} after="/admin/directory?tab=ads" /></div>
         </div>
         {saved === '1' && <p role="status" className="mt-4 rounded-2xl bg-good px-4 py-3 text-sm text-leaf">Advert added.</p>}

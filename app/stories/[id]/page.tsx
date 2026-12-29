@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function StoryPage({ params }: Props) {
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <SiteHeader />
-      <main className="mx-auto min-h-[60vh] max-w-3xl px-4 py-10 sm:px-6">
+      <main className="page-shell min-h-[60vh] py-10">
         <Suspense fallback={<div className="skeleton h-[32rem]" />}><StoryContent params={params} /></Suspense>
       </main>
       <SiteFooter />
@@ -49,28 +49,32 @@ async function StoryContent({ params }: Props) {
   const host = story.host_id && story.host_name ? { href: story.host_kind === 'agency' ? `/agencies/${story.host_id}` : `/guides/${story.host_id}`, name: story.host_name } : null
 
   return (
-    <article>
-      <h1 className="text-3xl font-semibold leading-tight text-ink sm:text-4xl" style={{ fontFamily: 'var(--font-fraunces)' }}>{story.title}</h1>
-      <p className="mt-3 text-sm text-quiet">By {story.author_name} · {[story.location, formatDate(story.trip_date)].filter(Boolean).join(' · ')}</p>
+    <article className="grid items-start gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)] xl:gap-12">
+      <div className="min-w-0">
+      <h1 className="type-h1 text-ink">{story.title}</h1>
+      <p className="mt-4 text-sm text-quiet">By {story.author_name} · {[story.location, formatDate(story.trip_date)].filter(Boolean).join(' · ')}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {cover && <img src={cover} alt={`${story.title}, photo 1`} className="mt-6 max-h-[70vh] w-full rounded-3xl bg-inset object-cover" />}
-      {story.body && <p className="mt-6 whitespace-pre-wrap break-words text-base leading-7 text-body">{story.body}</p>}
+      {story.body && <p className="type-lead mt-6 max-w-3xl whitespace-pre-wrap break-words text-body">{story.body}</p>}
       {rest.length > 0 && (
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {rest.map((photo, index) => <img key={photo} src={photo} alt={`${story.title}, photo ${index + 2}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-2xl bg-inset object-cover" />)}
         </div>
       )}
+      </div>
+      <aside className="space-y-6 xl:sticky xl:top-24">
       {story.stops.length > 0 && (
-        <section aria-labelledby="route-title" className="mt-8">
-          <h2 id="route-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Where we stopped</h2>
-          <ol className="mt-3 space-y-2">{story.stops.map((stop, index) => <li key={index} className="flex items-start gap-2 text-sm text-body"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clay" /> {stop}</li>)}</ol>
+        <section aria-labelledby="route-title" className="glass-panel p-4 sm:p-6">
+          <h2 id="route-title" className="type-h3 text-ink">Where we stopped</h2>
+          <ol className="mt-4 space-y-2">{story.stops.map((stop, index) => <li key={index} className="flex items-start gap-2 text-sm text-body"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clay" /> {stop}</li>)}</ol>
         </section>
       )}
-      <div className="glass-panel mt-10 p-5 sm:p-6">
-        {host && <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-body">This trip was hosted by <strong className="font-semibold text-ink">{host.name}</strong>.</p><Link href={host.href} className={outlineClass}>See {story.host_kind === 'agency' ? 'their tours' : 'this guide'}</Link></div>}
+      <div className="glass-panel p-4 sm:p-6">
+        {host && <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><p className="text-sm text-body">This trip was hosted by <strong className="font-semibold text-ink">{host.name}</strong>.</p><Link href={host.href} className={outlineClass}>See {story.host_kind === 'agency' ? 'their tours' : 'this guide'}</Link></div>}
         <ShareButtons url={`${origin}/stories/${story.id}`} title={story.title} />
       </div>
+      </aside>
     </article>
   )
 }

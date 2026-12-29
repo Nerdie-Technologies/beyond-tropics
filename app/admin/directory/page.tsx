@@ -44,13 +44,13 @@ export default async function AdminDirectoryPage({ searchParams }: Props) {
   const query = typeof search.q === 'string' ? search.q.trim().slice(0, 80) : ''
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="page-shell py-8">
         <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Administration</Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Local business directory</h1>
+            <h1 className="type-h1 text-ink">Local business directory</h1>
             <p className="mt-1 text-sm text-quiet">Listings, featured spots and adverts on <Link href="/directory" className="text-leaf hover:underline">the directory</Link>.</p>
           </div>
           <div className="flex flex-wrap gap-2">

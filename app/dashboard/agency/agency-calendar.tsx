@@ -8,7 +8,7 @@ export type CalendarEntry = { id: string; start: string; end: string; title: str
 
 const monthName = new Intl.DateTimeFormat('en-MY', { month: 'long', year: 'numeric' })
 const fullDate = new Intl.DateTimeFormat('en-MY', { dateStyle: 'full' })
-const arrowClass = 'press grid h-9 w-9 place-items-center rounded-full border border-line text-ink hover:bg-inset disabled:opacity-30'
+const arrowClass = 'press grid h-10 w-10 place-items-center rounded-full border border-line text-ink hover:bg-inset disabled:opacity-30'
 
 /** The agency's guide jobs by day, for reference. It never limits bookings. */
 export function AgencyCalendar({ entries, today }: { entries: CalendarEntry[]; today: string }) {
@@ -21,15 +21,15 @@ export function AgencyCalendar({ entries, today }: { entries: CalendarEntry[]; t
 
   return (
     <section aria-labelledby="agency-calendar-title" className="glass-panel">
-      <div className="border-b border-line-soft px-5 py-4">
-        <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" /><h2 id="agency-calendar-title" className="font-semibold text-ink">Calendar</h2></div>
+      <div className="border-b border-line-soft px-4 sm:px-6 py-4">
+        <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-clay" /><h2 id="agency-calendar-title" className="type-h2 text-ink">Calendar</h2></div>
         <p className="mt-1 text-sm text-body">For your reference: the guides you have asked or booked. It does not limit the dates guests can request.</p>
       </div>
       <div className="grid gap-6 p-4 lg:grid-cols-[1.6fr_1fr]">
         <div>
           <div className="mb-4 flex items-center justify-between">
             <button type="button" aria-label="Previous month" disabled={month.getFullYear() === year && month.getMonth() === monthNumber - 1} onClick={() => move(-1)} className={arrowClass}><ArrowLeft className="h-4 w-4" /></button>
-            <h3 className="font-medium text-ink">{monthName.format(month)}</h3>
+            <h3 className="type-title text-ink">{monthName.format(month)}</h3>
             <button type="button" aria-label="Next month" onClick={() => move(1)} className={arrowClass}><ArrowRight className="h-4 w-4" /></button>
           </div>
           <div className="grid grid-cols-7 gap-1 text-center">
@@ -53,12 +53,12 @@ export function AgencyCalendar({ entries, today }: { entries: CalendarEntry[]; t
           </div>
         </div>
         <div aria-live="polite">
-          <h3 className="text-sm font-medium text-ink">{fullDate.format(new Date(`${selected}T12:00:00`))}</h3>
+          <h3 className="type-title text-ink">{fullDate.format(new Date(`${selected}T12:00:00`))}</h3>
           {selectedEntries.length ? (
-            <ul className="mt-3 divide-y divide-line-soft">
-              {selectedEntries.map((entry) => <li key={entry.id} className="py-3"><p className="text-sm font-medium text-ink">{entry.title}</p><p className="mt-1 text-xs text-quiet">{entry.detail}</p></li>)}
+            <ul className="mt-4 divide-y divide-line-soft">
+              {selectedEntries.map((entry) => <li key={entry.id} className="py-4"><p className="text-sm font-medium text-ink">{entry.title}</p><p className="mt-1 text-xs text-quiet">{entry.detail}</p></li>)}
             </ul>
-          ) : <p className="mt-3 text-sm text-quiet">Nothing scheduled.</p>}
+          ) : <p className="mt-4 text-sm text-quiet">Nothing scheduled.</p>}
         </div>
       </div>
     </section>

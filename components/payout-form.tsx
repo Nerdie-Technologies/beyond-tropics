@@ -50,7 +50,7 @@ export function PayoutForm({ initial }: { initial: Payout | null }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 grid gap-5 sm:grid-cols-[auto_1fr]">
+    <form onSubmit={submit} className="mt-6 grid gap-6 sm:grid-cols-[auto_1fr]">
       <div className="w-40">
         <div className="grid aspect-square w-40 place-items-center overflow-hidden rounded-2xl border border-line bg-white text-[#5F6B62]">
           {/* eslint-disable-next-line @next/next/no-img-element */}

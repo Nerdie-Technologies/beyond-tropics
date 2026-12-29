@@ -11,11 +11,11 @@ type SearchParams = Promise<{ page?: string | string[] }>
 
 export default function StoriesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <SiteHeader />
-      <main className="mx-auto min-h-[60vh] max-w-6xl px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Trip stories</h1>
-        <p className="mt-2 text-sm text-quiet">Told by guests after a trip with one of our guides or agencies.</p>
+      <main className="page-shell min-h-[60vh] py-10">
+        <h1 className="type-h1 text-ink">Trip stories</h1>
+        <p className="type-lead mt-2 max-w-3xl text-soft">Told by guests after a trip with one of our guides or agencies.</p>
         <Suspense fallback={<div className="skeleton mt-8 h-96" />}><Feed searchParams={searchParams} /></Suspense>
       </main>
       <SiteFooter />
@@ -28,8 +28,8 @@ async function Feed({ searchParams }: { searchParams: SearchParams }) {
   const { stories, hasMore } = await getStoryFeed(page)
   return (
     <>
-      {stories.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{stories.map((story) => <StoryCard key={story.id} story={story} />)}</div> : (
-        <div className="mt-8 border-y border-dashed border-line py-14 text-center">
+      {stories.length ? <div className="card-grid mt-8">{stories.map((story) => <StoryCard key={story.id} story={story} />)}</div> : (
+        <div className="mt-8 border-y border-dashed border-line py-16 text-center">
           <p className="font-medium text-ink">{page > 1 ? 'No more stories' : 'No stories yet'}</p>
           <p className="mt-1 text-sm text-quiet">After a trip, open it from your messages and choose “Tell the story”.</p>
         </div>

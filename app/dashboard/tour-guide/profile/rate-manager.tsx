@@ -12,11 +12,11 @@ export function RateManager({ rates }: { rates: GuideRate[] }) {
   const [editing, setEditing] = useState<GuideRate | 'new' | null>(null)
   const close = () => setEditing(null)
   return (
-    <section aria-labelledby="rates-title" className="mt-8 glass-panel">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line-soft px-6 py-4">
+    <section aria-labelledby="rates-title" className="glass-panel min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line-soft px-6 py-4">
         <div>
-          <p className="text-xs font-semibold uppercase text-clay">What you charge</p>
-          <h2 id="rates-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Services and rates</h2>
+          <p className="type-eyebrow text-clay">What you charge</p>
+          <h2 id="rates-title" className="type-h2 mt-1 text-ink">Services and rates</h2>
         </div>
         <button type="button" onClick={() => setEditing('new')} className="press inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"><Plus className="h-4 w-4" /> Add a rate</button>
       </div>
@@ -45,7 +45,7 @@ function RateRow({ rate, onEdit }: { rate: GuideRate; onEdit: () => void }) {
   }
 
   return (
-    <li className="flex items-center justify-between gap-3 px-6 py-4">
+    <li className="flex items-center justify-between gap-4 px-6 py-4">
       <div className="min-w-0">
         <p className="text-sm font-medium text-ink">{name}</p>
         {rate.note && <p className="mt-1 text-xs text-quiet">{rate.note}</p>}
@@ -53,8 +53,8 @@ function RateRow({ rate, onEdit }: { rate: GuideRate; onEdit: () => void }) {
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <span className="mr-2 text-sm font-semibold text-ink">{formatRate(rate)}</span>
-        <button type="button" onClick={onEdit} aria-label={`Edit ${name}`} className="press grid h-9 w-9 place-items-center rounded-full text-soft hover:bg-inset"><Pencil className="h-4 w-4" /></button>
-        <button type="button" onClick={remove} disabled={deleting} aria-label={`Delete ${name}`} className="press grid h-9 w-9 place-items-center rounded-full text-danger hover:bg-bad disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
+        <button type="button" onClick={onEdit} aria-label={`Edit ${name}`} className="press grid h-10 w-10 place-items-center rounded-full text-soft hover:bg-inset"><Pencil className="h-4 w-4" /></button>
+        <button type="button" onClick={remove} disabled={deleting} aria-label={`Delete ${name}`} className="press grid h-10 w-10 place-items-center rounded-full text-danger hover:bg-bad disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
       </div>
     </li>
   )
@@ -93,11 +93,11 @@ function RateForm({ rate, onSaved }: { rate?: GuideRate; onSaved: () => void }) 
       <label className={`${labelClass} sm:col-span-2`}>Note (optional)<input name="note" maxLength={200} defaultValue={rate?.note} placeholder="Up to 4 guests, fuel included" className={inputClass} /></label>
       {state.error && <p role="alert" className="text-sm text-danger sm:col-span-2">{state.error}</p>}
       <div className="flex justify-end border-t border-line-soft pt-4 sm:col-span-2">
-        <button type="submit" disabled={isPending} className="press h-10 rounded-full bg-brand px-5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Saving…' : 'Save rate'}</button>
+        <button type="submit" disabled={isPending} className="press h-10 rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Saving…' : 'Save rate'}</button>
       </div>
     </form>
   )
 }
 
-const labelClass = 'block space-y-1.5 text-xs font-medium text-soft'
-const inputClass = 'mt-1.5 block w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15'
+const labelClass = 'block space-y-2 text-xs font-medium text-soft'
+const inputClass = 'mt-2 block w-full rounded-xl border border-line bg-surface px-4 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15'

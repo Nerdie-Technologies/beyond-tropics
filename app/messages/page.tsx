@@ -37,19 +37,19 @@ export default async function MessagesInboxPage() {
   for (const participant of participants ?? []) memberCountByConversation.set(participant.conversation_id, (memberCountByConversation.get(participant.conversation_id) ?? 0) + 1)
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-5xl px-4 py-9 sm:px-6">
-        <p className="text-xs font-semibold uppercase text-clay">Your conversations</p>
-        <h1 className="mt-1 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Messages</h1>
-        {conversations?.length ? <div className="mt-6 divide-y divide-line border-y border-line">{conversations.map((conversation) => {
+      <main className="page-shell py-8">
+        <p className="type-eyebrow text-clay">Your conversations</p>
+        <h1 className="type-h1 mt-1 text-ink">Messages</h1>
+        {conversations?.length ? <div className="glass-panel mt-8 divide-y divide-line-soft overflow-hidden">{conversations.map((conversation) => {
           const booking = bookingById.get(conversation.booking_id)
           const lastMessage = lastMessageByConversation.get(conversation.id)
-          return <Link key={conversation.id} href={`/messages/${conversation.id}`} className="flex items-center justify-between gap-4 py-5 hover:bg-surface/60">
-            <div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-good text-leaf"><MessageCircle className="h-5 w-5" /></span><span className="min-w-0"><span className="block truncate font-medium text-ink">{conversation.title}</span><span className="mt-1 block truncate text-sm text-quiet">{booking?.title ?? packageById.get(booking?.package_id ?? '') ?? 'Tour booking'} · {booking?.booking_date ?? ''}</span><span className="mt-1 block truncate text-xs text-faint">{lastMessage?.body ?? 'Start coordinating your tour'} · {memberCountByConversation.get(conversation.id) ?? 0} members</span></span></div>
+          return <Link key={conversation.id} href={`/messages/${conversation.id}`} className="flex items-center justify-between gap-4 px-4 py-6 hover:bg-inset/60 sm:px-6">
+            <div className="flex min-w-0 items-center gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-good text-leaf"><MessageCircle className="h-5 w-5" /></span><span className="min-w-0"><span className="block truncate font-medium text-ink">{conversation.title}</span><span className="mt-1 block truncate text-sm text-quiet">{booking?.title ?? packageById.get(booking?.package_id ?? '') ?? 'Tour booking'} · {booking?.booking_date ?? ''}</span><span className="mt-1 block truncate text-xs text-faint">{lastMessage?.body ?? 'Start coordinating your tour'} · {memberCountByConversation.get(conversation.id) ?? 0} members</span></span></div>
             <ArrowRight className="h-4 w-4 shrink-0 text-quiet" />
           </Link>
-        })}</div> : <div className="mt-8 border-y border-dashed border-line py-12 text-center"><MessageCircle className="mx-auto h-7 w-7 text-faint" /><p className="mt-3 font-medium text-ink">No booking conversations yet</p><p className="mt-1 text-sm text-quiet">After you request a tour, the host’s group chat will appear here.</p><Link href="/packages" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-leaf">Browse tours <ArrowRight className="h-4 w-4" /></Link></div>}
+        })}</div> : <div className="mt-8 border-y border-dashed border-line py-12 text-center"><MessageCircle className="mx-auto h-8 w-8 text-faint" /><p className="mt-4 font-medium text-ink">No booking conversations yet</p><p className="mt-1 text-sm text-quiet">After you request a tour, the host’s group chat will appear here.</p><Link href="/packages" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-leaf">Browse tours <ArrowRight className="h-4 w-4" /></Link></div>}
       </main>
     </div>
   )

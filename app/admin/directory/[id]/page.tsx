@@ -31,13 +31,13 @@ export default async function EditBusinessPage({ params, searchParams }: Props) 
   const { logo_path: logoPath, cover_path: coverPath, photos, id: businessId, ...fields } = business
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="page-shell py-8">
         <Link href="/admin/directory" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Local business directory</Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{business.name}</h1>
+            <h1 className="type-h1 text-ink">{business.name}</h1>
             <p className="mt-1 text-sm text-quiet">{business.is_published ? <Link href={`/directory/${business.slug}`} className="text-leaf hover:underline">Open the public page</Link> : 'Draft: not shown in the directory yet.'}</p>
           </div>
           <div className="flex flex-col items-end gap-1"><DeleteButton kind="business" id={business.id} name={business.name} after="/admin/directory" /></div>

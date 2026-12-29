@@ -45,25 +45,25 @@ export default async function PublicGuideProfilePage({ params }: { params: Promi
   const rates = sortRates(rateRows ?? [])
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
+      <main className="page-shell py-8 lg:py-12">
         <Link href="/packages" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Back to tours</Link>
         <section className="mt-6 flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-center">
           <GuideAvatar name={name} src={guide.avatar_url} />
           <div className="min-w-0 flex-1">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase text-clay"><ShieldCheck className="h-4 w-4" /> Verified tour guide</p>
-            <h1 className="mt-1 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{name}</h1>
+            <p className="inline-flex items-center gap-2 type-eyebrow text-clay"><ShieldCheck className="h-4 w-4" /> Verified tour guide</p>
+            <h1 className="type-h1 mt-1 text-ink">{name}</h1>
             <p className="mt-2 text-sm text-soft">{guide.badge_languages.join(' · ') || 'Languages not listed'}</p>
           </div>
           <div className="sm:text-right">
-            <p className="flex items-center gap-1.5 text-2xl font-semibold text-ink sm:justify-end"><Star className="h-5 w-5 fill-coral text-coral" /> {Number(guide.average_rating).toFixed(1)}</p>
+            <p className="flex items-center gap-2 text-2xl font-semibold text-ink sm:justify-end"><Star className="h-5 w-5 fill-coral text-coral" /> {Number(guide.average_rating).toFixed(1)}</p>
             <p className="mt-1 text-sm text-quiet">{guide.total_reviews} guest {guide.total_reviews === 1 ? 'review' : 'reviews'}</p>
           </div>
         </section>
 
-        <section aria-label="Recommendations" className="mt-5 flex flex-wrap items-center justify-between gap-4">
+        <section aria-label="Recommendations" className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <RecommendedBy {...recommendations} />
           {viewerProfile?.role !== 'explorer' ? <p className="text-sm text-quiet">Guests can recommend this guide from their own account.</p> : (
             <form action={setGuideRecommendation.bind(null, id, !recommended)}>
@@ -74,27 +74,27 @@ export default async function PublicGuideProfilePage({ params }: { params: Promi
           )}
         </section>
 
-        <section aria-labelledby="guide-rates-title" className="glass-panel mt-7">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
-            <h2 id="guide-rates-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Services and rates</h2>
-            {viewerProfile?.role === 'explorer' && <Link href={`/trips?guide=${id}#request`} className="press inline-flex h-10 items-center rounded-full bg-brand px-5 text-sm font-medium text-white hover:bg-brand-hover">Request this guide</Link>}
+        <section aria-labelledby="guide-rates-title" className="glass-panel mt-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-soft px-4 sm:px-6 py-4">
+            <h2 id="guide-rates-title" className="type-h3 text-ink">Services and rates</h2>
+            {viewerProfile?.role === 'explorer' && <Link href={`/trips?guide=${id}#request`} className="press inline-flex h-10 items-center rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover">Request this guide</Link>}
           </div>
           {rates.length ? (
             <ul className="divide-y divide-line-soft">
-              {rates.map((rate) => <li key={rate.id} className="flex items-center justify-between gap-4 px-5 py-4"><div><p className="text-sm font-medium text-ink">{rateName(rate)}</p>{rate.note && <p className="mt-1 text-xs text-quiet">{rate.note}</p>}</div><p className="shrink-0 text-sm font-semibold text-ink">{formatRate(rate)}</p></li>)}
+              {rates.map((rate) => <li key={rate.id} className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4"><div><p className="text-sm font-medium text-ink">{rateName(rate)}</p>{rate.note && <p className="mt-1 text-xs text-quiet">{rate.note}</p>}</div><p className="shrink-0 text-sm font-semibold text-ink">{formatRate(rate)}</p></li>)}
             </ul>
-          ) : <p className="px-5 py-8 text-center text-sm text-quiet">This guide has not listed rates yet. Send a request and they will reply with a price.</p>}
+          ) : <p className="px-4 sm:px-6 py-8 text-center text-sm text-quiet">This guide has not listed rates yet. Send a request and they will reply with a price.</p>}
         </section>
 
         <section aria-labelledby="guide-reviews-title" className="mt-12 border-t border-line pt-8">
-          <h2 id="guide-reviews-title" className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Reviews</h2>
+          <h2 id="guide-reviews-title" className="type-h2 text-ink">Reviews</h2>
           {reviews.length ? (
-            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {reviews.map((review) => (
-                <article key={review.id} className="glass-panel px-4 py-4">
-                  <div className="flex items-center justify-between gap-3"><p className="text-sm font-medium text-body">Guest review</p><p className="text-sm font-semibold text-amber">{review.rating}/5</p></div>
-                  <p className="mt-3 text-sm leading-5 text-soft">{review.comment || 'This guest left a rating without a written comment.'}</p>
-                  <p className="mt-3 text-xs text-faint">{reviewDate.format(new Date(review.created_at))}</p>
+                <article key={review.id} className="glass-panel p-4 sm:p-6">
+                  <div className="flex items-center justify-between gap-4"><p className="text-sm font-medium text-body">Guest review</p><p className="text-sm font-semibold text-amber">{review.rating}/5</p></div>
+                  <p className="mt-4 text-sm leading-5 text-soft">{review.comment || 'This guest left a rating without a written comment.'}</p>
+                  <p className="mt-4 text-xs text-faint">{reviewDate.format(new Date(review.created_at))}</p>
                 </article>
               ))}
             </div>

@@ -23,12 +23,12 @@ export function GroupPanel({ bookingId, isHost, group, profileOpen, room }: { bo
   }
 
   return (
-    <section id="group" aria-labelledby="group-title" className="glass-panel mt-6 scroll-mt-24">
-      <div className="border-b border-line-soft px-5 py-4">
-        <h2 id="group-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Share this trip</h2>
+    <section id="group" aria-labelledby="group-title" className="glass-panel min-w-0 scroll-mt-24">
+      <div className="border-b border-line-soft px-4 sm:px-6 py-4">
+        <h2 id="group-title" className="type-h3 text-ink">Share this trip</h2>
         <p className="mt-1 text-sm text-quiet">{isHost ? 'Your guest wants other travellers to join.' : 'Let other guests ask to join and share the guide with you.'}</p>
       </div>
-      <div className="px-5 py-4 text-sm">
+      <div className="px-4 sm:px-6 py-4 text-sm">
         {isHost && group ? (
           group.status === 'waiting' ? (
             <>
@@ -62,7 +62,7 @@ export function GroupPanel({ bookingId, isHost, group, profileOpen, room }: { bo
                 </div>
               </form>
             )}
-        {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
+        {error && <p role="alert" className="mt-4 text-danger">{error}</p>}
       </div>
     </section>
   )

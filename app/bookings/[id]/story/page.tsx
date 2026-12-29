@@ -20,12 +20,12 @@ export default async function StoryEditorPage({ params }: { params: Promise<{ id
   if (!trip || (trip.role !== 'guest' && trip.role !== 'member')) notFound()
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-10">
+      <main className="page-shell py-8 lg:py-10">
         <Link href={`/bookings/${id}`} className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Back to the trip</Link>
-        <h1 className="mt-4 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Tell the story</h1>
-        <p className="mt-2 text-sm text-quiet">A page with your photos and words from {trip.title}. You choose who sees it.</p>
+        <h1 className="type-h1 mt-4 text-ink">Tell the story</h1>
+        <p className="type-lead mt-2 text-soft">A page with your photos and words from {trip.title}. You choose who sees it.</p>
         {trip.status === 'completed' ? (
           <StoryEditor
             bookingId={id}
@@ -35,7 +35,7 @@ export default async function StoryEditorPage({ params }: { params: Promise<{ id
               ? { id: story.id, authorName: story.author_name === 'A guest' ? firstName(profile?.full_name) : story.author_name, title: story.title, body: story.body, photos: story.photos.map((path) => ({ path, url: supabase.storage.from('trip-stories').getPublicUrl(path).data.publicUrl })), showStops: story.stops.length > 0, visibility: story.visibility }
               : { id: null, authorName: firstName(profile?.full_name), title: trip.title.slice(0, 90), body: '', photos: [], showStops: true, visibility: 'link' }}
           />
-        ) : <p className="glass-panel mt-6 px-5 py-8 text-center text-sm text-quiet">You can tell the story once your host marks the trip complete.</p>}
+        ) : <p className="glass-panel mt-6 px-4 sm:px-6 py-8 text-center text-sm text-quiet">You can tell the story once your host marks the trip complete.</p>}
       </main>
     </div>
   )

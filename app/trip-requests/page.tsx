@@ -24,33 +24,33 @@ export default async function TripRequestsPage() {
   const answered = requests.filter((request) => request.status !== 'open' && offerByRequest.has(request.id))
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Trip requests</h1>
-        <p className="mt-2 text-sm text-quiet">Guests describe what they want. Send your price, and the booking is confirmed when a guest accepts.</p>
+      <main className="page-shell py-8 lg:py-10">
+        <h1 className="type-h1 text-ink">Trip requests</h1>
+        <p className="type-lead mt-2 max-w-3xl text-soft">Guests describe what they want. Send your price, and the booking is confirmed when a guest accepts.</p>
         {approval !== 'approved' ? (
-          <p className="glass-panel mt-6 px-5 py-10 text-center text-sm text-quiet">Trip requests open to you once your account is {profile.role === 'agency' ? 'approved' : 'verified'}.</p>
+          <p className="glass-panel mt-6 px-4 sm:px-6 py-10 text-center text-sm text-quiet">Trip requests open to you once your account is {profile.role === 'agency' ? 'approved' : 'verified'}.</p>
         ) : open.length ? (
-          <ul className="mt-6 space-y-4">
+          <ul className="mt-8 grid items-start gap-4 sm:gap-6 lg:grid-cols-2 2xl:grid-cols-3">
             {open.map((request) => (
-              <li key={request.id} className="glass-panel p-5">
-                <div className="flex flex-wrap items-center gap-2"><h2 className="font-medium text-ink">{request.title}</h2>{request.guide_id && <span className="rounded-full bg-good px-2 py-1 text-xs font-medium text-leaf">Sent only to you</span>}</div>
+              <li key={request.id} className="glass-panel p-4 sm:p-6">
+                <div className="flex flex-wrap items-center gap-2"><h2 className="type-title text-ink">{request.title}</h2>{request.guide_id && <span className="rounded-full bg-good px-2 py-1 text-xs font-medium text-leaf">Sent only to you</span>}</div>
                 <p className="mt-1 text-sm text-quiet">{request.destination} · {formatRange(request.start_date, request.end_date)} · {request.num_pax} {request.num_pax === 1 ? 'guest' : 'guests'} · {request.budget_rmy ? `Budget ${formatPrice(request.budget_rmy)}` : 'Flexible budget'}</p>
-                {request.details && <p className="mt-3 whitespace-pre-wrap text-sm text-soft">{request.details}</p>}
+                {request.details && <p className="mt-4 whitespace-pre-wrap text-sm text-soft">{request.details}</p>}
                 <OfferForm requestId={request.id} title={request.title} offer={offerByRequest.get(request.id) ?? null} />
               </li>
             ))}
           </ul>
-        ) : <p className="glass-panel mt-6 px-5 py-10 text-center text-sm text-quiet">No open requests right now. New ones appear here and under the bell.</p>}
+        ) : <p className="glass-panel mt-6 px-4 sm:px-6 py-10 text-center text-sm text-quiet">No open requests right now. New ones appear here and under the bell.</p>}
 
         {answered.length > 0 && (
           <section aria-labelledby="answered-title" className="mt-10">
-            <h2 id="answered-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Answered offers</h2>
+            <h2 id="answered-title" className="type-h3 text-ink">Answered offers</h2>
             <ul className="glass-panel mt-4 divide-y divide-line-soft">
               {answered.map((request) => {
                 const offer = offerByRequest.get(request.id)!
-                return <li key={request.id} className="flex items-center justify-between gap-3 px-5 py-4"><div><p className="text-sm font-medium text-ink">{request.title}</p><p className="mt-1 text-xs text-quiet">{formatRange(request.start_date, request.end_date)} · {formatPrice(offer.price)}</p></div><span className={`text-xs font-medium capitalize ${offer.status === 'accepted' ? 'text-leaf' : 'text-quiet'}`}>{offer.status}</span></li>
+                return <li key={request.id} className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4"><div><p className="text-sm font-medium text-ink">{request.title}</p><p className="mt-1 text-xs text-quiet">{formatRange(request.start_date, request.end_date)} · {formatPrice(offer.price)}</p></div><span className={`text-xs font-medium capitalize ${offer.status === 'accepted' ? 'text-leaf' : 'text-quiet'}`}>{offer.status}</span></li>
               })}
             </ul>
           </section>

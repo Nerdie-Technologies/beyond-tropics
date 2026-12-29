@@ -23,7 +23,7 @@ export default function EarningsCharts({ months }: { months: MonthlyEarnings[] }
     <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
       <figure className="min-w-0">
         <figcaption className="text-sm font-medium text-ink">Earnings by month (RM)</figcaption>
-        <div className="mt-3 h-72">
+        <div className="mt-4 h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={months} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke="var(--bt-line-soft)" />
@@ -43,7 +43,7 @@ export default function EarningsCharts({ months }: { months: MonthlyEarnings[] }
 
       <figure className="min-w-0">
         <figcaption className="text-sm font-medium text-ink">Jobs done by month</figcaption>
-        <div className="mt-3 h-72">
+        <div className="mt-4 h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={months} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke="var(--bt-line-soft)" />
@@ -88,7 +88,7 @@ function JobsTooltip({ active, payload }: TooltipContentProps) {
 
 function TooltipBox({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-surface px-3 py-2 shadow-lg">
+    <div className="rounded-xl border border-line bg-surface px-4 py-2 shadow-lg">
       <p className="text-xs text-quiet">{title}</p>
       {children}
     </div>

@@ -73,17 +73,17 @@ export default async function AdminDashboardPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="page-shell py-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Administration</h1>
+          <h1 className="type-h1 text-ink">Administration</h1>
           <ProfilePhotoManager name={profile.full_name ?? user.email} avatarUrl={profile.avatar_url} avatarPath={profile.avatar_path} />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {metrics.map((metric) => (
-            <Link key={metric.label} href={metric.href} className="glass-panel lift group px-5 py-4 outline-none hover:border-leaf focus-visible:ring-2 focus-visible:ring-leaf">
+            <Link key={metric.label} href={metric.href} className="glass-panel lift group px-4 sm:px-6 py-4 outline-none hover:border-leaf focus-visible:ring-2 focus-visible:ring-leaf">
               <p className="flex items-center justify-between text-sm text-body/70">{metric.label}<ArrowRight className="h-4 w-4 text-faint group-hover:text-leaf" /></p>
               <p className="mt-2 text-3xl font-semibold text-ink">{metric.value}</p>
               {'detail' in metric && <p className="mt-1 text-xs text-quiet">{metric.detail}</p>}
@@ -91,12 +91,12 @@ export default async function AdminDashboardPage() {
           ))}
         </div>
 
-        <section className="mt-8 glass-panel px-5 py-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><p className="text-xs font-semibold uppercase text-clay">Platform activity</p><h2 className="mt-1 text-xl font-semibold text-ink">Bookings and paid volume</h2></div>
-            <p className="flex items-center gap-1.5 text-sm text-quiet"><TrendingUp className="h-4 w-4" /> Last six months</p>
+        <section className="mt-8 glass-panel px-4 sm:px-6 py-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div><p className="type-eyebrow text-clay">Platform activity</p><h2 className="type-h3 mt-1 text-ink">Bookings and paid volume</h2></div>
+            <p className="flex items-center gap-2 text-sm text-quiet"><TrendingUp className="h-4 w-4" /> Last six months</p>
           </div>
-          <div className="mt-6 grid h-44 grid-cols-6 items-end gap-3 border-b border-line">
+          <div className="mt-6 grid h-44 grid-cols-6 items-end gap-4 border-b border-line">
             {months.map((month) => (
               <div key={month.key} className="flex h-full flex-col items-center justify-end gap-2">
                 <span className="text-xs text-quiet">{month.bookings}</span>
@@ -105,13 +105,13 @@ export default async function AdminDashboardPage() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-faint">Paid volume: RM {Math.round(months.reduce((sum, month) => sum + month.paidRevenue, 0)).toLocaleString('en-MY')}</p>
+          <p className="mt-4 text-xs text-faint">Paid volume: RM {Math.round(months.reduce((sum, month) => sum + month.paidRevenue, 0)).toLocaleString('en-MY')}</p>
         </section>
 
         <section className="mt-8 glass-panel">
-          <div className="flex items-center justify-between border-b border-sand-line/60 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-sand-line/60 px-4 sm:px-6 py-4">
             <div>
-              <h2 className="font-semibold text-ink">Guide verification queue</h2>
+              <h2 className="type-h3 text-ink">Guide verification queue</h2>
               <p className="mt-1 text-sm text-body/60">Review licenses before guides can publish tours.</p>
             </div>
           </div>
@@ -121,13 +121,13 @@ export default async function AdminDashboardPage() {
               {pendingGuides.map((guide) => {
                 const guideProfile = guide.profile
                 return (
-                  <article key={guide.id} className="grid gap-4 px-5 py-5 lg:grid-cols-[1fr_180px]">
+                  <article key={guide.id} className="grid gap-4 px-4 sm:px-6 py-6 lg:grid-cols-[1fr_180px]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-medium text-ink">{guideProfile?.full_name ?? 'Unnamed guide'}</p>
                         <span className="rounded-full bg-warn px-2 py-1 text-xs font-medium text-amber">Pending</span>
                       </div>
-                      <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                      <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
                         <div><dt className="text-body/50">License</dt><dd>{guide.tg_license_number}</dd></div>
                         <div><dt className="text-body/50">Phone</dt><dd>{guideProfile?.phone ?? 'Not provided'}</dd></div>
                         <div><dt className="text-body/50">Languages</dt><dd>{guide.badge_languages.join(', ')}</dd></div>
@@ -137,12 +137,12 @@ export default async function AdminDashboardPage() {
 
                     <div className="flex items-start gap-2 lg:justify-end">
                       <form action={setGuideVerificationStatus.bind(null, guide.id, 'verified')}>
-                        <button type="submit" className="inline-flex h-9 items-center gap-1.5 border border-leaf bg-leaf-fill px-3 text-sm font-medium text-white hover:bg-leaf-hover rounded-full press">
+                        <button type="submit" className="inline-flex h-10 items-center gap-2 border border-leaf bg-leaf-fill px-4 text-sm font-medium text-white hover:bg-leaf-hover rounded-full press">
                           <Check className="h-4 w-4" /> Verify
                         </button>
                       </form>
                       <form action={setGuideVerificationStatus.bind(null, guide.id, 'rejected')}>
-                        <button type="submit" className="inline-flex h-9 items-center gap-1.5 border border-danger/40 px-3 text-sm font-medium text-danger hover:bg-danger/10 rounded-full press">
+                        <button type="submit" className="inline-flex h-10 items-center gap-2 border border-danger/40 px-4 text-sm font-medium text-danger hover:bg-danger/10 rounded-full press">
                           <X className="h-4 w-4" /> Reject
                         </button>
                       </form>
@@ -152,27 +152,29 @@ export default async function AdminDashboardPage() {
               })}
             </div>
           ) : (
-            <div className="px-5 py-12 text-center text-sm text-body/60">
+            <div className="px-4 sm:px-6 py-12 text-center text-sm text-body/60">
               No guides are waiting for verification.
             </div>
           )}
         </section>
 
-        <section className="mt-8 glass-panel">
-          <div className="border-b border-sand-line/60 px-5 py-4">
-            <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-leaf" /><h2 className="font-semibold text-ink">Tour guide accounts</h2></div>
+        <div className="mt-8 grid items-start gap-6 2xl:grid-cols-2">
+        <section className="glass-panel min-w-0">
+          <div className="border-b border-sand-line/60 px-4 sm:px-6 py-4">
+            <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-leaf" /><h2 className="type-h3 text-ink">Tour guide accounts</h2></div>
             <p className="mt-1 text-sm text-body/60">Review account health and suspend or ban guides.</p>
           </div>
-          {guideRows.length ? <div className="divide-y divide-sand-line/50">{guideRows.map((guide) => <article key={guide.id} className="flex flex-col justify-between gap-4 px-5 py-4 lg:flex-row lg:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-medium text-ink">{guide.profile?.full_name ?? 'Unnamed guide'}</p><StatusBadge status={guide.profile?.account_status ?? 'active'} /><span className="text-xs text-quiet">License {guide.tg_license_number}</span></div><p className="mt-1 text-sm text-quiet">{guide.badge_languages.join(', ')} · {guide.employment_type.replace('_', ' ')} · {guide.verification_status}</p></div><AccountControls userId={guide.id} status={guide.profile?.account_status ?? 'active'} /></article>)}</div> : <p className="px-5 py-10 text-center text-sm text-quiet">No guide accounts yet.</p>}
+          {guideRows.length ? <div className="divide-y divide-sand-line/50">{guideRows.map((guide) => <article key={guide.id} className="flex flex-col justify-between gap-4 px-4 sm:px-6 py-4 lg:flex-row lg:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-medium text-ink">{guide.profile?.full_name ?? 'Unnamed guide'}</p><StatusBadge status={guide.profile?.account_status ?? 'active'} /><span className="text-xs text-quiet">License {guide.tg_license_number}</span></div><p className="mt-1 text-sm text-quiet">{guide.badge_languages.join(', ')} · {guide.employment_type.replace('_', ' ')} · {guide.verification_status}</p></div><AccountControls userId={guide.id} status={guide.profile?.account_status ?? 'active'} /></article>)}</div> : <p className="px-4 sm:px-6 py-10 text-center text-sm text-quiet">No guide accounts yet.</p>}
         </section>
 
-        <section className="mt-8 glass-panel">
-          <div className="border-b border-sand-line/60 px-5 py-4">
-            <div className="flex items-center gap-2"><Building2 className="h-4 w-4 text-clay" /><h2 className="font-semibold text-ink">Agency applications and accounts</h2></div>
+        <section className="glass-panel min-w-0">
+          <div className="border-b border-sand-line/60 px-4 sm:px-6 py-4">
+            <div className="flex items-center gap-2"><Building2 className="h-4 w-4 text-clay" /><h2 className="type-h3 text-ink">Agency applications and accounts</h2></div>
             <p className="mt-1 text-sm text-body/60">Approve or reject new agencies, and manage account access.</p>
           </div>
-          {agencyRows.length ? <div className="divide-y divide-sand-line/50">{agencyRows.map((agency) => <article key={agency.id} className="flex flex-col justify-between gap-4 px-5 py-4 lg:flex-row lg:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-medium text-ink">{agency.agency_name}</p><StatusBadge status={agency.profile?.account_status ?? 'active'} /><span className={`text-xs font-medium ${agency.application_status === 'approved' ? 'text-leaf' : agency.application_status === 'rejected' ? 'text-danger' : 'text-amber'}`}>Application {agency.application_status}</span></div><p className="mt-1 text-sm text-quiet">{agency.registration_number || 'No registration number'} · Contact {agency.profile?.full_name ?? 'Not provided'}</p></div><div className="flex flex-wrap gap-2">{agency.application_status !== 'approved' && <form action={setAgencyApplicationStatus.bind(null, agency.id, 'approved')}><button type="submit" className="inline-flex h-9 items-center gap-1.5 bg-leaf-fill px-3 text-sm font-medium text-white hover:bg-leaf-hover rounded-full press"><UserCheck className="h-4 w-4" />Approve</button></form>}{agency.application_status !== 'rejected' && <form action={setAgencyApplicationStatus.bind(null, agency.id, 'rejected')}><button type="submit" className="inline-flex h-9 items-center gap-1.5 border border-danger px-3 text-sm font-medium text-danger hover:bg-bad rounded-full press"><X className="h-4 w-4" />Reject</button></form>}<AccountControls userId={agency.id} status={agency.profile?.account_status ?? 'active'} /></div></article>)}</div> : <p className="px-5 py-10 text-center text-sm text-quiet">No agency applications yet.</p>}
+          {agencyRows.length ? <div className="divide-y divide-sand-line/50">{agencyRows.map((agency) => <article key={agency.id} className="flex flex-col justify-between gap-4 px-4 sm:px-6 py-4 lg:flex-row lg:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-medium text-ink">{agency.agency_name}</p><StatusBadge status={agency.profile?.account_status ?? 'active'} /><span className={`text-xs font-medium ${agency.application_status === 'approved' ? 'text-leaf' : agency.application_status === 'rejected' ? 'text-danger' : 'text-amber'}`}>Application {agency.application_status}</span></div><p className="mt-1 text-sm text-quiet">{agency.registration_number || 'No registration number'} · Contact {agency.profile?.full_name ?? 'Not provided'}</p></div><div className="flex flex-wrap gap-2">{agency.application_status !== 'approved' && <form action={setAgencyApplicationStatus.bind(null, agency.id, 'approved')}><button type="submit" className="inline-flex h-10 items-center gap-2 bg-leaf-fill px-4 text-sm font-medium text-white hover:bg-leaf-hover rounded-full press"><UserCheck className="h-4 w-4" />Approve</button></form>}{agency.application_status !== 'rejected' && <form action={setAgencyApplicationStatus.bind(null, agency.id, 'rejected')}><button type="submit" className="inline-flex h-10 items-center gap-2 border border-danger px-4 text-sm font-medium text-danger hover:bg-bad rounded-full press"><X className="h-4 w-4" />Reject</button></form>}<AccountControls userId={agency.id} status={agency.profile?.account_status ?? 'active'} /></div></article>)}</div> : <p className="px-4 sm:px-6 py-10 text-center text-sm text-quiet">No agency applications yet.</p>}
         </section>
+        </div>
       </main>
     </div>
   )

@@ -9,8 +9,8 @@ export async function PayoutSettings() {
   const { data: qr } = payout?.qr_path ? await supabase.storage.from('payment-qr').createSignedUrl(payout.qr_path, 3600) : { data: null }
 
   return (
-    <section id="payout" aria-labelledby="payout-title" className="glass-panel mt-8 scroll-mt-24 p-6">
-      <h2 id="payout-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Getting paid</h2>
+    <section id="payout" aria-labelledby="payout-title" className="glass-panel min-w-0 scroll-mt-24 only:col-span-full p-6">
+      <h2 id="payout-title" className="type-h3 text-ink">Getting paid</h2>
       <p className="mt-1 text-sm text-quiet">Guests pay you directly by DuitNow. They only see these details after you ask them for a payment.</p>
       {approval === 'approved'
         ? <PayoutForm key={`${payout?.qr_path}${payout?.account_name}`} initial={payout ? { accountName: payout.account_name, duitnowId: payout.duitnow_id, qrPath: payout.qr_path, qrUrl: qr?.signedUrl ?? null } : null} />

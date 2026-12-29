@@ -17,11 +17,11 @@ type SearchParams = Promise<{
 
 export default function ExplorerDiscoveryPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="min-h-screen bg-sand text-body">
+    <div className="min-h-screen text-body">
       <SiteHeader />
 
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>
+      <div className="page-shell py-10">
+        <h1 className="type-h1 text-ink">
           Explore tours in Malaysia
         </h1>
         <Suspense fallback={<TourResultsSkeleton />}>
@@ -36,7 +36,7 @@ export default function ExplorerDiscoveryPage({ searchParams }: { searchParams: 
 
 function TourResultsSkeleton() {
   return (
-    <div role="status" aria-label="Loading tours" className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div role="status" aria-label="Loading tours" className="mt-8 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[20rem_minmax(0,1fr)]">
       <div className="skeleton hidden h-[34rem] lg:block" />
       <div className="skeleton h-[34rem]" />
     </div>
@@ -64,11 +64,11 @@ async function TourResults({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <p className="mt-2 text-sm text-body/70">
+      <p className="type-lead mt-2 text-soft">
         {packages.length} {packages.length === 1 ? 'tour' : 'tours'} match your filters
       </p>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[20rem_minmax(0,1fr)]">
         <PackageFilters
           locations={locations}
           current={{

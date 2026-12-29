@@ -61,7 +61,7 @@ export function TourGuideForm({ email }: { email: string }) {
             </div>
           </div>
 
-          <fieldset className="space-y-3">
+          <fieldset className="space-y-4">
             <legend className="text-sm font-medium">Badge languages</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {BADGE_LANGUAGES.map((lang) => (
@@ -74,7 +74,7 @@ export function TourGuideForm({ email }: { email: string }) {
             <FieldError messages={state.fieldErrors?.badgeLanguages} />
           </fieldset>
 
-          <fieldset className="space-y-3">
+          <fieldset className="space-y-4">
             <legend className="text-sm font-medium">Employment type</legend>
             <RadioGroup name="employmentType" className="flex gap-6" required>
               <label className="flex items-center gap-2 text-sm font-normal">
@@ -87,7 +87,7 @@ export function TourGuideForm({ email }: { email: string }) {
             <FieldError messages={state.fieldErrors?.employmentType} />
           </fieldset>
 
-          <fieldset className="space-y-3">
+          <fieldset className="space-y-4">
             <legend className="text-sm font-medium">Target markets</legend>
             <div className="flex flex-wrap gap-4">
               {TARGET_MARKETS.map((market) => (

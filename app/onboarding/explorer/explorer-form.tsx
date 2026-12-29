@@ -62,7 +62,7 @@ export function ExplorerForm({ email }: { email: string }) {
             </div>
           </div>
 
-          <fieldset className="space-y-3">
+          <fieldset className="space-y-4">
             <legend className="text-sm font-medium">Travel style</legend>
             <RadioGroup name="travelStyle" className="flex flex-wrap gap-6" required>
               {TRAVEL_STYLES.map((style) => (
@@ -83,7 +83,7 @@ export function ExplorerForm({ email }: { email: string }) {
 
             <div className="space-y-2">
               <Label htmlFor="groupType">Travelling as</Label>
-              <select id="groupType" name="groupType" defaultValue="individual" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <select id="groupType" name="groupType" defaultValue="individual" className="h-10 w-full rounded-md border border-input bg-background px-4 text-sm">
                 <option value="individual">Individual</option>
                 <option value="group">Group</option>
               </select>

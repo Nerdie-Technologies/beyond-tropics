@@ -28,9 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function BusinessPage({ params }: Props) {
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <SiteHeader />
-      <main className="mx-auto min-h-[60vh] max-w-5xl px-4 py-8 sm:px-6">
+      <main className="page-shell min-h-[60vh] py-8">
         <Link href="/directory" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Local businesses</Link>
         <Suspense fallback={<div className="skeleton mt-6 h-[32rem]" />}><Business params={params} /></Suspense>
       </main>
@@ -70,7 +70,7 @@ async function Business({ params }: Props) {
         )}
         <div className="min-w-0 flex-1">
           {business.category && <Link href={`/directory?category=${business.category.slug}`} className="text-xs font-semibold uppercase text-clay hover:underline">{business.category.name}</Link>}
-          <h1 className="mt-1 text-3xl font-semibold text-ink sm:text-4xl" style={{ fontFamily: 'var(--font-fraunces)' }}>{business.name}</h1>
+          <h1 className="type-h1 mt-1 text-ink">{business.name}</h1>
           {business.tagline && <p className="mt-2 text-lg text-soft">{business.tagline}</p>}
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-soft">
             <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-clay" />{place}</span>
@@ -114,7 +114,7 @@ async function Business({ params }: Props) {
       {more.length > 0 && business.category && (
         <section aria-labelledby="more-title" className="mt-12 border-t border-line pt-8">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="more-title" className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>More {business.category.name.toLowerCase()}</h2>
+            <h2 id="more-title" className="type-h2 text-ink">More {business.category.name.toLowerCase()}</h2>
             <Link href={`/directory?category=${business.category.slug}`} className="text-sm font-medium text-leaf hover:underline">See all</Link>
           </div>
           <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{more.map((item) => <BusinessCard key={item.id} business={item} />)}</div>

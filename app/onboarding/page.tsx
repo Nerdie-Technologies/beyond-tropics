@@ -19,7 +19,7 @@ export default async function OnboardingPage() {
   // No role chosen yet — show the role selector.
   if (!profile?.role) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
+      <div className="page-shell flex min-h-svh flex-col justify-center py-12">
         <RoleSelector />
       </div>
     )
