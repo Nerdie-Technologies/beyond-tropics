@@ -8,23 +8,32 @@ const EXPLORE = PUBLIC_NAV_LINKS[0]
 
 /** How a signed-in host is described wherever visitors are invited to join. */
 async function getHostLink(): Promise<NavLink | null> {
-  const [profile, approval] = await Promise.all([getViewerProfile(), getHostApproval()])
-  const href = ACCOUNT_PAGES[profile?.role ?? '']?.profile?.href
-  if (!href) return null
-  if (profile?.role === 'tour_guide') return { href, label: approval === 'approved' ? 'I am a verified tour guide' : 'Guide verification pending' }
-  if (profile?.role === 'agency') return { href, label: approval === 'approved' ? 'I am an approved agency' : 'Agency approval pending' }
+  const [viewer, profile, approval] = await Promise.all([getViewer(), getViewerProfile(), getHostApproval()])
+  const ownPage = ACCOUNT_PAGES[profile?.role ?? '']?.profile?.href
+  if (!viewer || !ownPage) return null
+  const approved = approval === 'approved'
+  if (profile?.role === 'tour_guide') return approved ? { href: `/guides/${viewer.id}`, label: 'I am a verified tour guide' } : { href: ownPage, label: 'Guide verification pending' }
+  if (profile?.role === 'agency') return approved ? { href: `/agencies/${viewer.id}`, label: 'I am an approved agency' } : { href: ownPage, label: 'Agency approval pending' }
   return null
 }
 
-/** The public links, without invitations to join for people who already have. */
-export async function getSiteLinks(): Promise<NavLink[]> {
+/**
+ * Every menu on the platform, in order:
+ * Explore tours, the role's own item, Dashboard, Messages, Profile.
+ */
+export async function getMenuLinks(): Promise<NavLink[]> {
   if (!(await getViewer())) return PUBLIC_NAV_LINKS
-  const host = await getHostLink()
-  return host ? [EXPLORE, host] : [EXPLORE]
-}
-
-export async function SiteNavLinks() {
-  return (await getSiteLinks()).map((link) => <Link key={link.label} href={link.href} className="hover:text-leaf">{link.label}</Link>)
+  const [profile, host] = await Promise.all([getViewerProfile(), getHostLink()])
+  const pages = ACCOUNT_PAGES[profile?.role ?? '']
+  if (!pages) return [EXPLORE, { href: '/onboarding', label: 'Finish signing up' }]
+  const roleItem = profile?.role === 'explorer' ? { href: '/dashboard/explorer#guides', label: 'Recommend a guide' } : host
+  return [
+    EXPLORE,
+    ...(roleItem ? [roleItem] : []),
+    { href: pages.dashboard.href, label: 'Dashboard' },
+    { href: '/messages', label: 'Messages' },
+    ...(pages.profile ? [{ href: pages.profile.href, label: 'Profile' }] : []),
+  ]
 }
 
 /** The homepage invitation to host tours. */

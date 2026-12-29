@@ -25,7 +25,7 @@ export default async function ExplorerProfilePage() {
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role="explorer" links={[{ href: '/dashboard/explorer', label: 'Dashboard' }, { href: '/packages', label: 'Explore tours' }, { href: '/messages', label: 'Messages' }]} />
+      <AppHeader />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
         <section className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-center">

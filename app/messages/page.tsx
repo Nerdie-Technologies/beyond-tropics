@@ -3,18 +3,14 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { ArrowRight, MessageCircle } from 'lucide-react'
-import { dashboardHref } from '@/lib/account'
-import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
+import { getSupabase, getViewer } from '@/lib/supabase/session'
 
 export default async function MessagesInboxPage() {
   await connection()
   const [supabase, user] = await Promise.all([getSupabase(), getViewer()])
   if (!user) redirect('/auth/login?next=%2Fmessages')
 
-  const [viewerProfile, { data: participantRows }] = await Promise.all([
-    getViewerProfile(),
-    supabase.from('conversation_participants').select('conversation_id').eq('user_id', user.id),
-  ])
+  const { data: participantRows } = await supabase.from('conversation_participants').select('conversation_id').eq('user_id', user.id)
   const conversationIds = [...new Set((participantRows ?? []).map((row) => row.conversation_id))]
   const [{ data: conversations }, { data: participants }, { data: messages }] = await Promise.all([
     supabase.from('conversations').select('id, booking_id, title, created_at').in('id', conversationIds).order('created_at', { ascending: false }),
@@ -42,7 +38,7 @@ export default async function MessagesInboxPage() {
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role={viewerProfile?.role} width="md" links={[{ href: dashboardHref(viewerProfile?.role), label: 'Dashboard' }, { href: '/packages', label: 'Explore tours' }]} />
+      <AppHeader />
       <main className="mx-auto max-w-5xl px-4 py-9 sm:px-6">
         <p className="text-xs font-semibold uppercase text-clay">Your conversations</p>
         <h1 className="mt-1 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Messages</h1>

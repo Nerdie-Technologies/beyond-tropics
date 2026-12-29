@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/app-header'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
@@ -177,19 +178,22 @@ export default async function TourGuideDashboardPage() {
   })
 
   return (
-    <TourGuideDashboard
-      packages={packages}
-      bookings={bookings}
-      agencyRequests={agencyRequests}
-      reservedDates={[...new Set((reservedDatesResult.data ?? []).map((booking) => booking.booking_date))]}
-      reviews={reviews}
-      availability={availability}
-      today={today}
-      totalRevenue={totalRevenue}
-      totalGuests={totalGuests}
-      pastJobs={pastJobs}
-      monthlyEarnings={monthlyEarnings}
-      localToday={localToday}
-    />
+    <>
+      <AppHeader />
+      <TourGuideDashboard
+        packages={packages}
+        bookings={bookings}
+        agencyRequests={agencyRequests}
+        reservedDates={[...new Set((reservedDatesResult.data ?? []).map((booking) => booking.booking_date))]}
+        reviews={reviews}
+        availability={availability}
+        today={today}
+        totalRevenue={totalRevenue}
+        totalGuests={totalGuests}
+        pastJobs={pastJobs}
+        monthlyEarnings={monthlyEarnings}
+        localToday={localToday}
+      />
+    </>
   )
 }

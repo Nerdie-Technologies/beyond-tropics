@@ -1,6 +1,5 @@
 'use client'
 
-import { AppHeader } from '@/components/app-header'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useActionState } from 'react'
 import {
@@ -129,8 +128,6 @@ export function TourGuideDashboard({
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role="tour_guide" label="Guide workspace" links={[{ href: '/packages', label: 'Marketplace' }, { href: '/messages', label: 'Messages' }, { href: '/dashboard/tour-guide/profile', label: 'Profile' }]} />
-
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
         <section aria-label="Availability calendar" className="mb-8 glass-panel">
           <div className="border-b border-line-soft px-5 py-4">
@@ -189,48 +186,12 @@ export function TourGuideDashboard({
           </div>
         </section>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <MetricCard
-            label="Packages"
-            value={packages.length}
-            detail={`${activePackages} published`}
-          />
-          <MetricCard
-            label="Upcoming bookings"
-            value={upcomingBookings.length}
-            detail={upcomingBookings[0] ? `Next ${shortDate.format(new Date(`${upcomingBookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'}
-          />
-          <MetricCard
-            label="Available dates"
-            value={availableDays}
-            detail="Marked on calendar"
-          />
-          <MetricCard
-            label="Total revenue"
-            value={`RM ${money.format(totalRevenue)}`}
-            detail="From upcoming bookings"
-          />
-          <MetricCard
-            label="Total guests"
-            value={totalGuests}
-            detail="Across upcoming bookings"
-          />
-          <MetricCard
-            label="Guest reviews"
-            value={reviews.length}
-            detail="Recent feedback"
-          />
-        </div>
-
-        <EarningsAnalytics months={monthlyEarnings} />
-        <PastJobs jobs={pastJobs} today={localToday} />
-
         <section aria-labelledby="bookings-title" className="mt-8 glass-panel">
           <div className="border-b border-line-soft px-5 py-4">
             <div className="flex items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase text-quiet">Coming up</p>
-                <h2 id="bookings-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Bookings</h2>
+                <h2 id="bookings-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Upcoming bookings</h2>
               </div>
               <span className="text-sm text-quiet">{upcomingBookings.length} upcoming</span>
             </div>
@@ -346,6 +307,46 @@ export function TourGuideDashboard({
           >
             {packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />)}
           </PackageCarousel>
+        </section>
+
+        <section aria-labelledby="analytics-heading" className="mt-12">
+          <h2 id="analytics-heading" className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Analytics</h2>
+          <div className="mt-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <MetricCard
+                label="Packages"
+                value={packages.length}
+                detail={`${activePackages} published`}
+              />
+              <MetricCard
+                label="Upcoming bookings"
+                value={upcomingBookings.length}
+                detail={upcomingBookings[0] ? `Next ${shortDate.format(new Date(`${upcomingBookings[0].booking_date}T12:00:00`))}` : 'No upcoming dates'}
+              />
+              <MetricCard
+                label="Available dates"
+                value={availableDays}
+                detail="Marked on calendar"
+              />
+              <MetricCard
+                label="Total revenue"
+                value={`RM ${money.format(totalRevenue)}`}
+                detail="From upcoming bookings"
+              />
+              <MetricCard
+                label="Total guests"
+                value={totalGuests}
+                detail="Across upcoming bookings"
+              />
+              <MetricCard
+                label="Guest reviews"
+                value={reviews.length}
+                detail="Recent feedback"
+              />
+            </div>
+          </div>
+          <EarningsAnalytics months={monthlyEarnings} />
+          <PastJobs jobs={pastJobs} today={localToday} />
         </section>
       </main>
 

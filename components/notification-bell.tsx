@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Bell, CalendarCheck, Handshake, MessageCircle, type LucideIcon } from 'lucide-react'
-import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { iconButtonClass, type HeaderTone } from '@/components/icon-button'
 import type { NotificationCategory } from '@/lib/notifications'
@@ -57,24 +56,20 @@ export function NotificationBell({ tone }: { tone: HeaderTone }) {
         className={iconButtonClass(tone)}
       >
         <Bell className="h-5 w-5" />
-        <AnimatePresence>
           {unread > 0 && (
-            <m.span key="badge" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral-fill px-1 text-[10px] font-semibold leading-none text-white">
+            <m.span key="badge" initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral-fill px-1 text-[10px] font-semibold leading-none text-white">
               {unread > 9 ? '9+' : unread}
             </m.span>
           )}
-        </AnimatePresence>
       </button>
 
-      <AnimatePresence>
         {open && (
           <m.section
             key="panel"
             aria-label="Notifications"
             initial={{ opacity: 0, scale: 0.94, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.12 } }}
-            className="absolute -right-12 top-12 z-50 w-[min(92vw,22rem)] origin-top-right overflow-hidden rounded-3xl border border-line bg-surface text-body shadow-2xl md:right-0"
+            className="absolute -right-12 top-12 z-50 w-[min(92vw,22rem)] origin-top-right overflow-hidden rounded-3xl border border-line bg-surface text-body shadow-2xl lg:right-0"
           >
             <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
               <h2 className="font-semibold text-ink">Notifications</h2>
@@ -106,7 +101,6 @@ export function NotificationBell({ tone }: { tone: HeaderTone }) {
             )}
           </m.section>
         )}
-      </AnimatePresence>
     </div>
   )
 }

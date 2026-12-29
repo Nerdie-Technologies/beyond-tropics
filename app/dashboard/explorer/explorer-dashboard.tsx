@@ -1,6 +1,5 @@
 'use client'
 
-import { AppHeader } from '@/components/app-header'
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { ArrowRight, Compass, MapPin, Pencil, Users } from 'lucide-react'
@@ -34,8 +33,6 @@ type ExplorerProfile = {
 export function ExplorerDashboard({ profile, packages, guides }: { profile: ExplorerProfile; packages: PackageListing[]; guides: GuideSummary[] }) {
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role="explorer" links={[{ href: '/packages', label: 'Explore tours' }, { href: '#guides', label: 'Recommend a guide' }, { href: '/messages', label: 'Messages' }, { href: '/dashboard/explorer/profile', label: 'Profile' }]} />
-
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-11">
         <section className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-center">
           <ProfilePhotoManager name={profile.name} avatarUrl={profile.avatarUrl} avatarPath={profile.avatarPath} />

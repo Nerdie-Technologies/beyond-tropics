@@ -17,11 +17,6 @@ export const ACCOUNT_PAGES: Record<string, { dashboard: NavLink; profile?: NavLi
   admin: { dashboard: { href: '/admin', label: 'Administration' } },
 }
 
-/** Accounts that have not picked a role yet still go through onboarding. */
-export function dashboardHref(role: string | null | undefined) {
-  return ACCOUNT_PAGES[role ?? '']?.dashboard.href ?? '/onboarding'
-}
-
 /** The first page after signing in. */
 export function landingHref(role: string) {
   const pages = ACCOUNT_PAGES[role]

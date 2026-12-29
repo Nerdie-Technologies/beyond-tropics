@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/app-header'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { malaysiaToday } from '@/lib/guide-analytics'
@@ -109,20 +110,23 @@ export default async function AgencyDashboardPage() {
   const pendingRequests = requests.filter((request) => request.status === 'pending').length
 
   return (
-    <AgencyDashboard
-      agency={{
-        id: user.id,
-        name: agency.agency_name,
-        applicationStatus: agency.application_status,
-      }}
-      packages={packages}
-      guides={guideOptions}
-      requests={requests}
-      guestRequests={guestRequests}
-      today={today}
-      reviews={reviewsResult.data ?? []}
-      publishedPackages={publishedPackages}
-      pendingRequests={pendingRequests}
-    />
+    <>
+      <AppHeader />
+      <AgencyDashboard
+        agency={{
+          id: user.id,
+          name: agency.agency_name,
+          applicationStatus: agency.application_status,
+        }}
+        packages={packages}
+        guides={guideOptions}
+        requests={requests}
+        guestRequests={guestRequests}
+        today={today}
+        reviews={reviewsResult.data ?? []}
+        publishedPackages={publishedPackages}
+        pendingRequests={pendingRequests}
+      />
+    </>
   )
 }

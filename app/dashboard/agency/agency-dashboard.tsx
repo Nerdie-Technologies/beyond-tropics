@@ -1,6 +1,5 @@
 'use client'
 
-import { AppHeader } from '@/components/app-header'
 import { useActionState } from 'react'
 import { useState } from 'react'
 import Link from 'next/link'
@@ -87,70 +86,61 @@ export function AgencyDashboard({
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader
-        role="agency"
-        label={agency.applicationStatus === 'approved' ? 'Agency workspace' : `Application ${agency.applicationStatus}`}
-        links={[
-          ...(agency.applicationStatus === 'approved' ? [{ href: `/agencies/${agency.id}`, label: 'Public profile' }] : []),
-          { href: '/messages', label: 'Messages' },
-          { href: '/dashboard/agency/profile', label: 'Profile' },
-        ]}
-      />
-
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
         <AgencyCalendar entries={calendarEntries} today={today} />
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MetricCard label="Packages" value={packages.length} detail={`${publishedPackages} published`} />
-          <MetricCard label="Guide requests" value={requests.length} detail={`${pendingRequests} waiting for a response`} />
-          <MetricCard label="Guide network" value={guides.length} detail="Verified guides" />
-          <MetricCard label="Reviews" value={reviews.length} detail="Recent guest feedback" />
-        </div>
-
         <GuestRequests guestRequests={guestRequests} guides={guides} requests={requests} canBook={agency.applicationStatus === 'approved'} today={today} />
 
-        <div className="grid gap-10 pt-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-          <section aria-labelledby="agency-packages-title" className="min-w-0 self-start glass-panel">
-            <div className="border-b border-line-soft px-5 py-4">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                <div><p className="text-xs font-semibold uppercase text-clay">Agency listings</p><h2 id="agency-packages-title" className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour packages</h2></div>
-                <CreatePackageForm />
-              </div>
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <section aria-labelledby="guide-network-title" className="glass-panel min-w-0 self-start px-5 py-4">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div><p className="text-xs font-semibold uppercase text-quiet">Local partners</p><h2 id="guide-network-title" className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Book a tour guide</h2></div>
+              <label className="sr-only" htmlFor="guide-search">Search guides</label>
+              <input id="guide-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or language" className="h-9 w-full max-w-56 border border-line bg-surface px-3 text-sm focus:border-leaf focus:outline-none rounded-xl" />
             </div>
-            <PackageCarousel
-              showAllLink="/packages"
-              emptyState={<div className="px-5 py-8 text-center"><MapPin className="mx-auto h-6 w-6 text-faint" /><p className="mt-3 font-medium text-ink">No packages listed yet</p><p className="mt-1 text-sm text-quiet">Create an experience for your travelers.</p></div>}
-            >
-              {packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />)}
-            </PackageCarousel>
+            {guides.length ? (
+              <div className="divide-y divide-line-soft border-t border-line-soft">
+                {(showAllGuides ? visibleGuides : visibleGuides.slice(0, 10)).map((guide) => <GuideCard key={guide.id} guide={guide} canBook={agency.applicationStatus === 'approved'} />)}
+                {!visibleGuides.length && <p className="py-8 text-sm text-quiet">No guides match your search.</p>}
+                {visibleGuides.length > 10 && <button type="button" onClick={() => setShowAllGuides(!showAllGuides)} className="w-full py-3 text-sm font-medium text-leaf hover:underline">{showAllGuides ? 'Show fewer' : `Show all ${visibleGuides.length} guides`}</button>}
+              </div>
+            ) : <p className="border-t border-line-soft py-8 text-sm text-quiet">No verified guides are available yet.</p>}
           </section>
 
-          <div className="space-y-10">
-            <section aria-labelledby="guide-network-title">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                <div><p className="text-xs font-semibold uppercase text-quiet">Local partners</p><h2 id="guide-network-title" className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Book a tour guide</h2></div>
-                <label className="sr-only" htmlFor="guide-search">Search guides</label>
-                <input id="guide-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or language" className="h-9 w-full max-w-56 border border-line bg-surface px-3 text-sm focus:border-leaf focus:outline-none rounded-xl" />
-              </div>
-              {guides.length ? (
-                <div className="divide-y divide-line border-y border-line">
-                  {(showAllGuides ? visibleGuides : visibleGuides.slice(0, 10)).map((guide) => <GuideCard key={guide.id} guide={guide} canBook={agency.applicationStatus === 'approved'} />)}
-                  {!visibleGuides.length && <p className="py-8 text-sm text-quiet">No guides match your search.</p>}
-                  {visibleGuides.length > 10 && <button type="button" onClick={() => setShowAllGuides(!showAllGuides)} className="w-full py-3 text-sm font-medium text-leaf hover:underline">{showAllGuides ? 'Show fewer' : `Show all ${visibleGuides.length} guides`}</button>}
-                </div>
-              ) : <p className="border-y border-line py-8 text-sm text-quiet">No verified guides are available yet.</p>}
-            </section>
-
-            <section aria-labelledby="requests-title">
-              <div className="mb-3"><p className="text-xs font-semibold uppercase text-quiet">Coordination</p><h2 id="requests-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2></div>
-              {requests.length ? <div className="divide-y divide-line border-y border-line">{requests.map((request) => <RequestRow key={request.id} request={request} />)}</div> : <p className="border-y border-line py-6 text-sm text-quiet">Requests you send will be tracked here.</p>}
-            </section>
-          </div>
+          <section aria-labelledby="requests-title" className="glass-panel min-w-0 self-start px-5 py-4">
+            <div className="mb-3"><p className="text-xs font-semibold uppercase text-quiet">Coordination</p><h2 id="requests-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Guide requests</h2></div>
+            {requests.length ? <div className="divide-y divide-line-soft border-t border-line-soft">{requests.map((request) => <RequestRow key={request.id} request={request} />)}</div> : <p className="border-t border-line-soft py-6 text-sm text-quiet">Requests you send will be tracked here.</p>}
+          </section>
         </div>
 
         <section aria-labelledby="agency-reviews-title" className="mt-10 border-t border-line pt-7">
           <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase text-clay">Guest feedback</p><h2 id="agency-reviews-title" className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Recent reviews</h2></div><span className="text-sm text-quiet">{reviews.length} recent</span></div>
           {reviews.length ? <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{reviews.map((review, index) => <article key={review.id} className="border-t-2 bg-surface px-4 py-4" style={{ borderColor: ['#2E7D5B', '#C46B50', '#637A92'][index % 3] }}><div className="flex justify-between gap-2"><span className="text-sm font-medium text-body">Guest review</span><span className="flex items-center gap-1 text-sm text-amber"><Star className="h-4 w-4 fill-coral text-coral" />{review.rating}/5</span></div><p className="mt-3 text-sm leading-5 text-soft">{review.comment || 'This guest left a rating without a written comment.'}</p><p className="mt-3 text-xs text-faint">{dateFormatter.format(new Date(review.created_at))}</p></article>)}</div> : <p className="mt-4 border-y border-line py-8 text-sm text-quiet">Guest reviews will appear here after completed tours.</p>}
+        </section>
+
+        <section aria-labelledby="agency-packages-title" className="glass-panel mt-8">
+          <div className="border-b border-line-soft px-5 py-4">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div><p className="text-xs font-semibold uppercase text-clay">Agency listings</p><h2 id="agency-packages-title" className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour packages</h2></div>
+              <CreatePackageForm />
+            </div>
+          </div>
+          <PackageCarousel
+            showAllLink="/packages"
+            emptyState={<div className="px-5 py-8 text-center"><MapPin className="mx-auto h-6 w-6 text-faint" /><p className="mt-3 font-medium text-ink">No packages listed yet</p><p className="mt-1 text-sm text-quiet">Create an experience for your travelers.</p></div>}
+          >
+            {packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />)}
+          </PackageCarousel>
+        </section>
+
+        <section aria-labelledby="analytics-heading" className="mt-12">
+          <h2 id="analytics-heading" className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Analytics</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricCard label="Packages" value={packages.length} detail={`${publishedPackages} published`} />
+            <MetricCard label="Guide requests" value={requests.length} detail={`${pendingRequests} waiting for a response`} />
+            <MetricCard label="Guide network" value={guides.length} detail="Verified guides" />
+            <MetricCard label="Reviews" value={reviews.length} detail="Recent guest feedback" />
+          </div>
         </section>
       </main>
     </div>

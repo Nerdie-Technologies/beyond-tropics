@@ -48,7 +48,7 @@ export default async function PublicAgencyProfilePage({ params }: { params: Prom
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader signedIn={Boolean(user)} role={userProfile?.role} links={[{ href: '/packages', label: 'Explore tours' }]} />
+      <AppHeader />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
         <Link href="/packages" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> Back to tours</Link>

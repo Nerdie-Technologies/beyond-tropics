@@ -28,7 +28,7 @@ export default async function AgencyProfilePage() {
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role="agency" links={[{ href: '/dashboard/agency', label: 'Dashboard' }, { href: '/messages', label: 'Messages' }]} />
+      <AppHeader />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
         <section className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-center">
@@ -51,21 +51,6 @@ export default async function AgencyProfilePage() {
             <p className="mt-2 text-sm leading-6 text-soft">{agency.company_bio}</p>
           </section>
         )}
-
-        <section className="mt-8 grid grid-cols-2 divide-x divide-line border-b border-line py-5 sm:grid-cols-4">
-          <div className="px-4 first:pl-0 last:pr-0 sm:px-5">
-            <p className="text-xs text-quiet">Agency name</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{agency.agency_name}</p>
-          </div>
-          <div className="px-4 first:pl-0 last:pr-0 sm:px-5">
-            <p className="text-xs text-quiet">Registration</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{agency.registration_number || 'Not added'}</p>
-          </div>
-          <div className="px-4 first:pl-0 last:pr-0 sm:px-5">
-            <p className="text-xs text-quiet">Application</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{agency.application_status}</p>
-          </div>
-        </section>
 
         <div className="mt-8 flex justify-end gap-3">
           <Link href="/dashboard/agency" className="inline-flex h-10 items-center gap-2 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover rounded-full press">

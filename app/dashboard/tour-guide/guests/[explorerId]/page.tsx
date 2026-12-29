@@ -45,7 +45,7 @@ export default async function GuestProfilePage({ params }: { params: Promise<{ e
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role="tour_guide" links={[{ href: '/dashboard/tour-guide', label: 'Dashboard' }, { href: '/messages', label: 'Messages' }]} />
+      <AppHeader />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
         <section className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-center">

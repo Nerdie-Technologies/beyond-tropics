@@ -31,6 +31,21 @@ export function Modal({ open, onClose, eyebrow, title, children, footer, classNa
     if (open && !dialog.open) dialog.showModal()
   }, [open])
 
+  // Leaving the page hides it without unmounting, so close here or the popup
+  // would still be open on return.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+  useEffect(() => {
+    const dialog = dialogRef.current
+    return () => {
+      if (!dialog?.open) return
+      dialog.close()
+      onCloseRef.current()
+    }
+  }, [])
+
   return (
     <dialog
       ref={dialogRef}

@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/app-header'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
@@ -40,27 +41,30 @@ export default async function ExplorerDashboardPage() {
     .sort((a, b) => Number(b.bookedWith) - Number(a.bookedWith))
 
   return (
-    <ExplorerDashboard
-      guides={guides}
-      profile={{
-        name: profile.full_name ?? '',
-        phone: profile.phone ?? '',
-        avatarUrl: profile.avatar_url,
-        avatarPath: profile.avatar_path,
-        ...explorer,
-        destinations: explorer.search_destinations.join(', '),
-        age: explorer.age ?? 0,
-        country: explorer.country ?? '',
-        travelStyle: explorer.travel_style ?? 'solo',
-        visitDate: explorer.planned_visit_date ?? '',
-        ageRange: explorer.group_age_range ?? '',
-        groupType: explorer.group_type,
-        dietary: explorer.dietary_requirements ?? '',
-        specialRequirements: explorer.special_requirements ?? '',
-        budget: explorer.budget_per_person_rmy,
-        numPax: explorer.num_pax,
-      }}
-      packages={packages}
-    />
+    <>
+      <AppHeader />
+      <ExplorerDashboard
+        guides={guides}
+        profile={{
+          name: profile.full_name ?? '',
+          phone: profile.phone ?? '',
+          avatarUrl: profile.avatar_url,
+          avatarPath: profile.avatar_path,
+          ...explorer,
+          destinations: explorer.search_destinations.join(', '),
+          age: explorer.age ?? 0,
+          country: explorer.country ?? '',
+          travelStyle: explorer.travel_style ?? 'solo',
+          visitDate: explorer.planned_visit_date ?? '',
+          ageRange: explorer.group_age_range ?? '',
+          groupType: explorer.group_type,
+          dietary: explorer.dietary_requirements ?? '',
+          specialRequirements: explorer.special_requirements ?? '',
+          budget: explorer.budget_per_person_rmy,
+          numPax: explorer.num_pax,
+        }}
+        packages={packages}
+      />
+    </>
   )
 }

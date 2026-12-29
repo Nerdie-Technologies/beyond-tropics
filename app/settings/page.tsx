@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation'
 import { AppHeader } from '@/components/app-header'
-import { dashboardHref } from '@/lib/account'
 import { getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { AppearanceSettings } from './appearance-settings'
 import { NotificationSettings } from './notification-settings'
@@ -15,7 +14,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <AppHeader role={role} width="sm" links={[{ href: dashboardHref(role), label: 'Dashboard' }, { href: '/messages', label: 'Messages' }]} />
+      <AppHeader />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-10">
         <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Settings</h1>
         <p className="mt-2 text-sm text-quiet">Signed in as {viewer.email}</p>

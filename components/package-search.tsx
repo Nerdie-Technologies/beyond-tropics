@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { MapPin, Search } from 'lucide-react'
-import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 
 type SearchResult = { id: string; title: string; location: string; cover_image_url: string | null; base_price_rmy: number }
@@ -63,9 +62,8 @@ export function PackageSearch() {
           placeholder="Search a destination or activity"
           className="w-full rounded-full border-0 bg-surface py-2.5 pl-10 pr-4 text-body placeholder:text-body/50 focus:outline-none focus:ring-2 focus:ring-coral"
         />
-        <AnimatePresence>
         {showResults && (
-          <m.div key="results" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} id="package-search-results" role="listbox" className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden glass-panel text-body shadow-xl">
+          <m.div key="results" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} id="package-search-results" role="listbox" className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden glass-panel text-body shadow-xl">
             {loading ? <p className="px-4 py-3 text-sm text-quiet">Searching tours…</p> : results.length ? results.map((item) => (
               <Link
                 key={item.id}
@@ -81,7 +79,6 @@ export function PackageSearch() {
             )) : <p className="px-4 py-3 text-sm text-quiet">No matching tours yet.</p>}
           </m.div>
         )}
-        </AnimatePresence>
       </div>
       <button type="submit" className="shrink-0 press rounded-full bg-coral-fill px-6 py-2.5 font-medium text-white hover:bg-coral-hover">Search tours</button>
     </form>
