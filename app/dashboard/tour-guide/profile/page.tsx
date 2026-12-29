@@ -8,6 +8,7 @@ import { getGuideRecommendations } from '@/lib/supabase/queries'
 import { sortRates } from '@/lib/guide-rates'
 import { RateManager } from './rate-manager'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
+import { PayoutSettings } from '@/components/payout-settings'
 import Link from 'next/link'
 
 export default async function TourGuideProfilePage() {
@@ -75,6 +76,8 @@ export default async function TourGuideProfilePage() {
         )}
 
         <RateManager rates={sortRates(rates ?? [])} />
+
+        <PayoutSettings />
 
         <div className="mt-8 flex justify-end gap-3">
           <Link href="/dashboard/tour-guide" className="inline-flex h-10 items-center gap-2 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover rounded-full press">

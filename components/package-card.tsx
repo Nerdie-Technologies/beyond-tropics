@@ -24,8 +24,7 @@ function stopLabel(stop: PackageListing['itinerary_summary'][number]): string {
 }
 
 export function PackageCard({ pkg }: { pkg: PackageListing }) {
-  const tags = (pkg.itinerary_summary ?? [])
-    .map(stopLabel)
+  const tags = (pkg.kind === 'trail' ? [...new Set(pkg.trail_days.map((day) => day.village))] : (pkg.itinerary_summary ?? []).map(stopLabel))
     .filter(Boolean)
     .slice(0, 3)
 
@@ -65,6 +64,7 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
           </p>
         </div>
 
+        {pkg.muslim_friendly && <p className="text-xs font-medium text-leaf">Muslim-friendly: halal food and time to pray</p>}
         {tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {tags.map((tag) => (
@@ -81,7 +81,7 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
         <div className="mt-auto flex items-center justify-between pt-2">
           <div className="flex items-center gap-3 text-sm text-body/70">
             <span className="flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" /> {pkg.duration_hours}h
+              <Clock className="h-3.5 w-3.5" /> {pkg.kind === 'trail' ? `${pkg.trail_days.length} days` : `${pkg.duration_hours}h`}
             </span>
             {pkg.totalReviews > 0 && (
               <span className="flex items-center gap-1">
@@ -108,7 +108,7 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
           )
         )}
         <GlassButton asChild size="md" className="mt-1 w-full">
-          <Link href={`/bookings/new?packageId=${pkg.id}`}>Request booking</Link>
+          {pkg.kind === 'trail' ? <Link href={`/trails/${pkg.id}`}>See the trail</Link> : <Link href={`/bookings/new?packageId=${pkg.id}`}>Request booking</Link>}
         </GlassButton>
       </div>
     </GlassCard>

@@ -20,6 +20,8 @@ export function SiteFooter() {
           <p className="font-medium text-cream/90">For explorers</p>
           <ul className="mt-3 space-y-2 text-cream/70">
             <li><Link href="/packages" className="hover:text-cream">Explore tours</Link></li>
+            <li><Link href="/trails" className="hover:text-cream">Kampung trails</Link></li>
+            <li><Link href="/stories" className="hover:text-cream">Trip stories</Link></li>
             <Suspense><FooterAccountLinks column="explorers" /></Suspense>
           </ul>
         </div>

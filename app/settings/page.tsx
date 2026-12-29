@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import { AppHeader } from '@/components/app-header'
-import { getViewer, getViewerProfile } from '@/lib/supabase/session'
+import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { AppearanceSettings } from './appearance-settings'
+import { MuslimFriendlySetting } from './muslim-friendly-setting'
 import { NotificationSettings } from './notification-settings'
 import { PasswordForm } from './password-form'
 
@@ -11,6 +12,7 @@ export default async function SettingsPage() {
   const viewer = await getViewer()
   if (!viewer) redirect('/auth/login?next=%2Fsettings')
   const role = (await getViewerProfile())?.role ?? null
+  const { data: explorer } = role === 'explorer' ? await (await getSupabase()).from('explorers').select('muslim_friendly').eq('id', viewer.id).maybeSingle() : { data: null }
 
   return (
     <div className="min-h-screen bg-canvas text-body">
@@ -22,6 +24,7 @@ export default async function SettingsPage() {
         <Section id="appearance" title="Appearance" detail="Saved on this device.">
           <AppearanceSettings />
         </Section>
+        {explorer && <Section id="trips" title="Trips"><MuslimFriendlySetting initial={explorer.muslim_friendly} /></Section>}
         <Section id="notifications" title="Notifications" detail="Choose what appears under the bell. These follow your account.">
           <NotificationSettings initial={viewer.notificationPrefs} role={role} />
         </Section>

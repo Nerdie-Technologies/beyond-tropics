@@ -124,14 +124,14 @@ export function AgencyDashboard({
           <div className="border-b border-line-soft px-5 py-4">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div><p className="text-xs font-semibold uppercase text-clay">Agency listings</p><h2 id="agency-packages-title" className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Tour packages</h2></div>
-              <CreatePackageForm />
+              <div className="flex flex-wrap gap-2"><CreatePackageForm guides={guides} kind="tour" /><CreatePackageForm guides={guides} kind="trail" /></div>
             </div>
           </div>
           <PackageCarousel
             showAllLink="/packages"
             emptyState={<div className="px-5 py-8 text-center"><MapPin className="mx-auto h-6 w-6 text-faint" /><p className="mt-3 font-medium text-ink">No packages listed yet</p><p className="mt-1 text-sm text-quiet">Create an experience for your travelers.</p></div>}
           >
-            {packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} />)}
+            {packages.map((pkg) => <PackageManagerItem key={pkg.id} pkg={pkg} guides={guides} />)}
           </PackageCarousel>
         </section>
 
@@ -174,6 +174,7 @@ function GuestRequests({ guestRequests, guides, requests, canBook, today }: { gu
                 {contactedFor(request.id).map((contact) => <AssignedGuide key={contact.id} contact={contact} />)}
               </div>
               <div className="flex flex-wrap items-center gap-2">
+              <Link href={`/bookings/${request.id}`} aria-label={`Trip plan for ${request.packageTitle}`} className="press inline-flex h-9 items-center rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-inset">Trip plan</Link>
               <BookingStatusActions bookingId={request.id} status={request.status} date={request.date} today={today} />
               {request.date >= today && <button type="button" onClick={() => setSelected(request)} className="press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"><UserSearch className="h-4 w-4" /> Assign a guide</button>}
               </div>

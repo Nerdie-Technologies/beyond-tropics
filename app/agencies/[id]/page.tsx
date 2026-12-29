@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { ArrowLeft, Building2, ThumbsUp } from 'lucide-react'
+import { getHostStories } from '@/lib/supabase/stories'
+import { HostStories } from '@/components/story-card'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { getAgencyPackages } from '@/lib/supabase/queries'
 import { PackageCard } from '@/components/package-card'
@@ -91,6 +93,7 @@ export default async function PublicAgencyProfilePage({ params }: { params: Prom
           <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-clay">Explorer feedback</p><h2 className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Reviews</h2></div><span className="text-sm text-quiet">{reviews.length} recent</span></div>
           {reviews.length ? <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{reviews.map((review, index) => <article key={review.id} className="border-t-2 bg-surface px-4 py-4" style={{ borderColor: ['#2E7D5B', '#C46B50', '#637A92'][index % 3] }}><div className="flex items-center justify-between gap-3"><p className="text-sm font-medium text-body">Guest review</p><p className="text-sm font-semibold text-amber">{review.rating}/5</p></div><p className="mt-3 text-sm leading-5 text-soft">{review.comment || 'This guest left a rating without a written comment.'}</p><p className="mt-3 text-xs text-faint">{new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(review.created_at))}</p></article>)}</div> : <p className="mt-4 border-y border-line py-8 text-sm text-quiet">Reviews will appear after completed bookings.</p>}
         </section>
+        <HostStories stories={await getHostStories(id)} />
       </main>
     </div>
   )

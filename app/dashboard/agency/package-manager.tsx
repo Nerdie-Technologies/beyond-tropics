@@ -1,9 +1,11 @@
 'use client'
 
-import { useActionState, useState, type FormEvent, type ReactNode } from 'react'
+import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from 'react'
 import { Clock3, MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { GlassCard } from '@/components/liquid-glass'
 import { Modal } from '@/components/modal'
+import type { TrailDay } from '@/lib/trip-types'
+import { TrailDaysField } from './trail-days-field'
 import { createPackage, deletePackage, setPackageActive, updatePackage, type DashboardActionState } from '../package-actions'
 
 export type PackageItem = {
@@ -17,26 +19,45 @@ export type PackageItem = {
   itinerary: string[]
   cover_image_url: string | null
   is_active: boolean
+  kind: 'tour' | 'trail'
+  trail_days: TrailDay[]
+  muslim_friendly: boolean
   created_at: string
 }
+type Guide = { id: string; name: string }
 
 const initialActionState: DashboardActionState = {}
 const money = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 0 })
 
-export function CreatePackageForm() {
-  const [state, formAction, isPending] = useActionState(createPackage, initialActionState)
+/** Sends the form without clearing it, so a mistake does not cost the agency its typing. */
+function keepFields(action: (formData: FormData) => void) {
+  return (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    startTransition(() => action(formData))
+  }
+}
+
+export function CreatePackageForm({ guides, kind }: { guides: Guide[]; kind: PackageItem['kind'] }) {
+  const [created, setCreated] = useState(0)
+  const [state, formAction, isPending] = useActionState(async (previous: DashboardActionState, formData: FormData) => {
+    const result = await createPackage(previous, formData)
+    if (result.success) setCreated((count) => count + 1)
+    return result
+  }, initialActionState)
   const [open, setOpen] = useState(false)
+  const isTrail = kind === 'trail'
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="press inline-flex h-10 items-center gap-2 rounded-full bg-coral-fill px-4 text-sm font-medium text-white hover:bg-coral-hover">
-        <Plus className="h-4 w-4" /> Add package
+      <button type="button" onClick={() => setOpen(true)} className={`press inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium ${isTrail ? 'border border-line text-ink hover:bg-inset' : 'bg-coral-fill text-white hover:bg-coral-hover'}`}>
+        <Plus className="h-4 w-4" /> {isTrail ? 'Add kampung trail' : 'Add package'}
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} eyebrow="New tour package" title="Add the details guests compare">
-        <form action={formAction} className="space-y-4">
-          <PackageFields prefix="new" />
+      <Modal open={open} onClose={() => setOpen(false)} eyebrow={isTrail ? 'New kampung trail' : 'New tour package'} title={isTrail ? 'Plan a trip from village to village' : 'Add the details guests compare'}>
+        <form onSubmit={keepFields(formAction)} className="space-y-4">
+          <PackageFields key={created} prefix={`new-${kind}`} kind={kind} guides={guides} />
           <ActionMessage state={state} />
           <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
-            <button type="submit" disabled={isPending} className="press inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Creating…' : 'Create package'}</button>
+            <button type="submit" disabled={isPending} className="press inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Creating…' : isTrail ? 'Create trail' : 'Create package'}</button>
           </div>
         </form>
       </Modal>
@@ -44,7 +65,7 @@ export function CreatePackageForm() {
   )
 }
 
-export function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
+export function PackageManagerItem({ pkg, guides }: { pkg: PackageItem; guides: Guide[] }) {
   const [editState, editAction, editPending] = useActionState(updatePackage, initialActionState)
   const [deleteState, deleteAction, deletePending] = useActionState(deletePackage, initialActionState)
   const [editOpen, setEditOpen] = useState(false)
@@ -71,7 +92,7 @@ export function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
           <h3 className="text-lg font-semibold leading-tight text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{pkg.title}</h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-quiet">
             <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{pkg.location}</span>
-            <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{pkg.duration_hours}h</span>
+            <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{pkg.kind === 'trail' ? `${pkg.trail_days.length}-day trail` : `${pkg.duration_hours}h`}</span>
             <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />Up to {pkg.max_group_size}</span>
           </p>
         </div>
@@ -92,10 +113,10 @@ export function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
         <ActionMessage state={deleteState} />
       </div>
 
-      <Modal open={editOpen} onClose={() => setEditOpen(false)} eyebrow="Edit tour package" title={pkg.title}>
-        <form action={editAction} className="space-y-4">
+      <Modal open={editOpen} onClose={() => setEditOpen(false)} eyebrow={pkg.kind === 'trail' ? 'Edit kampung trail' : 'Edit tour package'} title={pkg.title}>
+        <form onSubmit={keepFields(editAction)} className="space-y-4">
           <input type="hidden" name="packageId" value={pkg.id} />
-          <PackageFields prefix={`edit-${pkg.id}`} pkg={pkg} />
+          <PackageFields prefix={`edit-${pkg.id}`} pkg={pkg} kind={pkg.kind} guides={guides} />
           <ActionMessage state={editState} />
           <div className="flex justify-end gap-2 border-t border-line-soft pt-4">
             <button type="button" onClick={() => setEditOpen(false)} className="h-9 border border-line px-4 text-sm font-medium text-body hover:bg-inset rounded-full press">Close</button>
@@ -107,17 +128,19 @@ export function PackageManagerItem({ pkg }: { pkg: PackageItem }) {
   )
 }
 
-function PackageFields({ prefix, pkg }: { prefix: string; pkg?: PackageItem }) {
+function PackageFields({ prefix, pkg, kind, guides }: { prefix: string; pkg?: PackageItem; kind: PackageItem['kind']; guides: Guide[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
+      <input type="hidden" name="kind" value={kind} />
       <Field label="Package title" htmlFor={`${prefix}-title`} className="sm:col-span-2"><input id={`${prefix}-title`} name="title" required minLength={3} maxLength={90} defaultValue={pkg?.title} placeholder="Penang food and heritage walk" className={inputClass} /></Field>
       <Field label="Destination" htmlFor={`${prefix}-location`}><input id={`${prefix}-location`} name="location" required maxLength={80} defaultValue={pkg?.location} placeholder="George Town, Penang" className={inputClass} /></Field>
       <Field label="Price per guest (RM)" htmlFor={`${prefix}-price`}><input id={`${prefix}-price`} name="basePrice" type="number" min="0" max="100000" step="1" required defaultValue={pkg?.base_price_rmy} className={inputClass} /></Field>
-      <Field label="Duration (hours)" htmlFor={`${prefix}-duration`}><input id={`${prefix}-duration`} name="durationHours" type="number" min="1" max="72" step="1" required defaultValue={pkg?.duration_hours} className={inputClass} /></Field>
+      {kind === 'tour' && <Field label="Duration (hours)" htmlFor={`${prefix}-duration`}><input id={`${prefix}-duration`} name="durationHours" type="number" min="1" max="72" step="1" required defaultValue={pkg?.duration_hours} className={inputClass} /></Field>}
       <Field label="Maximum group size" htmlFor={`${prefix}-group-size`}><input id={`${prefix}-group-size`} name="maxGroupSize" type="number" min="1" max="100" step="1" required defaultValue={pkg?.max_group_size} className={inputClass} /></Field>
       <Field label="Cover image URL" htmlFor={`${prefix}-cover`} className="sm:col-span-2"><input id={`${prefix}-cover`} name="coverImageUrl" type="url" defaultValue={pkg?.cover_image_url ?? ''} placeholder="https://… (optional)" className={inputClass} /></Field>
       <Field label="Description" htmlFor={`${prefix}-description`} className="sm:col-span-2"><textarea id={`${prefix}-description`} name="description" rows={3} maxLength={1200} defaultValue={pkg?.description ?? ''} className={inputClass} /></Field>
-      <Field label="Itinerary stops" htmlFor={`${prefix}-itinerary`} className="sm:col-span-2"><textarea id={`${prefix}-itinerary`} name="itinerary" rows={3} maxLength={1500} defaultValue={pkg?.itinerary.join('\n') ?? ''} placeholder={'Old town walk\nLocal lunch\nSunset viewpoint'} className={inputClass} /></Field>
+      <label className="flex items-start gap-2 text-sm text-body sm:col-span-2"><input type="checkbox" name="muslimFriendly" defaultChecked={pkg?.muslim_friendly} className="mt-0.5 h-4 w-4" /> Muslim-friendly: halal food and time to pray</label>
+      {kind === 'trail' ? <TrailDaysField initial={pkg?.trail_days} guides={guides} /> : <Field label="Itinerary stops" htmlFor={`${prefix}-itinerary`} className="sm:col-span-2"><textarea id={`${prefix}-itinerary`} name="itinerary" rows={3} maxLength={1500} defaultValue={pkg?.itinerary.join('\n') ?? ''} placeholder={'Old town walk\nLocal lunch\nSunset viewpoint'} className={inputClass} /></Field>}
     </div>
   )
 }

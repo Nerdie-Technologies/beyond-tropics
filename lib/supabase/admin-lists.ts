@@ -1,4 +1,5 @@
 import 'server-only'
+import { malaysiaToday } from '@/lib/guide-analytics'
 import type { AccountStatus } from '@/lib/supabase/database.types'
 import type { getSupabase } from '@/lib/supabase/session'
 
@@ -13,8 +14,10 @@ export type AdminRow = {
   badge?: { label: string; tone: 'good' | 'warn' | 'bad' }
   account?: { id: string; status: AccountStatus }
   review?: 'guide' | 'agency'
+  story?: { hidden: boolean }
+  feature?: { published: boolean; featured: { until: string | null } | null }
 }
-export type AdminListParams = { query: string; status: AccountStatus | null; from: number; to: number }
+export type AdminListParams = { query: string; status: AccountStatus | null; featured: boolean; from: number; to: number }
 type AdminList = { title: string; searchLabel: string; load: (supabase: Supabase, params: AdminListParams) => Promise<{ rows: AdminRow[]; total: number }> }
 
 const dateFormat = new Intl.DateTimeFormat('en-MY', { dateStyle: 'medium' })
@@ -118,9 +121,13 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
   packages: {
     title: 'Tour packages',
     searchLabel: 'Search by title',
-    async load(supabase, { query, from, to }) {
+    async load(supabase, { query, featured, from, to }) {
+      const { data: chosen } = await supabase.from('featured_packages').select('package_id, featured_until')
+      const untilById = new Map((chosen ?? []).map((row) => [row.package_id, row.featured_until]))
+      const today = malaysiaToday()
       let request = supabase.from('tour_packages').select('id, title, location, base_price_rmy, duration_hours, is_active, tg_id, agency_id, created_at', { count: 'exact' })
       if (query) request = request.ilike('title', like(query))
+      if (featured) request = request.in('id', [...untilById.keys()])
       const { data, count } = await request.order('created_at', { ascending: false }).range(from, to)
       const [guides, agencies] = await Promise.all([
         profilesById(supabase, (data ?? []).map((pkg) => pkg.tg_id)),
@@ -131,9 +138,10 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
         rows: (data ?? []).map((pkg) => ({
           id: pkg.id,
           title: pkg.title,
-          detail: details(pkg.location, `RM ${ringgit.format(Number(pkg.base_price_rmy))}`, `${pkg.duration_hours}h`, `Hosted by ${guides.get(pkg.tg_id ?? '')?.full_name ?? agencies.get(pkg.agency_id ?? '') ?? 'unknown host'}`),
+          detail: details(untilById.has(pkg.id) && ((untilById.get(pkg.id) ?? today) < today ? 'Featured time is over' : pkg.is_active ? 'Featured on the home page' : 'Featured, but hidden while paused'), pkg.location, `RM ${ringgit.format(Number(pkg.base_price_rmy))}`, `${pkg.duration_hours}h`, `Hosted by ${guides.get(pkg.tg_id ?? '')?.full_name ?? agencies.get(pkg.agency_id ?? '') ?? 'unknown host'}`),
           href: pkg.is_active ? `/packages?q=${encodeURIComponent(pkg.title)}` : undefined,
           badge: pkg.is_active ? { label: 'published', tone: 'good' } : { label: 'paused', tone: 'warn' },
+          feature: { published: pkg.is_active, featured: untilById.has(pkg.id) ? { until: untilById.get(pkg.id) ?? null } : null },
         })),
       }
     },
@@ -167,6 +175,28 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
             `RM ${ringgit.format(Number(booking.total_price_rmy))} ${booking.payment_status}`,
           ),
           badge: { label: booking.status, tone: BOOKING_TONES[booking.status] },
+        })),
+      }
+    },
+  },
+  stories: {
+    title: 'Trip stories',
+    searchLabel: 'Search by title',
+    async load(supabase, { query, from, to }) {
+      // Private stories are nobody else's business.
+      let request = supabase.from('trip_stories').select('id, title, author_id, author_name, visibility, is_hidden, photos, created_at', { count: 'exact' }).in('visibility', ['link', 'public'])
+      if (query) request = request.ilike('title', like(query))
+      const { data, count } = await request.order('created_at', { ascending: false }).range(from, to)
+      const authors = await profilesById(supabase, (data ?? []).map((story) => story.author_id))
+      return {
+        total: count ?? 0,
+        rows: (data ?? []).map((story) => ({
+          id: story.id,
+          title: story.title,
+          detail: details(`By ${authors.get(story.author_id)?.full_name ?? 'a guest'}, shown as ${story.author_name}`, `${story.photos.length} ${story.photos.length === 1 ? 'photo' : 'photos'}`, formatDate(story.created_at)),
+          href: story.is_hidden ? undefined : `/stories/${story.id}`,
+          badge: story.is_hidden ? { label: 'hidden', tone: 'bad' } : story.visibility === 'public' ? { label: 'public', tone: 'good' } : { label: 'link only', tone: 'warn' },
+          story: { hidden: story.is_hidden },
         })),
       }
     },

@@ -3,6 +3,7 @@
 
 import type { RateUnit, Service } from '@/lib/guide-rates'
 import type { SavedDay } from '@/lib/saved-trips'
+import type { BadgeCheck, BookingTrip, DepositStatus, GroupRequestRow, GroupTraveller, GroupTripRow, StopKind, StopStatus, StoryRow, StoryVisibility, TrailDay } from '@/lib/trip-types'
 
 export type UserRole = 'explorer' | 'tour_guide' | 'agency' | 'admin'
 export type EmploymentType = 'part_time' | 'full_time'
@@ -68,6 +69,7 @@ export type Database = {
           special_requirements: string | null
           budget_per_person_rmy: number | null
           num_pax: number
+          muslim_friendly: boolean
           created_at: string
           updated_at: string
         }
@@ -89,6 +91,9 @@ export type Database = {
           itinerary_summary: unknown
           cover_image_url: string | null
           is_active: boolean
+          kind: 'tour' | 'trail'
+          trail_days: TrailDay[]
+          muslim_friendly: boolean
           created_at: string
           updated_at: string
         }
@@ -314,6 +319,48 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['reviews']['Row']>
         Relationships: []
       }
+      featured_packages: {
+        Row: { package_id: string; featured_until: string | null; featured_by: string | null; created_at: string }
+        Insert: { package_id: string; featured_until?: string | null }
+        Update: { featured_until: string | null }
+        Relationships: []
+      }
+      booking_stops: {
+        Row: { id: string; booking_id: string; day: number; start_time: string | null; name: string; note: string; kind: StopKind; halal: boolean; status: StopStatus; position: number; created_by: string | null; created_at: string; updated_at: string }
+        Insert: { booking_id: string; day: number; start_time: string | null; name: string; note: string; kind: StopKind; halal: boolean; status: StopStatus }
+        Update: Partial<Omit<Database['public']['Tables']['booking_stops']['Insert'], 'booking_id'>>
+        Relationships: []
+      }
+      host_payout_details: {
+        Row: { host_id: string; account_name: string; duitnow_id: string; qr_path: string | null; updated_at: string }
+        Insert: { account_name: string; duitnow_id: string; qr_path: string | null }
+        Update: Partial<Database['public']['Tables']['host_payout_details']['Insert']>
+        Relationships: []
+      }
+      booking_deposits: {
+        Row: { id: string; booking_id: string; amount_rmy: number; due_date: string | null; note: string; status: DepositStatus; provider: string; provider_reference: string | null; payer_reference: string | null; host_note: string; submitted_at: string | null; paid_at: string | null; created_at: string; updated_at: string }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      group_profiles: {
+        Row: { user_id: string; id: string; is_open: boolean; show_photo: boolean; display_name: string; intro: string; destinations: string; date_from: string | null; date_to: string | null; updated_at: string }
+        Insert: Omit<Database['public']['Tables']['group_profiles']['Row'], 'user_id' | 'id' | 'updated_at'>
+        Update: Partial<Database['public']['Tables']['group_profiles']['Insert']>
+        Relationships: []
+      }
+      group_trips: {
+        Row: { booking_id: string; spots: number; note: string; status: 'waiting' | 'open' | 'declined' | 'closed'; created_at: string; updated_at: string }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      trip_stories: {
+        Row: { id: string; booking_id: string; author_id: string; author_name: string; title: string; body: string; photos: string[]; stops: string[]; location: string; trip_date: string; host_id: string; visibility: StoryVisibility; is_hidden: boolean; created_at: string; updated_at: string }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
     }
     Views: {
       tour_guide_public_details: {
@@ -399,6 +446,25 @@ export type Database = {
         Returns: undefined
       }
       assign_guide_request: { Args: { p_request_id: string; p_booking_id: string | null }; Returns: undefined }
+      booking_trip: { Args: { p_booking_id: string }; Returns: BookingTrip | null }
+      request_deposit: { Args: { p_booking_id: string; p_amount: number; p_due_date: string | null; p_note: string }; Returns: undefined }
+      submit_deposit: { Args: { p_deposit_id: string; p_reference: string }; Returns: undefined }
+      answer_deposit: { Args: { p_deposit_id: string; p_status: 'paid' | 'requested' | 'cancelled'; p_note?: string }; Returns: undefined }
+      set_group_trip: { Args: { p_booking_id: string; p_open: boolean; p_spots: number | null; p_note: string }; Returns: undefined }
+      answer_group_trip: { Args: { p_booking_id: string; p_agree: boolean }; Returns: undefined }
+      list_group_trips: { Args: Record<PropertyKey, never>; Returns: GroupTripRow[] }
+      list_group_travellers: { Args: Record<PropertyKey, never>; Returns: GroupTraveller[] }
+      my_group_requests: { Args: Record<PropertyKey, never>; Returns: GroupRequestRow[] }
+      request_to_join: { Args: { p_booking_id: string; p_pax: number; p_message: string }; Returns: undefined }
+      invite_to_group: { Args: { p_profile_id: string; p_booking_id: string; p_message: string }; Returns: undefined }
+      answer_group_request: { Args: { p_request_id: string; p_accept: boolean }; Returns: string | null }
+      end_group_request: { Args: { p_request_id: string }; Returns: undefined }
+      my_badge_code: { Args: { p_renew?: boolean }; Returns: string | null }
+      verify_guide_badge: { Args: { p_code: string }; Returns: BadgeCheck | null }
+      start_trip_story: { Args: { p_booking_id: string }; Returns: string }
+      save_trip_story: { Args: { p_story_id: string; p_author_name: string; p_title: string; p_body: string; p_photos: string[]; p_show_stops: boolean; p_visibility: StoryVisibility }; Returns: undefined }
+      set_story_hidden: { Args: { p_story_id: string; p_hidden: boolean }; Returns: undefined }
+      read_trip_stories: { Args: { p_story_id?: string; p_host_id?: string; p_limit?: number; p_offset?: number }; Returns: StoryRow[] }
       claim_trip_plan: { Args: Record<PropertyKey, never>; Returns: boolean }
       close_trip_request: { Args: { p_request_id: string }; Returns: undefined }
       submit_trip_offer: { Args: { p_request_id: string; p_price: number; p_message: string }; Returns: undefined }

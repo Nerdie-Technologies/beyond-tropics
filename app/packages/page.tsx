@@ -12,6 +12,7 @@ type SearchParams = Promise<{
   minPrice?: string
   maxPrice?: string
   languages?: string | string[]
+  muslimFriendly?: string
 }>
 
 export default function ExplorerDiscoveryPage({ searchParams }: { searchParams: SearchParams }) {
@@ -56,6 +57,7 @@ async function TourResults({ searchParams }: { searchParams: SearchParams }) {
       minPrice: Number.isFinite(minPrice) ? minPrice : undefined,
       maxPrice: Number.isFinite(maxPrice) ? maxPrice : undefined,
       languages: languages.length ? languages : undefined,
+      muslimFriendly: sp.muslimFriendly === '1',
     }),
     getDistinctLocations(),
   ])
@@ -75,6 +77,7 @@ async function TourResults({ searchParams }: { searchParams: SearchParams }) {
             minPrice: sp.minPrice,
             maxPrice: sp.maxPrice,
             languages,
+            muslimFriendly: sp.muslimFriendly === '1',
           }}
         />
 

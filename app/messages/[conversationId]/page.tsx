@@ -1,6 +1,10 @@
 import { AppHeader } from '@/components/app-header'
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { connection } from 'next/server'
+import { Map as MapIcon } from 'lucide-react'
+import { outlineClass } from '@/components/form-classes'
+import { countGuests, formatDate } from '@/lib/trip-types'
 import { getSupabase, getViewer } from '@/lib/supabase/session'
 import { ConversationChat, type ChatMember, type ChatMessage } from './conversation-chat'
 
@@ -29,14 +33,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
   ])
   if (!conversation) notFound()
 
-  const bookingResult = await supabase
-    .from('bookings')
-    .select('package_id, title, booking_date, num_pax')
-    .eq('id', conversation.booking_id)
-    .maybeSingle()
-  const { data: pkg } = bookingResult.data?.package_id
-    ? await supabase.from('tour_packages').select('title').eq('id', bookingResult.data.package_id).maybeSingle()
-    : { data: null }
+  const { data: trip } = await supabase.rpc('booking_trip', { p_booking_id: conversation.booking_id })
   const members: ChatMember[] = (participantsResult.data ?? []).map((member) => ({
     userId: member.user_id,
     role: member.participant_role,
@@ -54,7 +51,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
       <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
         <p className="text-xs font-semibold uppercase text-clay">Booking group chat</p>
         <h1 className="mt-1 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{conversation.title}</h1>
-        <p className="mt-2 text-sm text-quiet">{bookingResult.data?.title ?? pkg?.title ?? 'Tour booking'} · {bookingResult.data?.booking_date ?? ''} · {bookingResult.data?.num_pax ?? 1} guests · {members.length} members</p>
+        <p className="mt-2 text-sm text-quiet">{trip ? `${trip.title} · ${formatDate(trip.date)} · ${countGuests(trip.guests)} · ` : ''}{members.length} members</p>
+        {trip && <Link href={`/bookings/${trip.id}`} className={`${outlineClass} mt-4`}><MapIcon className="h-4 w-4" /> Trip details and stops</Link>}
         <div className="mt-6"><ConversationChat conversationId={conversationId} currentUserId={user.id} members={members} messages={messages} /></div>
       </main>
     </div>

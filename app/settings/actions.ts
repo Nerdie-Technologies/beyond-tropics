@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient as createStatelessClient } from '@supabase/supabase-js'
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import type { NotificationPrefs } from '@/lib/notifications'
@@ -56,4 +57,16 @@ export async function saveNotificationPrefs(prefs: NotificationPrefs): Promise<{
   // Preferences travel in the access token, so issue one with the new values.
   const { error: refreshError } = await supabase.auth.refreshSession()
   return refreshError ? { error: refreshError.message } : {}
+}
+
+/** Private to the guest and the hosts of trips they are on. */
+export async function saveMuslimFriendly(on: boolean): Promise<{ error?: string }> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/auth/login?next=%2Fsettings')
+  const { data, error } = await supabase.from('explorers').update({ muslim_friendly: on === true }).eq('id', user.id).select('id')
+  if (error) return { error: error.message }
+  if (!data?.length) return { error: 'Finish your guest profile first.' }
+  revalidatePath('/settings')
+  return {}
 }

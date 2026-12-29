@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import {
   ArrowLeft,
@@ -12,6 +13,7 @@ import {
 import { respondToAgencyGuideRequest, setAvailability } from './actions'
 import { BookingStatusActions } from '@/components/booking-status-actions'
 import { monthGrid, WEEKDAYS } from '@/lib/month-grid'
+import type { BookingTrip } from '@/lib/trip-types'
 import { MetricCard } from '@/components/metric-card'
 import type { MonthlyEarnings } from '@/lib/guide-analytics'
 import { EarningsAnalytics } from './earnings-analytics'
@@ -51,6 +53,7 @@ export function TourGuideDashboard({
   pastJobs,
   monthlyEarnings,
   localToday,
+  assignedTrips,
 }: {
   bookings: Booking[]
   agencyRequests: AgencyRequest[]
@@ -64,6 +67,7 @@ export function TourGuideDashboard({
   monthlyEarnings: MonthlyEarnings[]
   /** Today in Malaysia, the latest date a past job can have. */
   localToday: string
+  assignedTrips: BookingTrip[]
 }) {
   const upcomingBookings = bookings.filter((booking) => booking.booking_date >= localToday)
   const availableDays = availability.filter((slot) => slot.isAvailable).length
@@ -179,7 +183,10 @@ export function TourGuideDashboard({
                       </button>
                     )}
                   </div>
-                  <BookingStatusActions bookingId={booking.id} status={booking.status} date={booking.booking_date} today={localToday} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/bookings/${booking.id}`} aria-label={`Trip plan for ${booking.packageTitle}`} className="press inline-flex h-9 items-center rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset">Trip plan</Link>
+                    <BookingStatusActions bookingId={booking.id} status={booking.status} date={booking.booking_date} today={localToday} />
+                  </div>
                 </div>
               ))
             ) : <div className="px-5 py-8 text-center text-sm text-quiet">New booking requests will appear here.</div>}
@@ -195,6 +202,16 @@ export function TourGuideDashboard({
               </div>
             </div>
           </div>
+          {assignedTrips.length > 0 && (
+            <ul aria-label="Trips you guide for agencies" className="divide-y divide-line border-b border-line-soft">
+              {assignedTrips.map((trip) => (
+                <li key={trip.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                  <div><p className="text-sm font-medium text-ink">{trip.title}</p><p className="mt-1 text-xs text-quiet">You are guiding this for {trip.hostName ?? 'an agency'} · {shortDate.format(new Date(`${trip.date}T12:00:00`))} · {trip.guests} guests</p></div>
+                  <Link href={`/bookings/${trip.id}`} aria-label={`Trip plan for ${trip.title}`} className="press inline-flex h-9 items-center rounded-full border border-line px-4 text-xs font-medium text-ink hover:bg-inset">Trip plan</Link>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="divide-y divide-line">
             {agencyRequests.length ? (
               agencyRequests.map((request) => (

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { CalendarCheck, HandCoins, ShieldCheck, Sparkles } from 'lucide-react'
+import { CalendarCheck, Camera, HandCoins, House, ShieldCheck, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { HostInvitation } from '@/components/host-status'
 import { SiteFooter } from '@/components/site-footer'
@@ -53,6 +53,8 @@ export default function HomePage() {
             <div className="mt-4 flex flex-wrap gap-3 text-sm font-medium">
               <Link href="/free-today" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><CalendarCheck className="h-4 w-4" /> Guides free today</Link>
               <Link href="/trips" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><Sparkles className="h-4 w-4" /> Plan a trip</Link>
+              <Link href="/trails" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><House className="h-4 w-4" /> Kampung trails</Link>
+              <Link href="/stories" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><Camera className="h-4 w-4" /> Trip stories</Link>
             </div>
           </div>
 
@@ -92,16 +94,16 @@ export default function HomePage() {
 }
 
 async function FeaturedTours() {
-  const featured = await getFeaturedPackages(6)
+  const featured = await getFeaturedPackages()
   return (
     <PackageCarousel
       title="Featured tours"
-      subtitle={featured.length > 0 ? 'The newest trips from verified local hosts' : undefined}
+      subtitle={featured.length > 0 ? 'Selected by the Beyond Tropics team' : undefined}
       showAllLink="/packages"
       emptyState={
         <div className="px-5 py-8 text-center">
           <p className="rounded-lg border border-dashed border-sand-line p-8 text-center text-sm text-body/60 inline-block">
-            No tours are listed yet. Once a verified guide publishes a package, it shows up here.
+            No tours are listed yet. They will show up here once they have been selected by platform manager
           </p>
         </div>
       }

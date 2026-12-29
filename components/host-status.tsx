@@ -27,8 +27,8 @@ export async function getMenuLinks(): Promise<NavLink[]> {
   const pages = ACCOUNT_PAGES[profile?.role ?? '']
   if (!pages) return [EXPLORE, { href: '/onboarding', label: 'Finish signing up' }]
   const roleItems = profile?.role === 'explorer'
-    ? [{ href: '/trips', label: 'Plan a trip' }, { href: '/dashboard/explorer#guides', label: 'Recommend a guide' }]
-    : host ? [host, { href: '/trip-requests', label: 'Trip requests' }] : []
+    ? [{ href: '/trips', label: 'Plan a trip' }, { href: '/groups', label: 'Join a group' }, { href: '/dashboard/explorer#guides', label: 'Recommend a guide' }]
+    : host ? [host, { href: '/trip-requests', label: 'Trip requests' }, ...(profile?.role === 'tour_guide' ? [{ href: '/dashboard/tour-guide/badge', label: 'My badge' }] : [])] : []
   return [
     EXPLORE,
     ...roleItems,

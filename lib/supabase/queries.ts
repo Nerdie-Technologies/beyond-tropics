@@ -1,6 +1,7 @@
 import 'server-only'
 import { cacheLife, cacheTag } from 'next/cache'
 import { sortRates, type GuideRate } from '@/lib/guide-rates'
+import type { TrailDay } from '@/lib/trip-types'
 import { getPublicSupabase } from '@/lib/supabase/public'
 
 /** Expire this tag whenever a package, its host or its visibility changes. */
@@ -21,6 +22,9 @@ export type PackageListing = {
   itinerary_summary: ItineraryStop[]
   cover_image_url: string | null
   is_active: boolean
+  kind: 'tour' | 'trail'
+  trail_days: TrailDay[]
+  muslim_friendly: boolean
   tg_id: string | null
   agency_id: string | null
   guideName: string | null
@@ -31,7 +35,7 @@ export type PackageListing = {
 
 const PACKAGE_COLUMNS = `
   id, title, description, location, base_price_rmy, duration_hours,
-  max_group_size, itinerary_summary, cover_image_url, is_active, tg_id, agency_id
+  max_group_size, itinerary_summary, cover_image_url, is_active, kind, trail_days, muslim_friendly, tg_id, agency_id
 `
 
 type PublicSupabase = NonNullable<ReturnType<typeof getPublicSupabase>>
@@ -103,9 +107,46 @@ async function getCatalogue(): Promise<PackageListing[]> {
 /** The whole catalogue, for the trip planner. */
 export const getPackageCatalogue = () => getCatalogue()
 
-/** Homepage "Featured packages" — most recently listed active packages. */
-export async function getFeaturedPackages(limit = 6): Promise<PackageListing[]> {
+/** Trips of several days through villages. */
+export async function getTrails(): Promise<PackageListing[]> {
+  return (await getCatalogue()).filter((pkg) => pkg.kind === 'trail')
+}
+
+/** Names of guides who are still verified, by id. */
+export async function getGuideNames(ids: string[]): Promise<Record<string, string>> {
+  'use cache'
+  cacheTag(GUIDES_TAG)
+  cacheLife('minutes')
+  const supabase = getPublicSupabase()
+  if (!supabase || !ids.length) return {}
+  const { data } = await supabase.from('tour_guide_public_details').select('id, full_name').in('id', ids)
+  return Object.fromEntries((data ?? []).map((guide) => [guide.id, guide.full_name ?? 'Local tour guide']))
+}
+
+/** The most recently listed active packages. */
+export async function getNewestPackages(limit: number): Promise<PackageListing[]> {
   return (await getCatalogue()).slice(0, limit)
+}
+
+/** Homepage "Featured tours": the ones an administrator chose, latest choice first. */
+export async function getFeaturedPackages(): Promise<PackageListing[]> {
+  const [ids, catalogue] = await Promise.all([getFeaturedIds(), getCatalogue()])
+  const byId = new Map(catalogue.map((pkg) => [pkg.id, pkg]))
+  return ids.flatMap((id) => byId.get(id) ?? [])
+}
+
+async function getFeaturedIds(): Promise<string[]> {
+  'use cache'
+  cacheTag(PACKAGES_TAG)
+  const supabase = getPublicSupabase()
+  // Row-level security leaves out tours whose last day has passed.
+  const result = supabase ? await supabase.from('featured_packages').select('package_id').order('created_at', { ascending: false }).limit(24) : null
+  if (!result?.data) {
+    cacheLife('seconds')
+    return []
+  }
+  cacheLife('minutes')
+  return result.data.map((row) => row.package_id)
 }
 
 export async function getAgencyPackages(agencyId: string): Promise<PackageListing[]> {
@@ -129,6 +170,7 @@ export type PackageFilters = {
   minPrice?: number
   maxPrice?: number
   languages?: string[]
+  muslimFriendly?: boolean
 }
 
 function includesText(value: string | null, text: string) {
@@ -139,7 +181,8 @@ function includesText(value: string | null, text: string) {
 export async function getFilteredPackages(filters: PackageFilters): Promise<PackageListing[]> {
   const text = filters.q?.trim().toLowerCase()
   return (await getCatalogue()).filter((pkg) =>
-    (!text || includesText(pkg.title, text) || includesText(pkg.description, text))
+    (!filters.muslimFriendly || pkg.muslim_friendly)
+    && (!text || includesText(pkg.title, text) || includesText(pkg.description, text))
     && (!filters.location || pkg.location === filters.location)
     && (filters.minPrice === undefined || pkg.base_price_rmy >= filters.minPrice)
     && (filters.maxPrice === undefined || pkg.base_price_rmy <= filters.maxPrice)

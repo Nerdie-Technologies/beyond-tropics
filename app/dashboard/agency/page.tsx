@@ -21,7 +21,7 @@ export default async function AgencyDashboardPage() {
       .maybeSingle(),
     supabase
       .from('tour_packages')
-      .select('id, title, description, location, base_price_rmy, duration_hours, max_group_size, itinerary_summary, cover_image_url, is_active, created_at')
+      .select('id, title, description, location, base_price_rmy, duration_hours, max_group_size, itinerary_summary, cover_image_url, is_active, kind, trail_days, muslim_friendly, created_at')
       .eq('agency_id', user.id)
       .order('created_at', { ascending: false }),
     supabase

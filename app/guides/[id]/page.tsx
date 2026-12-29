@@ -6,6 +6,8 @@ import { AppHeader } from '@/components/app-header'
 import { RecommendedBy } from '@/components/recommended-by'
 import { formatRate, rateName, sortRates } from '@/lib/guide-rates'
 import { getGuideRecommendations } from '@/lib/supabase/queries'
+import { getHostStories } from '@/lib/supabase/stories'
+import { HostStories } from '@/components/story-card'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { setGuideRecommendation } from './actions'
 
@@ -98,6 +100,7 @@ export default async function PublicGuideProfilePage({ params }: { params: Promi
             </div>
           ) : <p className="mt-4 border-y border-line py-8 text-sm text-quiet">Reviews will appear after completed bookings.</p>}
         </section>
+        <HostStories stories={await getHostStories(id)} />
       </main>
     </div>
   )

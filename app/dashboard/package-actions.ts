@@ -8,16 +8,28 @@ import { PACKAGES_TAG } from '@/lib/supabase/queries'
 
 export type DashboardActionState = { error?: string; success?: string }
 
+const trailDaySchema = z.object({
+  title: z.string().trim().min(2, 'Say what each day is about.').max(90),
+  village: z.string().trim().min(2, 'Enter the village for each day.').max(80),
+  homestay: z.string().trim().max(90),
+  guideId: z.string().uuid().nullable(),
+  activities: z.string().trim().max(500),
+})
+
 const packageSchema = z.object({
   title: z.string().trim().min(3, 'Use a title with at least 3 characters.').max(90),
   description: z.string().trim().max(1200),
   location: z.string().trim().min(2, 'Enter a destination.').max(80),
   basePrice: z.number().finite().min(0).max(100000),
-  durationHours: z.number().int().min(1).max(72),
+  durationHours: z.number().int().min(1).max(14 * 24),
   maxGroupSize: z.number().int().min(1).max(100),
   itinerary: z.array(z.string().trim().min(1).max(120)).max(12),
   coverImageUrl: z.union([z.literal(''), z.string().url()]),
-})
+  kind: z.enum(['tour', 'trail']),
+  trailDays: z.array(trailDaySchema).max(14, 'A trail can have up to 14 days.'),
+  muslimFriendly: z.boolean(),
+}).refine((data) => data.kind === 'trail' || data.durationHours <= 72, 'A tour can last up to 72 hours. For longer trips, add a kampung trail.')
+  .refine((data) => data.kind === 'tour' || data.trailDays.length >= 2, 'A trail needs at least 2 days.')
 
 async function requireAgency() {
   const supabase = await createClient()
@@ -40,15 +52,28 @@ function parsePackage(formData: FormData) {
     .map((stop) => stop.trim())
     .filter(Boolean)
 
+  const kind = formData.get('kind') === 'trail' ? 'trail' : 'tour'
+  let trailDays: unknown = []
+  if (kind === 'trail') {
+    try {
+      trailDays = JSON.parse(String(formData.get('trailDays')))
+    } catch {
+      trailDays = null
+    }
+  }
+
   return packageSchema.safeParse({
     title: formData.get('title'),
     description: formData.get('description') ?? '',
     location: formData.get('location'),
     basePrice: Number(formData.get('basePrice')),
-    durationHours: Number(formData.get('durationHours')),
+    durationHours: kind === 'trail' ? Math.max(1, Array.isArray(trailDays) ? trailDays.length : 1) * 24 : Number(formData.get('durationHours')),
     maxGroupSize: Number(formData.get('maxGroupSize')),
     itinerary,
     coverImageUrl: String(formData.get('coverImageUrl') ?? '').trim(),
+    kind,
+    trailDays,
+    muslimFriendly: formData.has('muslimFriendly'),
   })
 }
 
@@ -62,6 +87,9 @@ function toPackageRow(data: z.infer<typeof packageSchema>) {
     max_group_size: data.maxGroupSize,
     itinerary_summary: data.itinerary.map((name) => ({ name })),
     cover_image_url: data.coverImageUrl || null,
+    kind: data.kind,
+    trail_days: data.trailDays,
+    muslim_friendly: data.muslimFriendly,
   }
 }
 

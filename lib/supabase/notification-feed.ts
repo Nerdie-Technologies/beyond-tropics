@@ -23,6 +23,9 @@ export async function getNotificationFeed(
     prefs.bookings ? bookingItems(supabase, viewer, since) : [],
     prefs.requests ? requestItems(supabase, viewer, since) : [],
     prefs.requests ? tripItems(supabase, viewer, since) : [],
+    prefs.requests && viewer.role === 'explorer' ? groupItems(supabase) : [],
+    prefs.bookings ? paymentItems(supabase, viewer, since) : [],
+    prefs.bookings ? stopItems(supabase, viewer, since) : [],
   ])
   return groups.flat().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, LIMIT)
 }
@@ -55,8 +58,8 @@ async function bookingItems(supabase: Supabase, { id, role }: { id: string; role
       id: `booking-${booking.id}-${booking.status}`,
       category: 'bookings',
       title: booking.status === 'cancelled' ? 'Booking declined' : `Booking ${booking.status}`,
-      detail: booking.status === 'completed' && booking.tg_id ? 'Enjoyed it? Recommend your guide.' : `${formatDate(booking.booking_date)} · ${guests(booking.num_pax)}`,
-      href: booking.status === 'completed' && booking.tg_id ? `/guides/${booking.tg_id}` : '/messages',
+      detail: booking.status === 'completed' ? booking.tg_id ? 'Enjoyed it? Recommend your guide.' : 'Tell the story of your trip.' : `${formatDate(booking.booking_date)} · ${guests(booking.num_pax)}`,
+      href: booking.status === 'completed' && booking.tg_id ? `/guides/${booking.tg_id}` : `/bookings/${booking.id}`,
       at: booking.updated_at,
     }))
   }
@@ -125,4 +128,47 @@ async function tripItems(supabase: Supabase, { id, role }: { id: string; role: s
     href: '/trip-requests',
     at: request.created_at,
   }))
+}
+
+/** People waiting for this guest's answer about travelling together. */
+async function groupItems(supabase: Supabase): Promise<NotificationItem[]> {
+  const { data } = await supabase.rpc('my_group_requests')
+  return (data ?? []).filter((request) => request.needs_answer || (request.status === 'accepted' && request.is_my_trip === (request.kind === 'invite'))).map((request) => ({
+    id: `group-${request.id}-${request.status}`,
+    category: 'requests',
+    title: request.status === 'accepted'
+      ? request.is_my_trip ? `${request.other_name ?? 'A guest'} joined your trip` : 'You are on the trip'
+      : request.kind === 'join' ? `${request.other_name ?? 'A guest'} wants to join your trip` : `${request.other_name ?? 'A guest'} invited you to a trip`,
+    detail: `${request.title} · ${formatDate(request.trip_date)}`,
+    href: '/groups',
+    at: request.updated_at,
+  }))
+}
+
+/** Payments: the guest is asked and told, the host hears when one was sent. */
+async function paymentItems(supabase: Supabase, { role }: { role: string | null }, since: string): Promise<NotificationItem[]> {
+  if (role !== 'explorer' && role !== 'tour_guide' && role !== 'agency') return []
+  const { data } = await supabase.from('booking_deposits').select('id, booking_id, amount_rmy, status, host_note, updated_at')
+    .in('status', role === 'explorer' ? ['requested', 'paid'] : ['submitted']).gte('updated_at', since).order('updated_at', { ascending: false }).limit(LIMIT)
+  return (data ?? []).map((deposit) => ({
+    id: `deposit-${deposit.id}-${deposit.status}-${deposit.updated_at}`,
+    category: 'bookings',
+    title: deposit.status === 'submitted' ? 'A guest says they paid' : deposit.status === 'paid' ? 'Your payment arrived' : deposit.host_note ? 'Your payment has not arrived' : 'Your host asked for a payment',
+    detail: `RM ${Number(deposit.amount_rmy).toLocaleString('en-MY')}`,
+    href: `/bookings/${deposit.booking_id}#payment`,
+    at: deposit.updated_at,
+  }))
+}
+
+/** Hosts hear about stops guests suggest, and trips guests want to open. */
+async function stopItems(supabase: Supabase, { role }: { role: string | null }, since: string): Promise<NotificationItem[]> {
+  if (role !== 'tour_guide' && role !== 'agency') return []
+  const [{ data: stops }, { data: groups }] = await Promise.all([
+    supabase.from('booking_stops').select('id, booking_id, name, created_at').eq('status', 'suggested').gte('created_at', since).order('created_at', { ascending: false }).limit(LIMIT),
+    supabase.from('group_trips').select('booking_id, spots, updated_at').eq('status', 'waiting').gte('updated_at', since).limit(LIMIT),
+  ])
+  return [
+    ...(stops ?? []).map((stop): NotificationItem => ({ id: `stop-${stop.id}`, category: 'bookings', title: 'A guest suggested a stop', detail: stop.name, href: `/bookings/${stop.booking_id}#plan`, at: stop.created_at })),
+    ...(groups ?? []).map((group): NotificationItem => ({ id: `open-${group.booking_id}-${group.updated_at}`, category: 'bookings', title: 'A guest wants to share their trip', detail: `Room for ${group.spots} more`, href: `/bookings/${group.booking_id}#group`, at: group.updated_at })),
+  ]
 }

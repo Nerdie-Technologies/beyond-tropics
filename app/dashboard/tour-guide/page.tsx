@@ -84,6 +84,11 @@ export default async function TourGuideDashboardPage() {
   ])
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
+  // Agency trips this guide accepted and was assigned to.
+  const { data: assignments } = await supabase.from('agency_guide_requests').select('booking_id').eq('tour_guide_id', user.id).eq('status', 'accepted').not('booking_id', 'is', null).gte('end_date', localToday).order('start_date', { ascending: true }).limit(20)
+  const assignedTrips = (await Promise.all([...new Set((assignments ?? []).flatMap((row) => row.booking_id ?? []))].map((id) => supabase.rpc('booking_trip', { p_booking_id: id }))))
+    .flatMap(({ data }) => data && (data.status === 'pending' || data.status === 'confirmed') ? [data] : [])
+
   const packageIds = [...new Set([...(bookingsResult.data ?? []), ...(agencyRequestsResult.data ?? [])].flatMap((row) => row.package_id ?? []))]
   const explorerIds = [...new Set((bookingsResult.data ?? []).map((booking) => booking.explorer_id).filter(Boolean))]
   const bookingIds = (bookingsResult.data ?? []).map((booking) => booking.id)
@@ -175,6 +180,7 @@ export default async function TourGuideDashboardPage() {
         pastJobs={pastJobs}
         monthlyEarnings={monthlyEarnings}
         localToday={localToday}
+        assignedTrips={assignedTrips}
       />
     </>
   )

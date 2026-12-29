@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/app-header'
 import { ADMIN_LISTS, type AdminRow } from '@/lib/supabase/admin-lists'
 import type { AccountStatus } from '@/lib/supabase/database.types'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
-import { AccountControls, ReviewControls, StatusBadge } from '../account-controls'
+import { AccountControls, FeatureControls, ReviewControls, StatusBadge, StoryControls } from '../account-controls'
 
 const PAGE_SIZE = 25
 const STATUSES: AccountStatus[] = ['active', 'suspended', 'banned']
@@ -14,7 +14,7 @@ const TONES = { good: 'bg-good text-leaf', warn: 'bg-warn text-amber', bad: 'bg-
 
 type Props = {
   params: Promise<{ list: string }>
-  searchParams: Promise<{ q?: string | string[]; status?: string | string[]; page?: string | string[] }>
+  searchParams: Promise<{ q?: string | string[]; status?: string | string[]; featured?: string | string[]; page?: string | string[] }>
 }
 
 export default async function AdminListPage({ params, searchParams }: Props) {
@@ -28,16 +28,18 @@ export default async function AdminListPage({ params, searchParams }: Props) {
 
   const query = typeof search.q === 'string' ? search.q.trim().slice(0, 80) : ''
   const status = slug === 'accounts' ? STATUSES.find((value) => value === search.status) ?? null : null
+  const featured = slug === 'packages' && search.featured === '1'
   const page = Math.max(1, Math.trunc(Number(search.page)) || 1)
   const from = (page - 1) * PAGE_SIZE
-  const { rows, total } = await list.load(supabase, { query, status, from, to: from + PAGE_SIZE - 1 })
+  const { rows, total } = await list.load(supabase, { query, status, featured, from, to: from + PAGE_SIZE - 1 })
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
-  function hrefFor(changes: { page?: number; status?: AccountStatus | null }) {
+  function hrefFor(changes: { page?: number; status?: AccountStatus | null; featured?: boolean }) {
     const next = new URLSearchParams()
     if (query) next.set('q', query)
     const nextStatus = changes.status === undefined ? status : changes.status
     if (nextStatus) next.set('status', nextStatus)
+    if (changes.featured ?? featured) next.set('featured', '1')
     if (changes.page && changes.page > 1) next.set('page', String(changes.page))
     return `/admin/${slug}${next.size ? `?${next}` : ''}`
   }
@@ -55,6 +57,7 @@ export default async function AdminListPage({ params, searchParams }: Props) {
           </div>
           <form role="search" className="relative w-full sm:w-72">
             {status && <input type="hidden" name="status" value={status} />}
+            {featured && <input type="hidden" name="featured" value="1" />}
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
             <input type="search" name="q" defaultValue={query} aria-label={list.searchLabel} placeholder={list.searchLabel} className="h-10 w-full rounded-full border border-line bg-surface pl-9 pr-4 text-sm text-body placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/25" />
           </form>
@@ -68,9 +71,17 @@ export default async function AdminListPage({ params, searchParams }: Props) {
           </nav>
         )}
 
+        {slug === 'packages' && (
+          <nav aria-label="Which packages" className="mt-5 flex flex-wrap gap-2">
+            {[false, true].map((value) => (
+              <Link key={String(value)} href={hrefFor({ featured: value })} aria-current={value === featured ? 'true' : undefined} className="press rounded-full border border-line bg-surface px-4 py-1.5 text-sm text-body hover:border-leaf aria-[current]:border-leaf aria-[current]:bg-good aria-[current]:text-leaf">{value ? 'Featured' : 'All'}</Link>
+            ))}
+          </nav>
+        )}
+
         <section aria-label={list.title} className="glass-panel mt-6">
           {rows.length ? <ul className="divide-y divide-line-soft">{rows.map((row) => <Row key={row.id} row={row} />)}</ul> : (
-            <p className="px-5 py-12 text-center text-sm text-quiet">{query ? `Nothing matches “${query}”.` : slug === 'review' ? 'No one is waiting for a decision.' : 'Nothing here yet.'}</p>
+            <p className="px-5 py-12 text-center text-sm text-quiet">{query ? `Nothing matches “${query}”.` : slug === 'review' ? 'No one is waiting for a decision.' : featured ? 'No tours are featured. Choose some from “All”.' : 'Nothing here yet.'}</p>
           )}
         </section>
 
@@ -99,6 +110,8 @@ function Row({ row }: { row: AdminRow }) {
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         {row.review && <ReviewControls id={row.id} kind={row.review} />}
+        {row.feature && <FeatureControls id={row.id} title={row.title} {...row.feature} />}
+        {row.story && <StoryControls id={row.id} hidden={row.story.hidden} />}
         {row.account && <AccountControls userId={row.account.id} status={row.account.status} />}
       </div>
     </li>

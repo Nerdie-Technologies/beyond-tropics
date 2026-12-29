@@ -8,6 +8,7 @@ type Props = {
     minPrice?: string
     maxPrice?: string
     languages: string[]
+    muslimFriendly: boolean
   }
 }
 
@@ -95,6 +96,11 @@ export function PackageFilters({ locations, current }: Props) {
             ))}
           </div>
         </fieldset>
+
+        <label className="flex items-center gap-2 text-sm text-body">
+          <input type="checkbox" name="muslimFriendly" value="1" defaultChecked={current.muslimFriendly} className="h-4 w-4 rounded border-sand-line text-leaf focus:ring-leaf" />
+          Muslim-friendly
+        </label>
 
         <button
           type="submit"

@@ -2,7 +2,7 @@ import { AppHeader } from '@/components/app-header'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
-import { getFeaturedPackages } from '@/lib/supabase/queries'
+import { getNewestPackages } from '@/lib/supabase/queries'
 import { ExplorerDashboard } from './explorer-dashboard'
 
 export default async function ExplorerDashboardPage() {
@@ -17,7 +17,7 @@ export default async function ExplorerDashboardPage() {
       .select('age, country, travel_style, planned_visit_date, search_destinations, group_age_range, group_type, dietary_requirements, special_requirements, budget_per_person_rmy, num_pax')
       .eq('id', user.id)
       .maybeSingle(),
-    getFeaturedPackages(3),
+    getNewestPackages(3),
     supabase.from('tour_guide_public_details').select('id, full_name, avatar_url, average_rating, total_reviews, badge_languages').order('full_name', { ascending: true }).limit(60),
     supabase.from('guide_recommendations').select('tour_guide_id').eq('recommender_id', user.id),
     supabase.from('bookings').select('tg_id').eq('explorer_id', user.id).in('status', ['confirmed', 'completed']),

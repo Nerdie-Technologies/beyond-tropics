@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { UserCheck, Building2 } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
+import { PayoutSettings } from '@/components/payout-settings'
 import Link from 'next/link'
 
 export default async function AgencyProfilePage() {
@@ -51,6 +52,8 @@ export default async function AgencyProfilePage() {
             <p className="mt-2 text-sm leading-6 text-soft">{agency.company_bio}</p>
           </section>
         )}
+
+        <PayoutSettings />
 
         <div className="mt-8 flex justify-end gap-3">
           <Link href="/dashboard/agency" className="inline-flex h-10 items-center gap-2 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover rounded-full press">
