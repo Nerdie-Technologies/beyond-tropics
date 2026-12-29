@@ -253,5 +253,5 @@ async function Categories() {
 }
 
 function SetupNeeded() {
-  return <p className="px-5 py-12 text-center text-sm text-quiet">The directory could not be loaded. If it is new, the database change in migration 024 may not have been applied yet.</p>
+  return <p className="px-5 py-12 text-center text-sm text-quiet">The directory could not be loaded. If it is new, the database change in migration 026 may not have been applied yet.</p>
 }
