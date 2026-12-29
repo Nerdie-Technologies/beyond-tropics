@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { CalendarCheck, Camera, HandCoins, House, ShieldCheck, Sparkles } from 'lucide-react'
+import { CalendarCheck, Camera, HandCoins, House, ShieldCheck, Sparkles, Store } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { HostInvitation } from '@/components/host-status'
 import { SiteFooter } from '@/components/site-footer'
@@ -55,6 +55,7 @@ export default function HomePage() {
               <Link href="/trips" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><Sparkles className="h-4 w-4" /> Plan a trip</Link>
               <Link href="/trails" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><House className="h-4 w-4" /> Kampung trails</Link>
               <Link href="/stories" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><Camera className="h-4 w-4" /> Trip stories</Link>
+              <Link href="/directory" className="press inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 hover:bg-white/10"><Store className="h-4 w-4" /> Local businesses</Link>
             </div>
           </div>
 

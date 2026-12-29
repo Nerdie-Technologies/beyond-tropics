@@ -20,7 +20,7 @@ export default async function AdminDashboardPage() {
 
   const now = new Date()
   const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1)
-  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult, storiesResult, featuredResult, activeResult, suspendedResult, bannedResult] = await Promise.all([
+  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult, storiesResult, featuredResult, businessesResult, activeResult, suspendedResult, bannedResult] = await Promise.all([
     supabase.from('tour_guides').select('id, tg_license_number, age, badge_languages, employment_type, verification_status, created_at').order('created_at', { ascending: false }),
     supabase.from('agencies').select('id, agency_name, registration_number, application_status, created_at').order('created_at', { ascending: false }),
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'explorer'),
@@ -29,6 +29,7 @@ export default async function AdminDashboardPage() {
     supabase.from('bookings').select('created_at, total_price_rmy, payment_status').gte('created_at', sixMonthsAgo.toISOString()).order('created_at', { ascending: true }).limit(2000),
     supabase.from('trip_stories').select('*', { count: 'exact', head: true }).in('visibility', ['link', 'public']),
     supabase.from('featured_packages').select('package_id', { count: 'exact', head: true }),
+    supabase.from('businesses').select('id', { count: 'exact', head: true }),
     ...(['active', 'suspended', 'banned'] as const).map((status) => supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('account_status', status)),
   ])
 
@@ -64,6 +65,7 @@ export default async function AdminDashboardPage() {
     { href: '/admin/guests', label: 'Guests', value: explorerResult.count ?? 0 },
     { href: '/admin/packages', label: 'Packages', value: packagesResult.count ?? 0 },
     { href: '/admin/packages?featured=1', label: 'Featured tours', value: featuredResult.count ?? 0 },
+    { href: '/admin/directory', label: 'Local businesses', value: businessesResult.count ?? 0 },
     { href: '/admin/bookings', label: 'Bookings', value: bookingsCountResult.count ?? 0 },
     { href: '/admin/stories', label: 'Trip stories', value: storiesResult.count ?? 0 },
     { href: '/admin/review', label: 'Needs review', value: pendingGuides.length + pendingAgencies.length },
