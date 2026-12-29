@@ -1,10 +1,12 @@
 import { AppHeader } from '@/components/app-header'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
-import { Ban, Building2, Check, PauseCircle, ShieldCheck, TrendingUp, UserCheck, X } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Building2, Check, ShieldCheck, TrendingUp, UserCheck, X } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
-import { setAgencyApplicationStatus, setGuideVerificationStatus, setUserAccountStatus } from './actions'
+import { AccountControls, StatusBadge } from './account-controls'
+import { setAgencyApplicationStatus, setGuideVerificationStatus } from './actions'
 
 export default async function AdminDashboardPage() {
   await connection()
@@ -18,13 +20,14 @@ export default async function AdminDashboardPage() {
 
   const now = new Date()
   const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1)
-  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult] = await Promise.all([
+  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult, activeResult, suspendedResult, bannedResult] = await Promise.all([
     supabase.from('tour_guides').select('id, tg_license_number, age, badge_languages, employment_type, verification_status, created_at').order('created_at', { ascending: false }),
     supabase.from('agencies').select('id, agency_name, registration_number, application_status, created_at').order('created_at', { ascending: false }),
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'explorer'),
     supabase.from('bookings').select('*', { count: 'exact', head: true }),
     supabase.from('tour_packages').select('*', { count: 'exact', head: true }),
     supabase.from('bookings').select('created_at, total_price_rmy, payment_status').gte('created_at', sixMonthsAgo.toISOString()).order('created_at', { ascending: true }).limit(2000),
+    ...(['active', 'suspended', 'banned'] as const).map((status) => supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('account_status', status)),
   ])
 
   const accountIds = [...new Set([
@@ -39,8 +42,6 @@ export default async function AdminDashboardPage() {
   const agencyRows = (agenciesResult.data ?? []).map((agency) => ({ ...agency, profile: profileById.get(agency.id) }))
   const pendingGuides = guideRows.filter((guide) => guide.verification_status === 'pending')
   const pendingAgencies = agencyRows.filter((agency) => agency.application_status === 'pending')
-  const statusCounts = { active: 0, suspended: 0, banned: 0 }
-  for (const profile of accountProfiles ?? []) statusCounts[profile.account_status] += 1
 
   const months = Array.from({ length: 6 }, (_, index) => {
     const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1)
@@ -56,13 +57,13 @@ export default async function AdminDashboardPage() {
   }
   const maxMonthlyBookings = Math.max(1, ...months.map((month) => month.bookings))
   const metrics = [
-    { label: 'Tour guides', value: guidesResult.data?.length ?? 0 },
-    { label: 'Agencies', value: agenciesResult.data?.length ?? 0 },
-    { label: 'Guests', value: explorerResult.count ?? 0 },
-    { label: 'Packages', value: packagesResult.count ?? 0 },
-    { label: 'Bookings', value: bookingsCountResult.count ?? 0 },
-    { label: 'Needs review', value: pendingGuides.length + pendingAgencies.length },
-    { label: 'Active accounts', value: statusCounts.active, detail: `${statusCounts.suspended} suspended · ${statusCounts.banned} banned` },
+    { href: '/admin/guides', label: 'Tour guides', value: guidesResult.data?.length ?? 0 },
+    { href: '/admin/agencies', label: 'Agencies', value: agenciesResult.data?.length ?? 0 },
+    { href: '/admin/guests', label: 'Guests', value: explorerResult.count ?? 0 },
+    { href: '/admin/packages', label: 'Packages', value: packagesResult.count ?? 0 },
+    { href: '/admin/bookings', label: 'Bookings', value: bookingsCountResult.count ?? 0 },
+    { href: '/admin/review', label: 'Needs review', value: pendingGuides.length + pendingAgencies.length },
+    { href: '/admin/accounts?status=active', label: 'Active accounts', value: activeResult.count ?? 0, detail: `${suspendedResult.count ?? 0} suspended · ${bannedResult.count ?? 0} banned` },
   ]
 
   return (
@@ -74,13 +75,13 @@ export default async function AdminDashboardPage() {
           <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Administration</h1>
           <ProfilePhotoManager name={profile.full_name ?? user.email} avatarUrl={profile.avatar_url} avatarPath={profile.avatar_path} />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {metrics.map((metric) => (
-            <section key={metric.label} className="glass-panel px-5 py-4">
-              <p className="text-sm text-body/60">{metric.label}</p>
+            <Link key={metric.label} href={metric.href} className="glass-panel lift group px-5 py-4 outline-none hover:border-leaf focus-visible:ring-2 focus-visible:ring-leaf">
+              <p className="flex items-center justify-between text-sm text-body/70">{metric.label}<ArrowRight className="h-4 w-4 text-faint group-hover:text-leaf" /></p>
               <p className="mt-2 text-3xl font-semibold text-ink">{metric.value}</p>
               {'detail' in metric && <p className="mt-1 text-xs text-quiet">{metric.detail}</p>}
-            </section>
+            </Link>
           ))}
         </div>
 
@@ -169,17 +170,4 @@ export default async function AdminDashboardPage() {
       </main>
     </div>
   )
-}
-
-function StatusBadge({ status }: { status: 'active' | 'suspended' | 'banned' }) {
-  const styles = status === 'active' ? 'bg-good text-leaf' : status === 'suspended' ? 'bg-warn text-amber' : 'bg-bad text-danger'
-  return <span className={`rounded-full px-2 py-1 text-xs font-medium capitalize ${styles}`}>{status}</span>
-}
-
-function AccountControls({ userId, status }: { userId: string; status: 'active' | 'suspended' | 'banned' }) {
-  return <div className="flex flex-wrap gap-2">
-    {status !== 'active' && <form action={setUserAccountStatus.bind(null, userId, 'active', '')}><button type="submit" className="h-9 border border-leaf/40 px-3 text-sm font-medium text-leaf hover:bg-good rounded-full press">Restore</button></form>}
-    {status === 'active' && <form action={setUserAccountStatus.bind(null, userId, 'suspended', 'Suspended by an administrator')}><button type="submit" className="inline-flex h-9 items-center gap-1.5 border border-amber px-3 text-sm font-medium text-amber hover:bg-warn rounded-full press"><PauseCircle className="h-4 w-4" />Suspend</button></form>}
-    {status !== 'banned' && <form action={setUserAccountStatus.bind(null, userId, 'banned', 'Banned by an administrator')}><button type="submit" className="inline-flex h-9 items-center gap-1.5 border border-danger px-3 text-sm font-medium text-danger hover:bg-bad rounded-full press"><Ban className="h-4 w-4" />Ban</button></form>}
-  </div>
 }

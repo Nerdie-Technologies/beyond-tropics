@@ -4,7 +4,7 @@ export default function CheckEmailPage() {
       <div className="w-full max-w-sm space-y-2 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
         <p className="text-sm text-muted-foreground">
-          We sent you a confirmation link. Click it to activate your account, then log in.
+          We sent you a confirmation link. Open it on this device to go straight to your profile. It can take a minute to arrive.
         </p>
       </div>
     </div>

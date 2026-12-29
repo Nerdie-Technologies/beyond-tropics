@@ -2,8 +2,8 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Routes that don't require a signed-in user.
-const PUBLIC_ROUTES = ['/', '/packages', '/api/search', '/auth/logout', '/account-status']
-const AUTH_ROUTES = ['/auth/login', '/auth/signup', '/auth/callback']
+const PUBLIC_ROUTES = ['/', '/packages', '/api/search', '/auth/logout', '/account-status', '/auth/confirm', '/auth/confirmed']
+const AUTH_ROUTES = ['/auth/login', '/auth/signup']
 
 // Remembers that an account was active a moment ago, so moving between pages
 // does not repeat the lookup. A new suspension reaches this redirect within
@@ -67,7 +67,13 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const userId = data?.claims.sub
 
-  const { pathname } = request.nextUrl
+  const { pathname, searchParams } = request.nextUrl
+
+  // Supabase falls back to the bare site address when a link's own address is
+  // not on its allow list. Finish the confirmation from there as well.
+  if (pathname === '/' && (searchParams.has('code') || searchParams.has('error_code'))) {
+    return redirectTo('/auth/confirm', Object.fromEntries(searchParams))
+  }
 
   if (userId && pathname !== '/auth/logout' && pathname !== '/account-status' && (activeUntil.get(userId) ?? 0) < Date.now()) {
     const { data: profile } = await supabase
@@ -85,7 +91,7 @@ export async function updateSession(request: NextRequest) {
     return redirectTo('/auth/login', { next: pathname })
   }
 
-  if (userId && AUTH_ROUTES.some((route) => pathname.startsWith(route)) && pathname !== '/auth/callback') {
+  if (userId && AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
     return redirectTo('/onboarding')
   }
 

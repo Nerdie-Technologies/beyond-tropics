@@ -7,8 +7,6 @@ import { parseNotificationPrefs, type NotificationPrefs } from '@/lib/notificati
 export type Viewer = {
   id: string
   email: string
-  /** False for accounts that only sign in through Google or Apple. */
-  hasPassword: boolean
   notificationPrefs: NotificationPrefs
 }
 
@@ -31,11 +29,9 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const { data } = await supabase.auth.getClaims()
   if (!data) return null
   const { claims } = data
-  const providers: unknown = claims.app_metadata?.providers
   return {
     id: claims.sub,
     email: claims.email ?? '',
-    hasPassword: !Array.isArray(providers) || providers.includes('email'),
     notificationPrefs: parseNotificationPrefs(claims.user_metadata?.notification_prefs),
   }
 })

@@ -36,7 +36,7 @@ export async function setGuideVerificationStatus(
 
   if (error) throw new Error(error.message)
   updateTag(PACKAGES_TAG)
-  revalidatePath('/admin')
+  revalidatePath('/admin', 'layout')
 }
 
 export async function setUserAccountStatus(
@@ -67,7 +67,7 @@ export async function setUserAccountStatus(
     })
     .eq('id', userId)
   if (error) throw new Error(error.message)
-  revalidatePath('/admin')
+  revalidatePath('/admin', 'layout')
   revalidatePath('/dashboard/agency')
   revalidatePath('/dashboard/tour-guide')
   updateTag(PACKAGES_TAG)
@@ -86,7 +86,7 @@ export async function setAgencyApplicationStatus(
     .update({ application_status: status })
     .eq('id', agencyId)
   if (error) throw new Error(error.message)
-  revalidatePath('/admin')
+  revalidatePath('/admin', 'layout')
   revalidatePath(`/agencies/${agencyId}`)
   updateTag(PACKAGES_TAG)
 }

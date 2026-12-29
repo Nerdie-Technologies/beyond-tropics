@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { getSiteOrigin } from '@/lib/site-origin'
 import { createClient } from '@/lib/supabase/server'
 import { loginSchema, signupSchema } from '@/lib/validations/auth'
 
@@ -55,7 +56,7 @@ export async function signupWithPassword(
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      emailRedirectTo: `${await getSiteOrigin()}/auth/confirm`,
     },
   })
 
@@ -66,22 +67,22 @@ export async function signupWithPassword(
   redirect('/auth/signup/check-email')
 }
 
-export async function signInWithOAuth(provider: 'google' | 'apple', nextPath = '/onboarding') {
+export async function resendConfirmation(
+  _prevState: ActionState & { success?: string },
+  formData: FormData
+): Promise<ActionState & { success?: string }> {
+  const parsed = loginSchema.pick({ email: true }).safeParse({ email: formData.get('email') })
+  if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors }
+
   const supabase = await createClient()
-  const safeNextPath = nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/onboarding'
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
-    options: {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=${encodeURIComponent(safeNextPath)}`,
-    },
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: parsed.data.email,
+    options: { emailRedirectTo: `${await getSiteOrigin()}/auth/confirm` },
   })
-
-  if (error || !data.url) {
-    redirect('/auth/login?error=oauth_failed')
-  }
-
-  redirect(data.url)
+  if (error?.code === 'over_email_send_rate_limit') return { error: 'Please wait a minute before asking for another link.' }
+  // The same answer either way, so this cannot reveal who has an account.
+  return { success: 'If that address is waiting to be confirmed, a new link is on its way.' }
 }
 
 export async function signOut() {

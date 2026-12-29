@@ -46,10 +46,10 @@ alter database postgres set app.settings.ic_encryption_key = '<a-long-random-sec
 ## 5. Configure Supabase Auth
 
 In the Supabase dashboard → Authentication:
-- **URL Configuration**: set Site URL to `NEXT_PUBLIC_SITE_URL`, and add
-  `${NEXT_PUBLIC_SITE_URL}/auth/callback` as a redirect URL.
-- **Providers**: enable Google and Apple OAuth if you want those buttons to
-  work; otherwise remove them from `login-form.tsx` / `signup-form.tsx`.
+- **URL Configuration**: set Site URL to the live address
+  (`https://beyond-tropics.vercel.app`), and add these redirect URLs:
+  `https://beyond-tropics.vercel.app/**` and `http://localhost:3000/**`.
+- **Providers**: only Email is used.
 
 ## 6. Generate real database types
 
@@ -66,8 +66,8 @@ npx supabase gen types typescript --project-id <your-project-ref> > lib/supabase
   clients and the session-refresh helper, using `@supabase/ssr`.
 - `middleware.ts` — redirects signed-out users away from protected routes
   and signed-in users away from `/auth/*`.
-- `app/auth/` — login & signup pages (email/password + Google/Apple OAuth),
-  the OAuth/email-confirmation callback route, and the server actions
+- `app/auth/` — login & signup pages (email/password),
+  the email-confirmation route, and the server actions
   backing them.
 - `app/onboarding/` — role selector (Explorer vs Tour Guide), the two
   detail forms from PRD Section 5.2, and the server actions that write them.

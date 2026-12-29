@@ -25,10 +25,8 @@ export default async function SettingsPage() {
         <Section id="notifications" title="Notifications" detail="Choose what appears under the bell. These follow your account.">
           <NotificationSettings initial={viewer.notificationPrefs} role={role} />
         </Section>
-        <Section id="password" title="Password" detail={viewer.hasPassword ? 'Changing it signs you out on your other devices.' : undefined}>
-          {viewer.hasPassword
-            ? <PasswordForm email={viewer.email} />
-            : <p className="text-sm text-soft">You sign in with Google or Apple, so there is no Beyond Tropics password to change.</p>}
+        <Section id="password" title="Password" detail="Changing it signs you out on your other devices.">
+          <PasswordForm email={viewer.email} />
         </Section>
       </main>
     </div>

@@ -14,7 +14,7 @@ travelers (Explorers) in Malaysia.
 ## Status
 
 - [x] Database schema + RLS (Section 4 / 7)
-- [x] Auth flow: email/password + Google/Apple OAuth (Section 2/3)
+- [x] Auth flow: email/password (Section 2/3)
 - [x] Onboarding forms for Tour Guides and Explorers (Section 5.2)
 - [ ] Explorer discovery & booking flow (Section 5.3)
 - [ ] Tour Guide dashboard (Section 5.4)
