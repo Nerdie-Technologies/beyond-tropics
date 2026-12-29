@@ -44,17 +44,17 @@ export default async function GuestProfilePage({ params }: { params: Promise<{ e
   const packageById = new Map((packages ?? []).map((p) => [p.id, p.title]))
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
 
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
-        <section className="flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-center">
+      <main className="page-shell py-8 lg:py-10">
+        <section className="flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-center">
           <div className="h-20 w-20 shrink-0 rounded-full bg-leaf-fill grid place-items-center font-semibold text-white">
             {explorerProfile.full_name?.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'G'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase text-quiet">Guest profile</p>
-            <h1 className="mt-1 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{explorerProfile.full_name ?? 'Guest'}</h1>
+            <p className="type-eyebrow text-quiet">Guest profile</p>
+            <h1 className="type-h1 mt-1 text-ink">{explorerProfile.full_name ?? 'Guest'}</h1>
             {explorerProfile.phone && <p className="mt-1 text-sm text-soft">Phone {explorerProfile.phone}</p>}
             {explorer && (
               <p className="mt-2 text-sm text-soft">
@@ -66,41 +66,41 @@ export default async function GuestProfilePage({ params }: { params: Promise<{ e
 
         {explorer && (
           <section className="mt-8 glass-panel p-6">
-            <p className="text-xs font-semibold uppercase text-clay">Travel details</p>
-            <div className="mt-4 grid gap-0 border-y border-line sm:grid-cols-2">
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+            <p className="type-eyebrow text-clay">Travel details</p>
+            <div className="mt-4 grid gap-x-8 border-t border-line sm:grid-cols-2 xl:grid-cols-3">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Age</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.age ?? 'Not specified'}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Country</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.country ?? 'Not specified'}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Travel style</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.travel_style ? explorer.travel_style.charAt(0).toUpperCase() + explorer.travel_style.slice(1) : 'Not specified'}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Planned visit</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.planned_visit_date ? new Intl.DateTimeFormat('en-MY', { dateStyle: 'medium' }).format(new Date(`${explorer.planned_visit_date}T12:00:00`)) : 'Not set'}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Group size</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.num_pax} {explorer.num_pax === 1 ? 'guest' : 'guests'}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Budget per guest</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.budget_per_person_rmy === null ? 'Flexible' : `RM ${Number(explorer.budget_per_person_rmy).toLocaleString('en-MY')}`}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Destinations</p>
                 <p className="mt-1 text-sm font-medium text-body">{(explorer.search_destinations ?? []).join(', ') || 'None listed'}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Dietary</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.dietary_requirements || 'No requirements listed'}</p>
               </div>
-              <div className="border-b border-line-soft px-3 py-3 first:pl-0 sm:odd:pl-0">
+              <div className="border-b border-line-soft py-4">
                 <p className="text-xs text-faint">Other needs</p>
                 <p className="mt-1 text-sm font-medium text-body">{explorer.special_requirements || 'No extra requirements'}</p>
               </div>
@@ -109,13 +109,13 @@ export default async function GuestProfilePage({ params }: { params: Promise<{ e
         )}
 
         <section className="mt-8 glass-panel">
-          <div className="border-b border-line-soft px-5 py-4">
-            <h2 className="font-semibold text-ink">Bookings with you</h2>
+          <div className="border-b border-line-soft px-4 sm:px-6 py-4">
+            <h2 className="type-h2 text-ink">Bookings with you</h2>
           </div>
           <div className="divide-y divide-line">
             {(bookings ?? []).length ? (
               (bookings ?? []).map((booking) => (
-                <div key={booking.id} className="flex items-center justify-between gap-3 py-4 px-5">
+                <div key={booking.id} className="flex items-center justify-between gap-4 py-4 px-4 sm:px-6">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-ink">{booking.title ?? packageById.get(booking.package_id ?? '') ?? 'Tour package'}</p>
                     <p className="mt-1 text-xs text-quiet">{new Intl.DateTimeFormat('en-MY', { dateStyle: 'medium' }).format(new Date(`${booking.booking_date}T12:00:00`))} · {booking.num_pax} guests</p>
@@ -124,7 +124,7 @@ export default async function GuestProfilePage({ params }: { params: Promise<{ e
                 </div>
               ))
             ) : (
-              <div className="px-5 py-10 text-center text-sm text-quiet">No bookings with this guest yet.</div>
+              <div className="px-4 sm:px-6 py-10 text-center text-sm text-quiet">No bookings with this guest yet.</div>
             )}
           </div>
         </section>

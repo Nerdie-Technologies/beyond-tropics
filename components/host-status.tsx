@@ -49,15 +49,15 @@ export async function HostInvitation() {
 
   return (
     <section className="bg-sand-line/25">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <div className="page-shell py-16">
         <GlassCard className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{host ? 'Your work on Beyond Tropics' : 'Work with guests on Beyond Tropics'}</h2>
+            <h2 className="type-h2 text-ink">{host ? 'Your work on Beyond Tropics' : 'Work with guests on Beyond Tropics'}</h2>
             <p className="mt-2 max-w-md text-sm text-body/70">{host
               ? 'Answer trip requests, and manage bookings and earnings from your dashboard.'
               : 'Guides post their rates and open dates. Agencies list tours. Both answer guests’ trip requests once approved.'}</p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             <Link href={host?.href ?? '/auth/signup'} className="press rounded-full bg-brand px-6 py-3 font-medium text-cream hover:bg-brand-hover">{host?.label ?? 'Become a guide'}</Link>
             <Link href={host && dashboard ? dashboard.href : '/auth/signup'} className="press rounded-full border border-ink px-6 py-3 font-medium text-ink hover:bg-ink/5">{host && dashboard ? dashboard.label : 'Register as an agency'}</Link>
           </div>

@@ -93,10 +93,10 @@ function Toggle({ label, detail, checked, disabled, onChange }: { label: string;
     <label className="flex cursor-pointer items-center justify-between gap-4 py-4 first:pt-0">
       <span>
         <span className="block text-sm font-medium text-ink">{label}</span>
-        <span className="mt-0.5 block text-sm text-quiet">{detail}</span>
+        <span className="mt-1 block text-sm text-quiet">{detail}</span>
       </span>
       <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={onChange} className="peer sr-only" />
-      <span aria-hidden="true" className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-leaf peer-focus-visible:ring-offset-2 ${checked ? 'bg-leaf-fill' : 'bg-faint/50'}`}>
+      <span aria-hidden="true" className={`flex h-8 w-12 shrink-0 items-center rounded-full p-1 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-leaf peer-focus-visible:ring-offset-2 ${checked ? 'bg-leaf-fill' : 'bg-faint/50'}`}>
         <m.span initial={false} animate={{ x: checked ? 20 : 0 }} className="h-5 w-5 rounded-full bg-white shadow-sm" />
       </span>
     </label>

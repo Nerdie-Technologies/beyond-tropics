@@ -48,10 +48,10 @@ export function StopsPanel({ bookingId, startDate, days, canPlan, canChange, vie
   }
 
   return (
-    <section id="plan" aria-labelledby="plan-title" className="glass-panel mt-8 scroll-mt-24">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+    <section id="plan" aria-labelledby="plan-title" className="glass-panel min-w-0 scroll-mt-24 xl:row-span-3 xl:only:col-span-full">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-soft px-4 sm:px-6 py-4">
         <div>
-          <h2 id="plan-title" className="text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Stops</h2>
+          <h2 id="plan-title" className="type-h3 text-ink">Stops</h2>
           <p className="mt-1 text-sm text-quiet">{canPlan ? 'Everyone on this trip sees these.' : 'Planned by your host. You can suggest others.'}</p>
         </div>
         {canChange && (
@@ -68,21 +68,21 @@ export function StopsPanel({ bookingId, startDate, days, canPlan, canChange, vie
       {planned.length ? Array.from({ length: dayCount }, (_, index) => index + 1).map((day) => {
         const dayStops = planned.filter((stop) => stop.day === day)
         return (
-          <div key={day} className="border-b border-line-soft px-5 py-4 last:border-0">
-            {dayCount > 1 && <h3 className="mb-2 text-sm font-semibold text-ink">Day {day} <span className="font-normal text-quiet">· {formatDay(addDays(startDate, day - 1))}</span></h3>}
+          <div key={day} className="border-b border-line-soft px-4 sm:px-6 py-4 last:border-0">
+            {dayCount > 1 && <h3 className="type-title mb-2 text-ink">Day {day} <span className="font-normal text-quiet">· {formatDay(addDays(startDate, day - 1))}</span></h3>}
             {dayStops.length ? (
-              <ol aria-label={`Stops on day ${day}`} className="space-y-3">
+              <ol aria-label={`Stops on day ${day}`} className="space-y-4">
                 {dayStops.map((stop) => <StopRow key={stop.id} stop={stop}>{canPlan && canChange && <StopTools bookingId={bookingId} stop={stop} onEdit={() => edit(stop)} />}</StopRow>)}
               </ol>
             ) : <p className="text-sm text-quiet">Nothing planned yet.</p>}
           </div>
         )
-      }) : <p className="px-5 py-8 text-center text-sm text-quiet">{canPlan ? 'Add the first stop so your guests know what to expect.' : 'Your host has not added any stops yet.'}</p>}
+      }) : <p className="px-4 sm:px-6 py-8 text-center text-sm text-quiet">{canPlan ? 'Add the first stop so your guests know what to expect.' : 'Your host has not added any stops yet.'}</p>}
 
       {suggested.length > 0 && (
-        <div className="border-t border-line-soft px-5 py-4">
-          <h3 className="mb-3 text-sm font-semibold text-ink">Suggested by guests</h3>
-          <ul aria-label="Suggested stops" className="space-y-3">
+        <div className="border-t border-line-soft px-4 sm:px-6 py-4">
+          <h3 className="type-title mb-4 text-ink">Suggested by guests</h3>
+          <ul aria-label="Suggested stops" className="space-y-4">
             {suggested.map((stop) => (
               <StopRow key={stop.id} stop={stop} showDay={dayCount > 1}>
                 {canPlan && canChange ? <SuggestionTools bookingId={bookingId} stop={stop} /> : stop.created_by === viewerId ? <DeleteButton bookingId={bookingId} stop={stop} label="Take back" /> : null}
@@ -92,7 +92,7 @@ export function StopsPanel({ bookingId, startDate, days, canPlan, canChange, vie
         </div>
       )}
       {declined.length > 0 && (
-        <p className="border-t border-line-soft px-5 py-3 text-sm text-quiet">Your host could not fit in {declined.map((stop) => stop.name).join(', ')}.</p>
+        <p className="border-t border-line-soft px-4 sm:px-6 py-4 text-sm text-quiet">Your host could not fit in {declined.map((stop) => stop.name).join(', ')}.</p>
       )}
 
       <Modal open={open} onClose={() => setOpen(false)} title={draft?.id ? 'Edit stop' : canPlan ? 'Add a stop' : 'Suggest a stop'}>
@@ -105,12 +105,12 @@ export function StopsPanel({ bookingId, startDate, days, canPlan, canChange, vie
 function StopRow({ stop, showDay, children }: { stop: Stop; showDay?: boolean; children?: React.ReactNode }) {
   const { icon: Icon, label } = KINDS[stop.kind]
   return (
-    <li className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
-        <span title={label} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-good text-leaf"><Icon className="h-4 w-4" /><span className="sr-only">{label}</span></span>
+    <li className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex min-w-0 flex-1 basis-56 items-start gap-4">
+        <span title={label} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-good text-leaf"><Icon className="h-4 w-4" /><span className="sr-only">{label}</span></span>
         <div className="min-w-0">
           <p className="break-words text-sm font-medium text-ink">{stop.name}{stop.halal && <span className="ml-2 rounded-full bg-good px-2 py-0.5 text-xs font-medium text-leaf">Halal</span>}</p>
-          {(showDay || stop.start_time) && <p className="mt-0.5 text-xs text-quiet">{[showDay && `Day ${stop.day}`, stop.start_time && clock(stop.start_time)].filter(Boolean).join(' · ')}</p>}
+          {(showDay || stop.start_time) && <p className="mt-1 text-xs text-quiet">{[showDay && `Day ${stop.day}`, stop.start_time && clock(stop.start_time)].filter(Boolean).join(' · ')}</p>}
           {stop.note && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-soft">{stop.note}</p>}
         </div>
       </div>
@@ -123,7 +123,7 @@ function DeleteButton({ bookingId, stop, label }: { bookingId: string; stop: Sto
   const { run, error, pending } = useRun()
   return (
     <>
-      <button type="button" disabled={pending} aria-label={`${label ?? 'Delete'} ${stop.name}`} onClick={() => { if (label || window.confirm(`Delete “${stop.name}”?`)) run(() => deleteStop(bookingId, stop.id)) }} className={smallClass}>{label ?? <Trash2 className="h-3.5 w-3.5" />}</button>
+      <button type="button" disabled={pending} aria-label={`${label ?? 'Delete'} ${stop.name}`} onClick={() => { if (label || window.confirm(`Delete “${stop.name}”?`)) run(() => deleteStop(bookingId, stop.id)) }} className={smallClass}>{label ?? <Trash2 className="h-4 w-4" />}</button>
       {error && <p role="alert" className="w-full text-xs text-danger">{error}</p>}
     </>
   )
@@ -132,7 +132,7 @@ function DeleteButton({ bookingId, stop, label }: { bookingId: string; stop: Sto
 function StopTools({ bookingId, stop, onEdit }: { bookingId: string; stop: Stop; onEdit: () => void }) {
   return (
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={onEdit} aria-label={`Edit ${stop.name}`} className={smallClass}><Pencil className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={onEdit} aria-label={`Edit ${stop.name}`} className={smallClass}><Pencil className="h-4 w-4" /></button>
       <DeleteButton bookingId={bookingId} stop={stop} />
     </div>
   )
@@ -142,7 +142,7 @@ function SuggestionTools({ bookingId, stop }: { bookingId: string; stop: Stop })
   const { run, error, pending } = useRun()
   return (
     <div className="flex flex-wrap gap-2">
-      <button type="button" disabled={pending} aria-label={`Add ${stop.name} to the plan`} onClick={() => run(() => answerSuggestion(bookingId, stop.id, true))} className={smallPrimaryClass}><Check className="h-3.5 w-3.5" /> Add</button>
+      <button type="button" disabled={pending} aria-label={`Add ${stop.name} to the plan`} onClick={() => run(() => answerSuggestion(bookingId, stop.id, true))} className={smallPrimaryClass}><Check className="h-4 w-4" /> Add</button>
       <button type="button" disabled={pending} aria-label={`Decline ${stop.name}`} onClick={() => run(() => answerSuggestion(bookingId, stop.id, false))} className={smallClass}>Decline</button>
       {error && <p role="alert" className="w-full text-xs text-danger">{error}</p>}
     </div>

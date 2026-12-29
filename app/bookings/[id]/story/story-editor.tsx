@@ -90,11 +90,11 @@ export function StoryEditor({ bookingId, origin, hidden, initial }: { bookingId:
 
   return (
     <>
-      {hidden && <p role="status" className="mt-6 rounded-2xl bg-warn px-4 py-3 text-sm text-amber">An administrator has hidden this story. Nobody else can open it.</p>}
-      <form onSubmit={submit} className="glass-panel mt-6 space-y-5 p-5 sm:p-6">
+      {hidden && <p role="status" className="mt-6 rounded-2xl bg-warn px-4 py-4 text-sm text-amber">An administrator has hidden this story. Nobody else can open it.</p>}
+      <form onSubmit={submit} className="glass-panel mt-8 grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-2 lg:gap-x-12 [&>*]:min-w-0">
         <div>
           <p className="text-xs font-medium text-soft">Photos</p>
-          <ul className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-5">
+          <ul className="mt-2 grid grid-cols-3 gap-4 sm:grid-cols-4">
             {photos.map((photo, index) => (
               <li key={photo.path} className="relative aspect-square overflow-hidden rounded-2xl bg-inset">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -117,7 +117,7 @@ export function StoryEditor({ bookingId, origin, hidden, initial }: { bookingId:
           <legend className="text-xs font-medium text-soft">Who can see it</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {CHOICES.map((choice) => (
-              <label key={choice.value} className="cursor-pointer rounded-2xl border border-line p-3 has-checked:border-leaf has-checked:bg-good">
+              <label key={choice.value} className="cursor-pointer rounded-2xl border border-line p-4 has-checked:border-leaf has-checked:bg-good">
                 <span className="flex items-center gap-2 text-sm font-medium text-ink"><input type="radio" name="visibility" value={choice.value} checked={visibility === choice.value} onChange={() => setVisibility(choice.value)} /> {choice.label}</span>
                 <span className="mt-1 block text-xs text-soft">{choice.detail}</span>
               </label>
@@ -132,8 +132,8 @@ export function StoryEditor({ bookingId, origin, hidden, initial }: { bookingId:
         </div>
       </form>
       {storyId && saved && saved.visibility !== 'private' && !hidden && (
-        <section aria-labelledby="share-title" className="glass-panel mt-6 p-5 sm:p-6">
-          <h2 id="share-title" className="mb-3 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Share it</h2>
+        <section aria-labelledby="share-title" className="glass-panel mt-6 p-4 sm:p-6">
+          <h2 id="share-title" className="type-h3 mb-4 text-ink">Share it</h2>
           <ShareButtons url={`${origin}/stories/${storyId}`} title={saved.title} showOpen />
         </section>
       )}

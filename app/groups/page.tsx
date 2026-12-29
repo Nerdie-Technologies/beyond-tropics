@@ -31,11 +31,11 @@ export default async function GroupsPage() {
   const myTrips = (bookings ?? []).map((booking) => ({ id: booking.id, title: booking.title ?? titles.get(booking.package_id ?? '') ?? 'Tour', date: booking.booking_date }))
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Join a group</h1>
-        <p className="mt-2 max-w-2xl text-sm text-quiet">Travel with other guests and share a guide. You stay private until you open yourself to requests below.</p>
+      <main className="page-shell py-8 lg:py-10">
+        <h1 className="type-h1 text-ink">Join a group</h1>
+        <p className="type-lead mt-2 max-w-3xl text-soft">Travel with other guests and share a guide. You stay private until you open yourself to requests below.</p>
         {isAdult ? (
           <>
             <RequestList requests={requests ?? []} />
@@ -48,7 +48,7 @@ export default async function GroupsPage() {
             <TripList trips={trips ?? []} canAsk={Boolean(profile)} />
             <TravellerList travellers={travellers ?? []} myTrips={myTrips} />
           </>
-        ) : <p className="glass-panel mt-6 px-5 py-8 text-center text-sm text-quiet">Joining other guests is only for people aged 18 or older. Your age is on your guest profile.</p>}
+        ) : <p className="glass-panel mt-6 px-4 sm:px-6 py-8 text-center text-sm text-quiet">Joining other guests is only for people aged 18 or older. Your age is on your guest profile.</p>}
       </main>
     </div>
   )

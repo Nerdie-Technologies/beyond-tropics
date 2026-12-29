@@ -27,11 +27,11 @@ export default async function EditTripPage({ params }: { params: Promise<{ id: s
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-10">
+      <main className="page-shell py-8 lg:py-10">
         <Link href="/trips#my-trips" className="inline-flex items-center gap-2 text-sm text-quiet hover:text-ink"><ArrowLeft className="h-4 w-4" /> My trips</Link>
-        <h1 className="mb-6 mt-4 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{isNew ? 'Write your own trip' : 'Edit trip'}</h1>
+        <h1 className="type-h1 mb-6 mt-4 text-ink">{isNew ? 'Write your own trip' : 'Edit trip'}</h1>
         <TripEditor key={saved?.updatedAt ?? 'new'} trip={trip} id={saved?.id ?? null} />
       </main>
     </div>

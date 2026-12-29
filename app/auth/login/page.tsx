@@ -1,20 +1,13 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { AuthShell } from '@/components/auth-shell'
 import { LoginForm } from './login-form'
 
 type SearchParams = Promise<{ next?: string }>
 
 export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="space-y-1 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-          <p className="text-sm text-muted-foreground">
-            Log in to book or manage your Malaysian travel experiences.
-          </p>
-        </div>
-
+    <AuthShell title="Welcome back" detail="Log in to book or manage your Malaysian travel experiences.">
         <Suspense fallback={<div className="skeleton h-72" />}>
           <LoginFormForNextPath searchParams={searchParams} />
         </Suspense>
@@ -25,8 +18,7 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
             Sign up
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 

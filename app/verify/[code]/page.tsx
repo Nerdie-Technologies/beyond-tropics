@@ -15,13 +15,13 @@ export default async function VerifyBadgePage({ params }: { params: Promise<{ co
   const { data: badge, error } = /^[0-9a-f]{32}$/i.test(code) ? await supabase.rpc('verify_guide_badge', { p_code: code }) : { data: null, error: null }
 
   return (
-    <div className="min-h-screen bg-canvas text-body">
+    <div className="min-h-screen text-body">
       <AppHeader />
-      <main className="mx-auto max-w-lg px-4 py-8 sm:px-6 lg:py-10">
+      <main className="page-shell grid justify-items-center py-8 lg:py-12 [&>*]:w-full [&>*]:max-w-2xl">
         {error ? <Problem title="We could not check this badge" detail="Check your connection and scan it again." />
           : !badge ? <Problem title="This badge is not valid" detail="It may be an old one. Ask your guide to open the badge in their own Beyond Tropics account and scan that." />
             : <Result badge={badge} isOwn={badge.guideId === user.id} />}
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-4">
           <Link href="/verify" className={outlineClass}>Scan another badge</Link>
           <Link href="/messages" className={outlineClass}>Messages</Link>
         </div>
@@ -34,7 +34,7 @@ function Problem({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="glass-panel p-6 text-center">
       <ShieldX className="mx-auto h-12 w-12 text-danger" />
-      <h1 className="mt-3 text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{title}</h1>
+      <h1 className="type-h2 mt-4 text-ink">{title}</h1>
       <p className="mt-2 text-sm text-soft">{detail}</p>
     </div>
   )
@@ -49,7 +49,7 @@ function Result({ badge, isOwn }: { badge: Check; isOwn: boolean }) {
 
   return (
     <section aria-label="Badge result" className="glass-panel overflow-hidden">
-      <div className={`flex items-center justify-center gap-2 px-5 py-4 font-semibold ${badge.valid ? 'bg-leaf-fill text-white' : 'bg-bad text-danger'}`}>
+      <div className={`flex items-center justify-center gap-2 px-4 sm:px-6 py-4 font-semibold ${badge.valid ? 'bg-leaf-fill text-white' : 'bg-bad text-danger'}`}>
         {badge.valid ? <><BadgeCheck className="h-6 w-6" /> Verified tour guide</> : <><ShieldX className="h-6 w-6" /> Not an active verified guide</>}
       </div>
       <div className="p-6 text-center">
@@ -57,8 +57,8 @@ function Result({ badge, isOwn }: { badge: Check; isOwn: boolean }) {
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={badge.avatarUrl} alt={name} className="mx-auto h-40 w-40 rounded-full object-cover" />
           : <span aria-hidden="true" className="mx-auto grid h-40 w-40 place-items-center rounded-full bg-good text-5xl font-semibold text-leaf">{name.slice(0, 1)}</span>}
-        <h1 className="mt-4 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>{name}</h1>
-        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 text-sm text-soft">
+        <h1 className="type-h2 mt-4 text-ink">{name}</h1>
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 text-sm text-soft">
           <span>Licence ending {badge.licenseEnd}</span>
           {badge.reviews > 0 && <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-coral text-coral" /> {Number(badge.rating).toFixed(1)} ({badge.reviews})</span>}
         </p>

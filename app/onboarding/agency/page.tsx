@@ -1,3 +1,4 @@
+import { SetupShell } from '@/components/setup-shell'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
@@ -21,18 +22,13 @@ export default async function AgencyOnboardingPage() {
   if (agency) redirect('/dashboard/agency')
 
   return (
-    <main className="min-h-screen bg-canvas px-4 py-10 text-body sm:py-16">
-      <div className="mx-auto max-w-2xl">
-        <p className="text-xs font-semibold uppercase text-clay">Agency setup</p>
-        <h1 className="mt-2 text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Create your agency profile</h1>
-        <p className="mt-2 text-sm leading-6 text-soft">Set up your public company page. You can update these details later.</p>
+    <SetupShell title="Create your agency profile" detail="Set up your public company page. You can update these details later.">
         <AgencyProfileForm initial={{
           agencyName: profile.full_name ?? '',
           registrationNumber: '',
           companyBio: '',
           avatarUrl: profile.avatar_url ?? '',
         }} />
-      </div>
-    </main>
+    </SetupShell>
   )
 }

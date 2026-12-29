@@ -16,7 +16,7 @@ export function PasswordForm({ email }: { email: string }) {
       <PasswordField name="confirmPassword" label="Confirm new password" autoComplete="new-password" errors={state.fieldErrors?.confirmPassword} />
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       {state.success && <p role="status" className="text-sm text-leaf">{state.success}</p>}
-      <button type="submit" disabled={isPending} className="press h-11 justify-self-start rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">
+      <button type="submit" disabled={isPending} className="press h-12 justify-self-start rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">
         {isPending ? 'Changing…' : 'Change password'}
       </button>
     </form>
@@ -28,10 +28,10 @@ function PasswordField({ name, label, hint, autoComplete, errors }: { name: stri
   return (
     <div>
       <label htmlFor={name} className="text-sm font-medium text-ink">{label}</label>
-      <input id={name} name={name} type="password" autoComplete={autoComplete} required aria-invalid={Boolean(errors?.length)} aria-describedby={describedBy} className="mt-1.5 h-11 w-full rounded-xl border border-line bg-surface px-3 text-body focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/25 aria-invalid:border-danger" />
+      <input id={name} name={name} type="password" autoComplete={autoComplete} required aria-invalid={Boolean(errors?.length)} aria-describedby={describedBy} className="mt-2 h-12 w-full rounded-xl border border-line bg-surface px-4 text-body focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/25 aria-invalid:border-danger" />
       {errors?.length
-        ? <p id={`${name}-error`} role="alert" className="mt-1.5 text-sm text-danger">{errors[0]}</p>
-        : hint && <p id={`${name}-hint`} className="mt-1.5 text-xs text-quiet">{hint}</p>}
+        ? <p id={`${name}-error`} role="alert" className="mt-2 text-sm text-danger">{errors[0]}</p>
+        : hint && <p id={`${name}-hint`} className="mt-2 text-xs text-quiet">{hint}</p>}
     </div>
   )
 }

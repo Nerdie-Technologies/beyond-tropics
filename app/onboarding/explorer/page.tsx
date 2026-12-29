@@ -1,3 +1,4 @@
+import { SetupShell } from '@/components/setup-shell'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { getViewer } from '@/lib/supabase/session'
@@ -12,16 +13,8 @@ export default async function ExplorerOnboardingPage() {
   if (!user) redirect('/auth/login')
 
   return (
-    <div className="flex min-h-screen items-start justify-center bg-muted/30 px-4 py-12">
-      <div className="w-full max-w-xl space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Tell us about your trip</h1>
-          <p className="text-sm text-muted-foreground">
-            This helps us recommend the right guides and packages.
-          </p>
-        </div>
-        <ExplorerForm email={user.email} />
-      </div>
-    </div>
+    <SetupShell title="Tell us about your trip" detail="This helps us recommend the right guides and packages.">
+      <ExplorerForm email={user.email} />
+    </SetupShell>
   )
 }

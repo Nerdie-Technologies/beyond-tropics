@@ -38,16 +38,16 @@ export function Certifications({ certifications, today, remindersOn }: { certifi
 
   return (
     <section id="certifications" aria-labelledby="certifications-title" className="scroll-mt-24 mt-8 glass-panel">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line-soft px-5 py-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line-soft px-4 sm:px-6 py-4">
         <div>
-          <p className="text-xs font-semibold uppercase text-clay">Only you can see these</p>
-          <h2 id="certifications-title" className="mt-1 text-xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Certifications and licences</h2>
+          <p className="type-eyebrow text-clay">Only you can see these</p>
+          <h2 id="certifications-title" className="type-h2 mt-1 text-ink">CTRE Tracker</h2>
           <p className="mt-1 text-sm text-body">Track expiry dates and get a reminder under the bell before each one runs out.</p>
         </div>
         <button type="button" onClick={() => setEditing('new')} className="press inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"><Plus className="h-4 w-4" /> Add certification</button>
       </div>
       {!remindersOn && (
-        <p className="flex items-center gap-2 border-b border-line-soft px-5 py-3 text-sm text-quiet">
+        <p className="flex items-center gap-2 border-b border-line-soft px-4 sm:px-6 py-4 text-sm text-quiet">
           <BellOff className="h-4 w-4 shrink-0" />
           <span>Renewal reminders are off. <Link href="/settings#notifications" className="font-medium text-leaf hover:underline">Turn them on in Settings</Link></span>
         </p>
@@ -57,13 +57,13 @@ export function Certifications({ certifications, today, remindersOn }: { certifi
           {sorted.map((cert) => <CertificationRow key={cert.id} cert={cert} today={today} onEdit={() => setEditing(cert)} />)}
         </ul>
       ) : (
-        <div className="px-5 py-8 text-center text-sm text-quiet">
+        <div className="px-4 sm:px-6 py-8 text-center text-sm text-quiet">
           <ShieldCheck className="mx-auto mb-2 h-6 w-6 text-faint" />
           Add your tourist guide licence, first aid certificate or any other permit with an expiry date, and you will be reminded before it needs renewing.
         </div>
       )}
 
-      <Modal open={editing !== null} onClose={close} eyebrow="Certifications and licences" title={editing === 'new' ? 'Add a certification' : 'Edit certification'}>
+      <Modal open={editing !== null} onClose={close} eyebrow="CTRE Tracker" title={editing === 'new' ? 'Add a certification' : 'Edit certification'}>
         <CertificationForm cert={editing === 'new' || editing === null ? undefined : editing} onSaved={close} />
       </Modal>
     </section>
@@ -92,7 +92,7 @@ function CertificationRow({ cert, today, onEdit }: { cert: Certification; today:
   ].filter(Boolean).join(' · ')
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <li className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-4">
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-ink">{cert.name}</p>
         {details && <p className="mt-1 text-xs text-quiet">{details}</p>}
@@ -100,9 +100,9 @@ function CertificationRow({ cert, today, onEdit }: { cert: Certification; today:
         {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <span className={`mr-2 rounded-full px-2.5 py-1 text-xs font-medium ${BADGE[stage]}`}>{badgeText(cert, stage, today)}</span>
-        <button type="button" onClick={onEdit} aria-label={`Edit ${cert.name}`} className="press grid h-9 w-9 place-items-center rounded-full text-soft hover:bg-inset"><Pencil className="h-4 w-4" /></button>
-        <button type="button" onClick={remove} disabled={deleting} aria-label={`Delete ${cert.name}`} className="press grid h-9 w-9 place-items-center rounded-full text-danger hover:bg-bad disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
+        <span className={`mr-2 rounded-full px-2 py-1 text-xs font-medium ${BADGE[stage]}`}>{badgeText(cert, stage, today)}</span>
+        <button type="button" onClick={onEdit} aria-label={`Edit ${cert.name}`} className="press grid h-10 w-10 place-items-center rounded-full text-soft hover:bg-inset"><Pencil className="h-4 w-4" /></button>
+        <button type="button" onClick={remove} disabled={deleting} aria-label={`Delete ${cert.name}`} className="press grid h-10 w-10 place-items-center rounded-full text-danger hover:bg-bad disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
       </div>
     </li>
   )
@@ -126,7 +126,7 @@ function CertificationForm({ cert, onSaved }: { cert?: Certification; onSaved: (
   const options: readonly number[] = REMIND_OPTIONS.includes(remindDays as (typeof REMIND_OPTIONS)[number]) ? REMIND_OPTIONS : [...REMIND_OPTIONS, remindDays].sort((a, b) => a - b)
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
       {cert && <input type="hidden" name="certificationId" value={cert.id} />}
       <Field label="Certification or licence" wide><input name="name" required minLength={2} maxLength={120} defaultValue={cert?.name} placeholder="Tourist guide licence" className={inputClass} /></Field>
       <Field label="Issued by (optional)"><input name="issuer" maxLength={120} defaultValue={cert?.issuer} placeholder="MOTAC" className={inputClass} /></Field>
@@ -142,14 +142,14 @@ function CertificationForm({ cert, onSaved }: { cert?: Certification; onSaved: (
       <Field label="Notes (optional)" wide><textarea name="notes" rows={2} maxLength={500} defaultValue={cert?.notes} placeholder="Renewal needs a refresher course and two photos" className={inputClass} /></Field>
       {state.error && <p role="alert" className="text-sm text-danger sm:col-span-2">{state.error}</p>}
       <div className="flex justify-end border-t border-line-soft pt-4 sm:col-span-2">
-        <button type="submit" disabled={isPending} className="press h-10 rounded-full bg-brand px-5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Saving…' : cert ? 'Save changes' : 'Add certification'}</button>
+        <button type="submit" disabled={isPending} className="press h-10 rounded-full bg-brand px-4 sm:px-6 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">{isPending ? 'Saving…' : cert ? 'Save changes' : 'Add certification'}</button>
       </div>
     </form>
   )
 }
 
 function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
-  return <label className={`block space-y-1.5 text-xs font-medium text-soft ${wide ? 'sm:col-span-2' : ''}`}><span>{label}</span>{children}</label>
+  return <label className={`block space-y-2 text-xs font-medium text-soft ${wide ? 'sm:col-span-2' : ''}`}><span>{label}</span>{children}</label>
 }
 
-const inputClass = 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15'
+const inputClass = 'w-full rounded-xl border border-line bg-surface px-4 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15'

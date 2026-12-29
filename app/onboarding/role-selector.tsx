@@ -17,13 +17,13 @@ export function RoleSelector() {
   }
 
   return (
-    <div className="w-full max-w-2xl space-y-6 text-center">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">How will you use Beyond Tropics?</h1>
-        <p className="text-sm text-muted-foreground">You can&apos;t switch roles later, so choose carefully.</p>
+    <div className="space-y-8 text-center">
+      <div>
+        <h1 className="type-h1 text-ink">How will you use Beyond Tropics?</h1>
+        <p className="type-lead mt-4 text-soft">You can&apos;t switch roles later, so choose carefully.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
         <Card
           role="button"
           aria-disabled={isPending}

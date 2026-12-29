@@ -18,11 +18,11 @@ type SearchParams = Promise<{ when?: string | string[] }>
 
 export default function FreeTodayPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="flex min-h-screen flex-col bg-sand text-body">
+    <div className="flex min-h-screen flex-col text-body">
       <SiteHeader />
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Guides free right now</h1>
-        <p className="mt-2 text-sm text-body/70">Verified local guides with an open day. Send a request and they reply with a price.</p>
+      <div className="page-shell flex-1 py-10">
+        <h1 className="type-h1 text-ink">Guides free right now</h1>
+        <p className="type-lead mt-2 max-w-3xl text-soft">Verified local guides with an open day. Send a request and they reply with a price.</p>
         <Suspense fallback={<div role="status" aria-label="Loading guides" className="skeleton mt-6 h-72" />}>
           <FreeGuides searchParams={searchParams} />
         </Suspense>
@@ -45,35 +45,35 @@ async function FreeGuides({ searchParams }: { searchParams: SearchParams }) {
     <>
       <nav aria-label="When" className="mt-6 flex flex-wrap gap-2">
         {(Object.keys(PERIODS) as Period[]).map((value) => (
-          <Link key={value} href={value === 'today' ? '/free-today' : `/free-today?when=${value}`} aria-current={value === period ? 'true' : undefined} className="press rounded-full border border-line bg-surface px-5 py-2 text-sm font-medium text-body hover:border-leaf aria-[current]:border-leaf aria-[current]:bg-good aria-[current]:text-leaf">{PERIODS[value]}</Link>
+          <Link key={value} href={value === 'today' ? '/free-today' : `/free-today?when=${value}`} aria-current={value === period ? 'true' : undefined} className="press rounded-full border border-line bg-surface px-6 py-2 text-sm font-medium text-body hover:border-leaf aria-[current]:border-leaf aria-[current]:bg-good aria-[current]:text-leaf">{PERIODS[value]}</Link>
         ))}
       </nav>
       {guides.length ? (
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="card-grid mt-8">
           {guides.map((guide) => (
-            <li key={guide.id} className="glass-card flex flex-col gap-4 p-5">
-              <div className="flex items-center gap-3">
+            <li key={guide.id} className="glass-card flex flex-col gap-4 p-4 sm:p-6">
+              <div className="flex items-center gap-4">
                 <GuidePicture name={guide.name} src={guide.avatarUrl} />
                 <div className="min-w-0">
-                  <h2 className="font-medium text-ink"><Link href={`/guides/${guide.id}`} className="hover:underline">{guide.name}</Link></h2>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-quiet"><Star className="h-3.5 w-3.5 fill-coral text-coral" />{guide.rating.toFixed(1)} ({guide.reviewCount}) · {guide.languages.join(', ') || 'Languages not listed'}</p>
-                  <p className="mt-0.5 text-xs font-medium text-leaf">Free {guide.dates.map(formatDay).join(' and ')}</p>
+                  <h2 className="type-title text-ink"><Link href={`/guides/${guide.id}`} className="hover:underline">{guide.name}</Link></h2>
+                  <p className="mt-1 flex items-center gap-1 text-xs text-quiet"><Star className="h-4 w-4 fill-coral text-coral" />{guide.rating.toFixed(1)} ({guide.reviewCount}) · {guide.languages.join(', ') || 'Languages not listed'}</p>
+                  <p className="mt-1 text-xs font-medium text-leaf">Free {guide.dates.map(formatDay).join(' and ')}</p>
                 </div>
               </div>
               {guide.rates.length ? (
                 <ul className="space-y-1 text-sm">
-                  {guide.rates.slice(0, 3).map((rate) => <li key={rate.id} className="flex justify-between gap-3"><span className="text-soft">{rateName(rate)}</span><span className="shrink-0 font-medium text-ink">{formatRate(rate)}</span></li>)}
+                  {guide.rates.slice(0, 3).map((rate) => <li key={rate.id} className="flex justify-between gap-4"><span className="text-soft">{rateName(rate)}</span><span className="shrink-0 font-medium text-ink">{formatRate(rate)}</span></li>)}
                 </ul>
               ) : <p className="text-sm text-quiet">Rates on request</p>}
-              {canRequest && <Link href={`/trips?guide=${guide.id}&date=${guide.dates[0]}#request`} className="press mt-auto inline-flex h-10 items-center justify-center rounded-full bg-brand px-5 text-sm font-medium text-white hover:bg-brand-hover">Request this guide</Link>}
+              {canRequest && <Link href={`/trips?guide=${guide.id}&date=${guide.dates[0]}#request`} className="press mt-auto inline-flex h-10 items-center justify-center rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover">Request this guide</Link>}
             </li>
           ))}
         </ul>
       ) : (
-        <div className="glass-card mt-6 px-5 py-12 text-center">
+        <div className="glass-card mt-6 px-4 sm:px-6 py-12 text-center">
           <p className="font-medium text-ink">No guides are marked free {period === 'weekend' ? 'this weekend' : period}.</p>
           <p className="mt-1 text-sm text-quiet">Tell them what you need and they can still offer.</p>
-          {canRequest && <Link href="/trips#request" className="press mt-5 inline-flex h-10 items-center rounded-full bg-brand px-5 text-sm font-medium text-white hover:bg-brand-hover">Ask the guides</Link>}
+          {canRequest && <Link href="/trips#request" className="press mt-6 inline-flex h-10 items-center rounded-full bg-brand px-6 text-sm font-medium text-white hover:bg-brand-hover">Ask the guides</Link>}
         </div>
       )}
     </>

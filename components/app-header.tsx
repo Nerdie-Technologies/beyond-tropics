@@ -5,8 +5,8 @@ import { HeaderMenu } from '@/components/header-menu'
 export function AppHeader() {
   return (
     <header className="glass-bar-forest sticky top-0 z-40 text-cream">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="text-lg font-semibold" style={{ fontFamily: 'var(--font-fraunces)' }}>Beyond Tropics</Link>
+      <div className="page-shell flex h-16 items-center justify-between gap-4">
+        <Link href="/" className="type-h3">Beyond Tropics</Link>
         <HeaderMenu tone="dark" />
       </div>
     </header>
