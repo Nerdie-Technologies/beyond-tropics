@@ -1,4 +1,4 @@
-export const NOTIFICATION_CATEGORIES = ['messages', 'bookings', 'requests'] as const
+export const NOTIFICATION_CATEGORIES = ['messages', 'bookings', 'requests', 'renewals'] as const
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number]
 export type NotificationPrefs = Record<NotificationCategory, boolean>
 
@@ -18,5 +18,6 @@ export function parseNotificationPrefs(value: unknown): NotificationPrefs {
     messages: saved.messages !== false,
     bookings: saved.bookings !== false,
     requests: saved.requests !== false,
+    renewals: saved.renewals !== false,
   }
 }

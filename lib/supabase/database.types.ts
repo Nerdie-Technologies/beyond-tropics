@@ -249,6 +249,27 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['guide_past_jobs']['Row']>
         Relationships: []
       }
+      guide_certifications: {
+        Row: {
+          id: string
+          tour_guide_id: string
+          name: string
+          issuer: string
+          reference_number: string
+          issued_on: string | null
+          expires_on: string | null
+          remind_days_before: number
+          notes: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['guide_certifications']['Row']> & {
+          tour_guide_id: string
+          name: string
+        }
+        Update: Partial<Database['public']['Tables']['guide_certifications']['Row']>
+        Relationships: []
+      }
       guide_recommendations: {
         Row: { tour_guide_id: string; recommender_id: string; created_at: string }
         Insert: { tour_guide_id: string; recommender_id: string; created_at?: string }

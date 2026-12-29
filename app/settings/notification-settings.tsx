@@ -21,6 +21,7 @@ const REQUEST_COPY: Record<string, { label: string; detail: string }> = {
 function rowFor(category: NotificationCategory, role: string) {
   if (category === 'messages') return { label: 'Messages', detail: 'When someone writes in one of your booking chats' }
   if (category === 'bookings') return BOOKING_DETAIL[role] ? { label: 'Bookings', detail: BOOKING_DETAIL[role] } : null
+  if (category === 'renewals') return role === 'tour_guide' ? { label: 'Licence renewals', detail: 'When a certification or licence on your dashboard is close to expiring, and again in its last week' } : null
   return REQUEST_COPY[role] ?? null
 }
 

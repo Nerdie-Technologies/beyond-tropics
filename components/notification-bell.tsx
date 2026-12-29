@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Bell, CalendarCheck, Handshake, MessageCircle, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarCheck, Handshake, MessageCircle, ShieldAlert, type LucideIcon } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { iconButtonClass, type HeaderTone } from '@/components/icon-button'
 import type { NotificationCategory } from '@/lib/notifications'
@@ -12,6 +12,7 @@ const ICONS: Record<NotificationCategory, LucideIcon> = {
   messages: MessageCircle,
   bookings: CalendarCheck,
   requests: Handshake,
+  renewals: ShieldAlert,
 }
 const timeFormat = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
