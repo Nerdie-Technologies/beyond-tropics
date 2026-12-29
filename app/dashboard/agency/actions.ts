@@ -1,9 +1,10 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { PACKAGES_TAG } from '@/lib/supabase/queries'
 
 export type AgencyActionState = { error?: string; success?: string; fieldErrors?: Record<string, string[]> }
 
@@ -58,6 +59,7 @@ export async function updateAgencyProfile(
 
   revalidatePath('/dashboard/agency')
   revalidatePath(`/agencies/${agencyId}`)
+  updateTag(PACKAGES_TAG)
   return { success: 'Agency profile updated.' }
 }
 

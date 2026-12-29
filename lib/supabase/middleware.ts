@@ -5,6 +5,17 @@ import { NextResponse, type NextRequest } from 'next/server'
 const PUBLIC_ROUTES = ['/', '/packages', '/api/search', '/auth/logout', '/account-status']
 const AUTH_ROUTES = ['/auth/login', '/auth/signup', '/auth/callback']
 
+// Remembers that an account was active a moment ago, so moving between pages
+// does not repeat the lookup. A new suspension reaches this redirect within
+// the window; row-level security blocks the account's data access at once.
+const ACTIVE_TTL_MS = 30_000
+const activeUntil = new Map<string, number>()
+
+function rememberActive(userId: string) {
+  if (activeUntil.size > 5_000) activeUntil.clear()
+  activeUntil.set(userId, Date.now() + ACTIVE_TTL_MS)
+}
+
 function isPublicPath(pathname: string) {
   return (
     PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`)) ||
@@ -39,40 +50,43 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
+  // Redirects must carry any session cookies refreshed below, otherwise the
+  // rotated refresh token is lost and the visitor is signed out.
+  function redirectTo(pathname: string, params: Record<string, string> = {}) {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname
+    url.search = new URLSearchParams(params).toString()
+    const response = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie))
+    return response
+  }
+
   // IMPORTANT: avoid writing logic between createServerClient and
-  // getUser() — it can cause hard-to-debug session refresh issues.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // getClaims() — it can cause hard-to-debug session refresh issues.
+  // getClaims() refreshes an expired session and verifies the token locally.
+  const { data } = await supabase.auth.getClaims()
+  const userId = data?.claims.sub
 
   const { pathname } = request.nextUrl
 
-  if (user && pathname !== '/auth/logout' && pathname !== '/account-status') {
+  if (userId && pathname !== '/auth/logout' && pathname !== '/account-status' && (activeUntil.get(userId) ?? 0) < Date.now()) {
     const { data: profile } = await supabase
       .from('profiles')
       .select('account_status')
-      .eq('id', user.id)
+      .eq('id', userId)
       .maybeSingle()
-
     if (profile?.account_status && profile.account_status !== 'active') {
-      const url = request.nextUrl.clone()
-      url.pathname = '/account-status'
-      url.searchParams.set('status', profile.account_status)
-      return NextResponse.redirect(url)
+      return redirectTo('/account-status', { status: profile.account_status })
     }
+    if (profile) rememberActive(userId)
   }
 
-  if (!user && !isPublicPath(pathname)) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/auth/login'
-    url.searchParams.set('next', pathname)
-    return NextResponse.redirect(url)
+  if (!userId && !isPublicPath(pathname)) {
+    return redirectTo('/auth/login', { next: pathname })
   }
 
-  if (user && AUTH_ROUTES.some((route) => pathname.startsWith(route)) && pathname !== '/auth/callback') {
-    const url = request.nextUrl.clone()
-    url.pathname = '/onboarding'
-    return NextResponse.redirect(url)
+  if (userId && AUTH_ROUTES.some((route) => pathname.startsWith(route)) && pathname !== '/auth/callback') {
+    return redirectTo('/onboarding')
   }
 
   return supabaseResponse

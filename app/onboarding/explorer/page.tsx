@@ -1,16 +1,13 @@
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/supabase/session'
 import { ExplorerForm } from './explorer-form'
 
 export const instant = false
 
 export default async function ExplorerOnboardingPage() {
   await connection()
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   if (!user) redirect('/auth/login')
 
@@ -23,7 +20,7 @@ export default async function ExplorerOnboardingPage() {
             This helps us recommend the right guides and packages.
           </p>
         </div>
-        <ExplorerForm email={user.email ?? ''} />
+        <ExplorerForm email={user.email} />
       </div>
     </div>
   )

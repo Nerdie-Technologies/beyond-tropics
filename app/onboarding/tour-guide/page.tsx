@@ -1,16 +1,13 @@
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { getViewer } from '@/lib/supabase/session'
 import { TourGuideForm } from './tour-guide-form'
 
 export const instant = false
 
 export default async function TourGuideOnboardingPage() {
   await connection()
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   if (!user) redirect('/auth/login')
 
@@ -23,7 +20,7 @@ export default async function TourGuideOnboardingPage() {
             We verify every guide&apos;s license before packages go live.
           </p>
         </div>
-        <TourGuideForm email={user.email ?? ''} />
+        <TourGuideForm email={user.email} />
       </div>
     </div>
   )

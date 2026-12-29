@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { ShieldCheck, Lock, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
@@ -8,8 +9,6 @@ import { PackageCarousel } from '@/components/package-carousel'
 import { getFeaturedPackages } from '@/lib/supabase/queries'
 import { PackageSearch } from '@/components/package-search'
 import { GlassCard } from '@/components/liquid-glass'
-
-export const instant = false
 
 const VALUE_PROPS = [
   {
@@ -29,15 +28,13 @@ const VALUE_PROPS = [
   },
 ]
 
-export default async function HomePage() {
-  const featured = await getFeaturedPackages(6)
-
+export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#F2ECD8] text-[#1C2420]">
+    <div className="min-h-screen bg-sand text-body">
       <SiteHeader />
 
       {/* Hero */}
-      <section className="bg-[#163A2E]/90 backdrop-blur-lg text-[#F2ECD8]">
+      <section className="bg-forest text-cream">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.2fr_0.8fr] md:py-24">
           <div>
             <h1
@@ -46,7 +43,7 @@ export default async function HomePage() {
             >
               See Malaysia the way locals actually see it
             </h1>
-            <p className="mt-5 max-w-md text-[#F2ECD8]/90">
+            <p className="mt-5 max-w-md text-cream/90">
               Book tours led by verified local guides — from street-food crawls in Penang to
               kampung hikes in Pahang.
             </p>
@@ -62,12 +59,12 @@ export default async function HomePage() {
 
       {/* Value props */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="grid gap-8 divide-y divide-[#D9C79C]/60 sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
+        <div className="grid gap-5 sm:grid-cols-3">
           {VALUE_PROPS.map(({ icon: Icon, title, body }) => (
             <GlassCard key={title} className="p-6 flex flex-col gap-2">
-              <Icon className="h-5 w-5 text-[#2E7D5B]" />
-              <p className="font-medium text-[#163A2E]">{title}</p>
-              <p className="text-sm text-[#1C2420]/70">{body}</p>
+              <Icon className="h-5 w-5 text-leaf" />
+              <p className="font-medium text-ink">{title}</p>
+              <p className="text-sm text-body/70">{body}</p>
             </GlassCard>
           ))}
         </div>
@@ -75,37 +72,26 @@ export default async function HomePage() {
 
       {/* Featured packages */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <PackageCarousel
-          title="Featured tours"
-          subtitle={featured.length > 0 ? `${featured.length} tours match your filters` : undefined}
-          showAllLink="/packages"
-          emptyState={
-            <div className="px-5 py-8 text-center">
-              <p className="rounded-lg border border-dashed border-[#D9C79C] p-8 text-center text-sm text-[#1C2420]/60 inline-block">
-                No tours are listed yet. Once a verified guide publishes a package, it shows up here.
-              </p>
-            </div>
-          }
-        >
-          {featured.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
-        </PackageCarousel>
+        <Suspense fallback={<div className="skeleton h-[32rem]" />}>
+          <FeaturedTours />
+        </Suspense>
       </section>
 
       {/* Guide CTA */}
-      <section className="bg-[#D9C79C]/40 backdrop-blur-sm">
+      <section className="bg-sand-line/25">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <GlassCard className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 border-none shadow-sm">
+          <GlassCard className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6">
             <div>
-              <h2 className="text-2xl font-semibold text-[#163A2E]" style={{ fontFamily: 'var(--font-fraunces)' }}>
+              <h2 className="text-2xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>
                 Host tours of your own
               </h2>
-              <p className="mt-2 max-w-md text-sm text-[#1C2420]/70">
+              <p className="mt-2 max-w-md text-sm text-body/70">
                 List your packages, manage bookings, and get paid out — once your TG license is verified.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/auth/signup" className="rounded-md bg-[#163A2E] px-6 py-3 font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]">Become a guide</Link>
-              <Link href="/auth/signup" className="rounded-md border border-[#163A2E] px-6 py-3 font-medium text-[#163A2E] hover:bg-[#163A2E]/5">Register as an agency</Link>
+              <Link href="/auth/signup" className="press rounded-full bg-brand px-6 py-3 font-medium text-cream hover:bg-brand-hover">Become a guide</Link>
+              <Link href="/auth/signup" className="press rounded-full border border-ink px-6 py-3 font-medium text-ink hover:bg-ink/5">Register as an agency</Link>
             </div>
           </GlassCard>
         </div>
@@ -113,5 +99,25 @@ export default async function HomePage() {
 
       <SiteFooter />
     </div>
+  )
+}
+
+async function FeaturedTours() {
+  const featured = await getFeaturedPackages(6)
+  return (
+    <PackageCarousel
+      title="Featured tours"
+      subtitle={featured.length > 0 ? 'The newest trips from verified local hosts' : undefined}
+      showAllLink="/packages"
+      emptyState={
+        <div className="px-5 py-8 text-center">
+          <p className="rounded-lg border border-dashed border-sand-line p-8 text-center text-sm text-body/60 inline-block">
+            No tours are listed yet. Once a verified guide publishes a package, it shows up here.
+          </p>
+        </div>
+      }
+    >
+      {featured.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
+    </PackageCarousel>
   )
 }

@@ -1,9 +1,10 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { PACKAGES_TAG } from '@/lib/supabase/queries'
 
 export type DashboardActionState = { error?: string; success?: string }
 
@@ -82,7 +83,7 @@ export async function createPackage(
 
   if (error) return { error: error.message }
   revalidatePath('/dashboard/tour-guide')
-  revalidatePath('/packages')
+  updateTag(PACKAGES_TAG)
   return { success: 'Package created.' }
 }
 
@@ -108,7 +109,7 @@ export async function updatePackage(
   if (error) return { error: error.message }
   if (!data) return { error: 'Package not found or you do not have permission to change it.' }
   revalidatePath('/dashboard/tour-guide')
-  revalidatePath('/packages')
+  updateTag(PACKAGES_TAG)
   return { success: 'Package updated.' }
 }
 
@@ -134,7 +135,7 @@ export async function deletePackage(
   }
   if (!data) return { error: 'Package not found or you do not have permission to delete it.' }
   revalidatePath('/dashboard/tour-guide')
-  revalidatePath('/packages')
+  updateTag(PACKAGES_TAG)
   return { success: 'Package deleted.' }
 }
 
@@ -150,7 +151,7 @@ export async function setPackageActive(packageId: string, isActive: boolean) {
 
   if (error) throw new Error(error.message)
   revalidatePath('/dashboard/tour-guide')
-  revalidatePath('/packages')
+  updateTag(PACKAGES_TAG)
 }
 
 export async function setAvailability(availableDate: string, isAvailable: boolean) {

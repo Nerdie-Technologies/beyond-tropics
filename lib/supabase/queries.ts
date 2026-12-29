@@ -1,4 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
+import 'server-only'
+import { cacheLife, cacheTag } from 'next/cache'
+import { publicSupabase } from '@/lib/supabase/public'
+
+/** Expire this tag whenever a package, its host or its visibility changes. */
+export const PACKAGES_TAG = 'packages'
 
 export type ItineraryStop = { label?: string; name?: string } | string
 
@@ -30,7 +35,7 @@ type RawPackageRow = Omit<PackageListing, 'guideName' | 'averageRating' | 'total
 
 /** Adds only fields explicitly exposed by the verified-guide public projection. */
 async function withGuideNames(rows: RawPackageRow[]): Promise<PackageListing[]> {
-  const supabase = await createClient()
+  const supabase = publicSupabase
   const guideIds = [...new Set(rows.flatMap((row) => row.tg_id ? [row.tg_id] : []))]
   const agencyIds = [...new Set(rows.flatMap((row) => row.agency_id ? [row.agency_id] : []))]
 
@@ -61,32 +66,38 @@ async function withGuideNames(rows: RawPackageRow[]): Promise<PackageListing[]> 
   })
 }
 
-/** Homepage "Featured packages" — most recently listed active packages. */
-export async function getFeaturedPackages(limit = 6): Promise<PackageListing[]> {
-  const supabase = await createClient()
+/**
+ * Every publicly listed package, newest first. The whole catalogue is one
+ * cache entry, so the homepage, the filters and the search box all answer
+ * from memory. PostgREST returns at most 1,000 rows; move filtering back into
+ * SQL before the catalogue gets near that.
+ */
+async function getCatalogue(): Promise<PackageListing[]> {
+  'use cache'
+  cacheTag(PACKAGES_TAG)
 
-  const { data, error } = await supabase
+  const { data, error } = await publicSupabase
     .from('tour_packages')
     .select(PACKAGE_COLUMNS)
     .eq('is_active', true)
     .order('created_at', { ascending: false })
-    .limit(limit)
 
-  if (error || !data) return []
+  if (error || !data) {
+    // Do not keep an empty catalogue around because of a brief outage.
+    cacheLife('seconds')
+    return []
+  }
+  cacheLife('minutes')
   return withGuideNames(data as unknown as RawPackageRow[])
 }
 
-export async function getAgencyPackages(agencyId: string): Promise<PackageListing[]> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('tour_packages')
-    .select(PACKAGE_COLUMNS)
-    .eq('agency_id', agencyId)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+/** Homepage "Featured packages" — most recently listed active packages. */
+export async function getFeaturedPackages(limit = 6): Promise<PackageListing[]> {
+  return (await getCatalogue()).slice(0, limit)
+}
 
-  if (error || !data) return []
-  return withGuideNames(data as unknown as RawPackageRow[])
+export async function getAgencyPackages(agencyId: string): Promise<PackageListing[]> {
+  return (await getCatalogue()).filter((pkg) => pkg.agency_id === agencyId)
 }
 
 export type PackageFilters = {
@@ -97,44 +108,31 @@ export type PackageFilters = {
   languages?: string[]
 }
 
-/**
- * Explorer Discovery — filtered active packages. Location/price/text filters
- * run at the database level; the language filter runs in JS after fetch,
- * since it applies to the joined tour_guides row rather than a plain column
- * on tour_packages (see note in app/packages/page.tsx for why).
- */
+function includesText(value: string | null, text: string) {
+  return value?.toLowerCase().includes(text) ?? false
+}
+
+/** Explorer Discovery — filtered active packages. */
 export async function getFilteredPackages(filters: PackageFilters): Promise<PackageListing[]> {
-  const supabase = await createClient()
+  const text = filters.q?.trim().toLowerCase()
+  return (await getCatalogue()).filter((pkg) =>
+    (!text || includesText(pkg.title, text) || includesText(pkg.description, text))
+    && (!filters.location || pkg.location === filters.location)
+    && (filters.minPrice === undefined || pkg.base_price_rmy >= filters.minPrice)
+    && (filters.maxPrice === undefined || pkg.base_price_rmy <= filters.maxPrice)
+    && (!filters.languages?.length || filters.languages.some((language) => pkg.badgeLanguages.includes(language))))
+}
 
-  let query = supabase.from('tour_packages').select(PACKAGE_COLUMNS).eq('is_active', true)
-
-  if (filters.q) {
-    query = query.or(`title.ilike.%${filters.q}%,description.ilike.%${filters.q}%`)
-  }
-  if (filters.location) {
-    query = query.eq('location', filters.location)
-  }
-  if (filters.minPrice !== undefined) {
-    query = query.gte('base_price_rmy', filters.minPrice)
-  }
-  if (filters.maxPrice !== undefined) {
-    query = query.lte('base_price_rmy', filters.maxPrice)
-  }
-
-  const { data, error } = await query.order('created_at', { ascending: false })
-  if (error || !data) return []
-
-  const packages = await withGuideNames(data as unknown as RawPackageRow[])
-
-  if (filters.languages?.length) {
-    return packages.filter((p) => filters.languages!.some((lang) => p.badgeLanguages.includes(lang)))
-  }
-  return packages
+/** Search-box suggestions, matched on title or destination. */
+export async function searchPackages(query: string, limit = 6) {
+  const text = query.trim().toLowerCase()
+  return (await getCatalogue())
+    .filter((pkg) => includesText(pkg.title, text) || includesText(pkg.location, text))
+    .slice(0, limit)
+    .map(({ id, title, location, cover_image_url, base_price_rmy }) => ({ id, title, location, cover_image_url, base_price_rmy }))
 }
 
 /** Distinct locations across active packages, for the discovery page's location filter. */
 export async function getDistinctLocations(): Promise<string[]> {
-  const supabase = await createClient()
-  const { data } = await supabase.from('tour_packages').select('location').eq('is_active', true)
-  return [...new Set((data ?? []).map((r) => r.location))].sort()
+  return [...new Set((await getCatalogue()).map((pkg) => pkg.location))].sort()
 }

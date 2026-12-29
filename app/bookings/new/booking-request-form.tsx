@@ -23,9 +23,9 @@ export function BookingRequestForm({
   const [state, formAction, isPending] = useActionState(requestTourBooking, initialState)
   const canRequest = !guideHosted || availableDates.length > 0
   return (
-    <form action={formAction} className="mt-5 grid gap-4 border-b border-[#CFCFC4] pb-6 sm:grid-cols-2">
+    <form action={formAction} className="mt-5 grid gap-4 border-b border-line pb-6 sm:grid-cols-2">
       <input type="hidden" name="packageId" value={packageId} />
-      <label className="space-y-2 text-sm font-medium text-[#425349]">Booking date
+      <label className="space-y-2 text-sm font-medium text-soft">Booking date
         {guideHosted ? (
           <select name="bookingDate" required defaultValue="" className={inputClass}>
             <option value="" disabled>Select an available date</option>
@@ -33,15 +33,15 @@ export function BookingRequestForm({
           </select>
         ) : <input name="bookingDate" type="date" min={today} required className={inputClass} />}
       </label>
-      <label className="space-y-2 text-sm font-medium text-[#425349]">Guests
+      <label className="space-y-2 text-sm font-medium text-soft">Guests
         <input name="numPax" type="number" min="1" max={maxGroupSize} defaultValue={Math.min(defaultGuests, maxGroupSize)} required className={inputClass} />
       </label>
-      {guideHosted && !availableDates.length && <p className="text-sm text-[#A34738] sm:col-span-2">This guide has not opened any future dates yet. Choose another package or check back later.</p>}
-      {state.error && <p role="alert" className="text-sm text-[#A34738] sm:col-span-2">{state.error}</p>}
-      {state.fieldErrors && Object.values(state.fieldErrors).flat().map((error) => <p role="alert" key={error} className="text-sm text-[#A34738] sm:col-span-2">{error}</p>)}
-      <button type="submit" disabled={isPending || !canRequest} className="h-11 bg-[#F0624A] px-5 text-sm font-medium text-white hover:bg-[#D9513D] disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start">{isPending ? 'Sending request…' : 'Send booking request'}</button>
+      {guideHosted && !availableDates.length && <p className="text-sm text-danger sm:col-span-2">This guide has not opened any future dates yet. Choose another package or check back later.</p>}
+      {state.error && <p role="alert" className="text-sm text-danger sm:col-span-2">{state.error}</p>}
+      {state.fieldErrors && Object.values(state.fieldErrors).flat().map((error) => <p role="alert" key={error} className="text-sm text-danger sm:col-span-2">{error}</p>)}
+      <button type="submit" disabled={isPending || !canRequest} className="h-11 bg-coral-fill px-5 text-sm font-medium text-white hover:bg-coral-hover disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start">{isPending ? 'Sending request…' : 'Send booking request'}</button>
     </form>
   )
 }
 
-const inputClass = 'w-full border border-[#CFD4CC] bg-white px-3 py-2.5 text-sm text-[#25392C] focus:border-[#3B765B] focus:outline-none focus:ring-2 focus:ring-[#3B765B]/15'
+const inputClass = 'w-full border border-line bg-surface px-3 py-2.5 text-sm text-ink focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15 rounded-xl'

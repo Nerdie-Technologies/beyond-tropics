@@ -1,92 +1,79 @@
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
-import { SignOutButton } from '@/components/sign-out-button'
+import { Suspense } from 'react'
 import { MobileMenu } from '@/components/liquid-glass/mobile-menu'
-import { PUBLIC_NAV_LINKS as NAV_LINKS } from '@/components/nav-links'
+import { PUBLIC_NAV_LINKS } from '@/components/nav-links'
+import { NotificationBell } from '@/components/notification-bell'
+import { SettingsLink } from '@/components/settings-link'
+import { SignOutButton } from '@/components/sign-out-button'
+import { ThemeToggle } from '@/components/theme-toggle'
+import { getViewer, getViewerProfile } from '@/lib/supabase/session'
 
-export async function SiteHeader() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+const DASHBOARDS: Record<string, { href: string; label: string }> = {
+  tour_guide: { href: '/dashboard/tour-guide', label: 'Guide dashboard' },
+  agency: { href: '/dashboard/agency', label: 'Agency dashboard' },
+  explorer: { href: '/dashboard/explorer', label: 'Explorer dashboard' },
+}
 
-  const { data: profile } = user ? await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle()
-    : { data: null }
-
+/** Static except for the account controls, which stream in once the session is read. */
+export function SiteHeader() {
   return (
-    <header className="border-b border-[#D9C79C]/60 bg-[#F2ECD8]/60 backdrop-blur-md sticky top-0 z-40">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-[#163A2E]">
+    <header className="glass-bar sticky top-0 z-40">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link href="/" className="flex items-center gap-2 text-ink">
           <LogoMark />
-          <span
-            className="text-lg font-semibold tracking-tight"
-            style={{ fontFamily: 'var(--font-fraunces)' }}
-          >
+          <span className="text-lg font-semibold tracking-tight" style={{ fontFamily: 'var(--font-fraunces)' }}>
             Beyond Tropics
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm text-[#1C2420] md:flex">
-          {NAV_LINKS.map((link, i) => (
-            <Link key={`${link.label}-${i}`} href={link.href} className="hover:text-[#2E7D5B]">
-              {link.label}
-            </Link>
+        <nav aria-label="Main" className="hidden items-center gap-6 text-sm text-body lg:flex">
+          {PUBLIC_NAV_LINKS.map((link) => (
+            <Link key={link.label} href={link.href} className="hover:text-leaf">{link.label}</Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          {user ? (
-            <div className="hidden md:flex items-center gap-3">
-              <Link href="/messages" className="text-sm font-medium text-[#1C2420]/75 hover:text-[#163A2E]">Messages</Link>
-              {profile?.role === 'tour_guide' ? (
-                <>
-                  <Link href="/dashboard/tour-guide" className="rounded-md bg-[#163A2E] px-4 py-2 text-sm font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]">Guide dashboard</Link>
-                  <Link href="/dashboard/tour-guide/profile" className="text-sm font-medium text-[#1C2420]/75 hover:text-[#163A2E]">Profile</Link>
-                </>
-              ) : profile?.role === 'agency' ? (
-                <>
-                  <Link href="/dashboard/agency" className="rounded-md bg-[#163A2E] px-4 py-2 text-sm font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]">Agency dashboard</Link>
-                  <Link href="/dashboard/agency/profile" className="text-sm font-medium text-[#1C2420]/75 hover:text-[#163A2E]">Profile</Link>
-                </>
-              ) : profile?.role === 'explorer' ? (
-                <>
-                  <Link href="/dashboard/explorer" className="rounded-md bg-[#163A2E] px-4 py-2 text-sm font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]">Explorer dashboard</Link>
-                  <Link href="/dashboard/explorer/profile" className="text-sm font-medium text-[#1C2420]/75 hover:text-[#163A2E]">Profile</Link>
-                </>
-              ) : (
-                <Link href="/onboarding" className="rounded-md bg-[#163A2E] px-4 py-2 text-sm font-medium text-[#F2ECD8] hover:bg-[#2E7D5B]">My account</Link>
-              )}
-              <SignOutButton className="text-[#1C2420]/75 hover:text-[#163A2E]" />
-            </div>
-          ) : (
-            <>
-              <Link href="/auth/login" className="hidden text-sm font-medium text-[#1C2420] hover:text-[#2E7D5B] sm:block">Log in</Link>
-              <Link
-                href="/auth/signup"
-                className="rounded-md bg-[#F0624A] px-4 py-2 text-sm font-medium text-white hover:bg-[#d8543e]"
-              >
-                Sign up
-              </Link>
-            </>
-          )}
-          <MobileMenu user={user} profile={profile} />
+        <div className="flex h-10 items-center gap-1">
+          <Suspense fallback={<div className="skeleton h-9 w-28 !rounded-full" />}>
+            <AccountControls />
+          </Suspense>
         </div>
       </div>
     </header>
   )
 }
 
+async function AccountControls() {
+  const [viewer, profile] = await Promise.all([getViewer(), getViewerProfile()])
+  const dashboard = DASHBOARDS[profile?.role ?? ''] ?? { href: '/onboarding', label: 'My account' }
+
+  return (
+    <>
+      {viewer ? (
+        <>
+          <div className="mr-1 hidden items-center gap-4 md:flex">
+            <Link href="/messages" className="text-sm font-medium text-body/75 hover:text-ink">Messages</Link>
+            <Link href={dashboard.href} className="press rounded-full bg-brand px-4 py-2 text-sm font-medium text-cream hover:bg-brand-hover">{dashboard.label}</Link>
+          </div>
+          <NotificationBell tone="light" />
+          <SettingsLink tone="light" className="hidden md:grid" />
+          <SignOutButton className="ml-1 hidden text-body/75 hover:text-ink md:inline-flex" />
+        </>
+      ) : (
+        <>
+          <ThemeToggle />
+          <Link href="/auth/login" className="mx-2 hidden text-sm font-medium text-body hover:text-leaf sm:block">Log in</Link>
+          <Link href="/auth/signup" className="press rounded-full bg-coral-fill px-4 py-2 text-sm font-medium text-white hover:bg-coral-hover">Sign up</Link>
+        </>
+      )}
+      <MobileMenu signedIn={Boolean(viewer)} profile={profile} />
+    </>
+  )
+}
+
 function LogoMark() {
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      <path
-        d="M14 25C12 19 8 15 2 13C9 13 13 15 15 19C14 13 15 8 20 4C17 9 16 14 17 18C20 13 24 11 27 12C22 14 19 17 18 21C16 23.5 15 24.5 14 25Z"
-        fill="#2E7D5B"
-      />
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="fill-leaf">
+      <path d="M14 25C12 19 8 15 2 13C9 13 13 15 15 19C14 13 15 8 20 4C17 9 16 14 17 18C20 13 24 11 27 12C22 14 19 17 18 21C16 23.5 15 24.5 14 25Z" />
     </svg>
   )
 }

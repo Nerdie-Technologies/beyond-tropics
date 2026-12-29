@@ -113,7 +113,7 @@ export function ProfilePhotoManager({
 
   return (
     <div className="flex items-center gap-4">
-      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[#DCE5DD] text-lg font-semibold text-[#2E6144]">
+      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-good text-lg font-semibold text-leaf">
         {photo.url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo.url} alt={`${name} profile`} className="h-full w-full object-cover" />
@@ -122,15 +122,15 @@ export function ProfilePhotoManager({
       <div className="min-w-0">
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => void uploadPhoto(event.target.files?.[0])} />
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="inline-flex h-9 items-center gap-1.5 border border-[#CBD3CB] bg-white px-3 text-xs font-medium text-[#36513F] hover:bg-[#F1F4F1] disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="inline-flex h-9 items-center gap-1.5 border border-line bg-surface px-3 text-xs font-medium text-body hover:bg-inset disabled:opacity-50 rounded-full press">
             {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
             {photo.url ? 'Change photo' : 'Add photo'}
           </button>
-          {photo.url && <button type="button" disabled={busy} onClick={() => void removePhoto()} className="inline-flex h-9 items-center gap-1.5 border border-[#D8BDB5] px-3 text-xs font-medium text-[#A34738] hover:bg-[#FBF0EC] disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" />Remove</button>}
+          {photo.url && <button type="button" disabled={busy} onClick={() => void removePhoto()} className="inline-flex h-9 items-center gap-1.5 border border-danger px-3 text-xs font-medium text-danger hover:bg-bad disabled:opacity-50 rounded-full press"><Trash2 className="h-3.5 w-3.5" />Remove</button>}
         </div>
-        <p className="mt-1.5 text-xs text-[#81867E]">JPG, PNG, or WebP · max 5 MB</p>
-        {error && <p role="alert" className="mt-1 text-xs text-[#A34738]">{error}</p>}
-        {success && <p role="status" className="mt-1 text-xs text-[#2E7D5B]">{success}</p>}
+        <p className="mt-1.5 text-xs text-faint">JPG, PNG, or WebP · max 5 MB</p>
+        {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
+        {success && <p role="status" className="mt-1 text-xs text-leaf">{success}</p>}
       </div>
     </div>
   )

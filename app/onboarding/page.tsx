@@ -1,27 +1,19 @@
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { RoleSelector } from './role-selector'
 
 export const instant = false
 
 export default async function OnboardingPage() {
   await connection()
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const [supabase, user] = await Promise.all([getSupabase(), getViewer()])
 
   if (!user) {
     redirect('/auth/login')
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle()
+  const profile = await getViewerProfile()
 
   // No role chosen yet — show the role selector.
   if (!profile?.role) {

@@ -21,7 +21,8 @@ type PackageCarouselProps = {
  * component so they all look and behave the same.
  *
  * Each child is wrapped in its own snap slot, so any card component works
- * without having to accept a className.
+ * without having to accept a className. Leave out `title` inside a panel that
+ * already has its own heading and frame.
  */
 export function PackageCarousel({ children, title, subtitle, showAllLink, emptyState }: PackageCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -54,15 +55,15 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
   }, [])
 
   return (
-    <section className="border border-[#CFCFC4] bg-white/40 backdrop-blur-sm">
+    <section className={`min-w-0 overflow-hidden ${title ? 'glass-panel' : ''}`}>
       {title && (
-        <div className="px-5 py-4 border-b border-[#E1E0D9]/50 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-line-soft/50 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase text-[#A25D49]">{title}</p>
-            {subtitle && <p className="mt-1 text-xs text-[#737B72]">{subtitle}</p>}
+            <p className="text-xs font-semibold uppercase text-clay">{title}</p>
+            {subtitle && <p className="mt-1 text-xs text-quiet">{subtitle}</p>}
           </div>
           {showAllLink && (
-            <Link href={showAllLink} className="text-sm font-medium text-[#2E7D5B] hover:underline">
+            <Link href={showAllLink} className="text-sm font-medium text-leaf hover:underline">
               See all
             </Link>
           )}
@@ -72,8 +73,11 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
         <>
           <div
             ref={scrollRef}
+            tabIndex={0}
+            role="group"
+            aria-label={title ?? 'Tour packages'}
             onScroll={updateEdges}
-            className="px-4 py-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory sm:px-5"
+            className="px-4 py-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-4 sm:scroll-px-5 sm:px-5"
           >
             <div className="flex gap-4">
               {items.map((item, index) => (
@@ -83,14 +87,14 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-between px-4 py-2 sm:px-5 bg-[#F2F1EB]/40 backdrop-blur-sm">
+          <div className="flex items-center justify-between px-4 py-2 sm:px-5">
             <button
               type="button"
               aria-label="Previous tours"
               onClick={() => scrollBy(-1)}
               disabled={atStart}
-              className={`p-2 rounded-md text-sm font-medium transition-colors ${
-                atStart ? 'text-[#A7AAA3] bg-[#F2F1EB] cursor-not-allowed' : 'text-[#163A2E] bg-white border border-[#CFD4CC] hover:bg-[#163A2E] hover:text-white'
+              className={`press p-2 rounded-full text-sm font-medium ${
+                atStart ? 'text-faint bg-inset cursor-not-allowed opacity-60' : 'glass-button hover:border-leaf'
               }`}
             >
               <ChevronLeft className="h-5 w-5" />
@@ -100,8 +104,8 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
               aria-label="Next tours"
               onClick={() => scrollBy(1)}
               disabled={atEnd}
-              className={`p-2 rounded-md text-sm font-medium transition-colors ${
-                atEnd ? 'text-[#A7AAA3] bg-[#F2F1EB] cursor-not-allowed' : 'text-[#163A2E] bg-white border border-[#CFD4CC] hover:bg-[#163A2E] hover:text-white'
+              className={`press p-2 rounded-full text-sm font-medium ${
+                atEnd ? 'text-faint bg-inset cursor-not-allowed opacity-60' : 'glass-button hover:border-leaf'
               }`}
             >
               <ChevronRight className="h-5 w-5" />

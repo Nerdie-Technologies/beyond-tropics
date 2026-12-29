@@ -1,15 +1,10 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { LoginForm } from './login-form'
 
-export const instant = false
+type SearchParams = Promise<{ next?: string }>
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string }>
-}) {
-  const sp = await searchParams
-  const nextPath = sp.next?.startsWith('/') && !sp.next.startsWith('//') ? sp.next : '/onboarding'
+export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-sm space-y-6">
@@ -20,7 +15,9 @@ export default async function LoginPage({
           </p>
         </div>
 
-        <LoginForm nextPath={nextPath} />
+        <Suspense fallback={<div className="skeleton h-72" />}>
+          <LoginFormForNextPath searchParams={searchParams} />
+        </Suspense>
 
         <p className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{' '}
@@ -31,4 +28,9 @@ export default async function LoginPage({
       </div>
     </div>
   )
+}
+
+async function LoginFormForNextPath({ searchParams }: { searchParams: SearchParams }) {
+  const { next } = await searchParams
+  return <LoginForm nextPath={next?.startsWith('/') && !next.startsWith('//') ? next : '/onboarding'} />
 }

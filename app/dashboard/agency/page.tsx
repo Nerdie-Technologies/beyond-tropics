@@ -1,32 +1,21 @@
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { AgencyDashboard, type GuideOption, type GuideRequestRow } from './agency-dashboard'
 import type { PackageItem } from '../tour-guide/tour-guide-dashboard'
 
-export const instant = false
-
 export default async function AgencyDashboardPage() {
   await connection()
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const [supabase, user] = await Promise.all([getSupabase(), getViewer()])
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Fagency')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle()
-  if (profile?.role !== 'agency') redirect('/onboarding')
-
-  const { data: agency } = await supabase
-    .from('agencies')
-    .select('agency_name, registration_number, company_bio, application_status')
-    .eq('id', user.id)
-    .maybeSingle()
-  if (!agency) redirect('/onboarding/agency')
-
-  const [packagesResult, guidesResult, requestsResult, reviewsResult] = await Promise.all([
+  const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult] = await Promise.all([
+    getViewerProfile(),
+    supabase
+      .from('agencies')
+      .select('agency_name, registration_number, company_bio, application_status')
+      .eq('id', user.id)
+      .maybeSingle(),
     supabase
       .from('tour_packages')
       .select('id, title, description, location, base_price_rmy, duration_hours, max_group_size, itinerary_summary, cover_image_url, is_active, created_at')
@@ -49,6 +38,8 @@ export default async function AgencyDashboardPage() {
       .order('created_at', { ascending: false })
       .limit(6),
   ])
+  if (profile?.role !== 'agency') redirect('/onboarding')
+  if (!agency) redirect('/onboarding/agency')
 
   const guideIds = (guidesResult.data ?? []).map((guide) => guide.id)
   const { data: guidePackages } = guideIds.length

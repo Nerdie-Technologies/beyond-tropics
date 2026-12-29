@@ -1,24 +1,24 @@
 'use client'
 
 import Link from 'next/link'
-import { Globe, LogOut, X } from 'lucide-react'
+import { LogOut, Menu, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
+import { iconButtonClass, type HeaderTone } from '@/components/icon-button'
 import { PUBLIC_NAV_LINKS, type NavLink } from '@/components/nav-links'
 
 export type MobileMenuLink = NavLink
 
 export type MobileMenuProps = {
-  /** The signed-in user, if any. Either this or `signedIn` marks the visitor as signed in. */
-  user?: { id: string } | null
   /** The signed-in user's profile; its role picks the dashboard and profile links. */
   profile?: { role?: string | null } | null
-  /** Use where the page already knows the visitor is signed in but has no user object. */
-  signedIn?: boolean
+  signedIn: boolean
   /** The page's own navigation links. Defaults to the public site navigation. */
   links?: MobileMenuLink[]
   /** `dark` for the dark green dashboard headers, `light` (default) for the cream site header. */
-  tone?: 'light' | 'dark'
+  tone?: HeaderTone
 }
 
 const ACCOUNT_LINKS: Record<string, { dashboard: MobileMenuLink; profile: MobileMenuLink }> = {
@@ -36,29 +36,32 @@ const ACCOUNT_LINKS: Record<string, { dashboard: MobileMenuLink; profile: Mobile
   },
 }
 
-const linkClass = 'block px-3 py-2 text-sm font-medium text-[#1C2420] hover:bg-[#163A2E]/20 rounded-lg hover:text-[#2E7D5B]'
-const accountLinkClass = 'block px-3 py-2 text-sm font-medium text-[#1C2420]/75 hover:text-[#163A2E] hover:bg-[#163A2E]/20 rounded-lg'
-const primaryLinkClass = 'block px-3 py-2 text-sm font-medium text-[#F2ECD8] bg-[#163A2E] rounded-lg'
+const linkClass = 'block px-3 py-2 text-sm font-medium text-body hover:bg-ink/10 rounded-lg hover:text-leaf'
+const accountLinkClass = 'block px-3 py-2 text-sm font-medium text-body/75 hover:text-ink hover:bg-ink/10 rounded-lg'
+const primaryLinkClass = 'block px-3 py-2 text-sm font-medium text-cream bg-brand rounded-lg'
 
 /**
  * The landing page's mobile menu, shared by every page header on the
  * platform. It shows below the `md` breakpoint only.
  */
-export function MobileMenu({ user, profile, signedIn, links = PUBLIC_NAV_LINKS, tone = 'light' }: MobileMenuProps) {
+export function MobileMenu({ profile, signedIn, links = PUBLIC_NAV_LINKS, tone = 'light' }: MobileMenuProps) {
   const [open, setOpen] = useState(false)
   const overlayRef = useRef<HTMLDivElement>(null)
-  const isSignedIn = signedIn ?? Boolean(user)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  // The portal needs document.body, so it is first rendered when first opened.
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setOpen(false)
-    window.addEventListener('scroll', onScroll)
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
     if (!open) return
     const onClick = (event: MouseEvent) => {
-      if (overlayRef.current && !overlayRef.current.contains(event.target as Node)) setOpen(false)
+      const target = event.target as Node
+      if (!overlayRef.current?.contains(target) && !triggerRef.current?.contains(target)) setOpen(false)
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
@@ -76,15 +79,18 @@ export function MobileMenu({ user, profile, signedIn, links = PUBLIC_NAV_LINKS, 
   const account = profile?.role ? ACCOUNT_LINKS[profile.role] : undefined
 
   const menuContent = (
-    <div
+    <m.div
       ref={overlayRef}
-      className="fixed top-4 right-4 z-[9999] w-72 max-h-[60vh] overflow-y-auto rounded-2xl bg-[#F2ECD8]/95 backdrop-blur-[12px] border border-[#D9C79C]/60 shadow-2xl"
+      initial={{ opacity: 0, scale: 0.92, y: -8 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
+      className="glass-lens fixed right-4 top-4 z-[9999] max-h-[80vh] w-72 origin-top-right overflow-y-auto rounded-3xl"
     >
       <button
         type="button"
         onClick={close}
         aria-label="Close menu"
-        className="absolute top-4 right-4 p-2 text-[#163A2E] hover:bg-[#163A2E]/20 rounded-md z-10"
+        className="absolute top-4 right-4 p-2 text-ink hover:bg-ink/10 rounded-full z-10"
       >
         <X className="h-4 w-4" />
       </button>
@@ -98,8 +104,8 @@ export function MobileMenu({ user, profile, signedIn, links = PUBLIC_NAV_LINKS, 
             ))}
           </nav>
         )}
-        <div className={`space-y-2 ${links.length > 0 ? 'pt-4 border-t border-[#D9C79C]/60' : 'pr-10'}`}>
-          {isSignedIn ? (
+        <div className={`space-y-2 ${links.length > 0 ? 'pt-4 border-t border-sand-line/60' : 'pr-10'}`}>
+          {signedIn ? (
             <>
               {!pageHrefs.has('/messages') && (
                 <Link href="/messages" onClick={close} className={accountLinkClass}>Messages</Link>
@@ -116,6 +122,7 @@ export function MobileMenu({ user, profile, signedIn, links = PUBLIC_NAV_LINKS, 
               ) : (
                 <Link href="/onboarding" onClick={close} className={primaryLinkClass}>My account</Link>
               )}
+              <Link href="/settings" onClick={close} className={accountLinkClass}>Settings</Link>
               <form action="/auth/logout" method="post">
                 <button type="submit" className={`${accountLinkClass} inline-flex w-full items-center gap-1.5 text-left`}>
                   <LogOut className="h-4 w-4" /> Sign out
@@ -124,35 +131,35 @@ export function MobileMenu({ user, profile, signedIn, links = PUBLIC_NAV_LINKS, 
             </>
           ) : (
             <>
-              <Link href="/auth/login" onClick={close} className="block px-3 py-2 text-sm font-medium text-[#1C2420] hover:text-[#2E7D5B] hover:bg-[#163A2E]/20 rounded-lg">
+              <Link href="/auth/login" onClick={close} className="block px-3 py-2 text-sm font-medium text-body hover:text-leaf hover:bg-ink/10 rounded-lg">
                 Log in
               </Link>
-              <Link href="/auth/signup" onClick={close} className="block px-3 py-2 text-sm font-medium text-white bg-[#F0624A] rounded-lg hover:bg-[#d8543e]">
+              <Link href="/auth/signup" onClick={close} className="block px-3 py-2 text-sm font-medium text-white bg-coral-fill rounded-lg hover:bg-coral-hover">
                 Sign up
               </Link>
             </>
           )}
         </div>
       </div>
-    </div>
+    </m.div>
   )
-
-  const triggerTone = tone === 'dark'
-    ? 'text-[#F2ECD8] hover:bg-white/10'
-    : 'text-[#163A2E] hover:bg-[#163A2E]/10'
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setMounted(true)
+          setOpen((value) => !value)
+        }}
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
-        className={`md:hidden p-2 rounded-md z-50 ${triggerTone}`}
+        className={`md:hidden ${iconButtonClass(tone)}`}
       >
-        {open ? <X className="h-5 w-5" /> : <Globe className="h-5 w-5" />}
+        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
-      {open ? createPortal(menuContent, document.body) : null}
+      {mounted && createPortal(<AnimatePresence>{open && menuContent}</AnimatePresence>, document.body)}
     </>
   )
 }

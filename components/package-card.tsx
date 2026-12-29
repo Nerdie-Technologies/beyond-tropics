@@ -30,11 +30,11 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
     .slice(0, 3)
 
   return (
-    <GlassCard className="flex flex-col overflow-hidden w-full max-w-xs sm:max-w-sm md:max-w-md border-none shadow-sm">
-      <div className="relative aspect-[4/3] bg-[#D9C79C]/30 rounded-[26px] overflow-hidden">
+    <GlassCard className="lift flex w-full flex-col overflow-hidden">
+      <div className="relative aspect-[4/3] bg-sand-line/30 m-1.5 rounded-[1.4rem] overflow-hidden">
         {pkg.cover_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={pkg.cover_image_url} alt={pkg.title} className="h-full w-full object-cover" />
+          <img src={pkg.cover_image_url} alt={pkg.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
         ) : (
           <div
             className="flex h-full w-full flex-col justify-end p-5 text-white"
@@ -45,7 +45,7 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
           </div>
         )}
         {pkg.is_active && (
-          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[#163A2E]/90 px-2.5 py-1 text-xs font-medium text-[#F2ECD8]">
+          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-forest/90 px-2.5 py-1 text-xs font-medium text-cream">
             <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
             Open for booking
           </span>
@@ -55,12 +55,12 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
           <h3
-            className="text-lg font-semibold leading-tight text-[#163A2E]"
+            className="text-lg font-semibold leading-tight text-ink"
             style={{ fontFamily: 'var(--font-fraunces)' }}
           >
             {pkg.title}
           </h3>
-          <p className="mt-1 flex items-center gap-1 text-sm text-[#1C2420]/70">
+          <p className="mt-1 flex items-center gap-1 text-sm text-body/70">
             <MapPin className="h-3.5 w-3.5" /> {pkg.location}
           </p>
         </div>
@@ -70,7 +70,7 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-[#D9C79C]/50 px-2.5 py-1 text-xs font-medium text-[#1C2420]"
+                className="rounded-full bg-sand-line/50 px-2.5 py-1 text-xs font-medium text-body"
               >
                 {tag}
               </span>
@@ -79,19 +79,19 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
         )}
 
         <div className="mt-auto flex items-center justify-between pt-2">
-          <div className="flex items-center gap-3 text-sm text-[#1C2420]/70">
+          <div className="flex items-center gap-3 text-sm text-body/70">
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" /> {pkg.duration_hours}h
             </span>
             {pkg.totalReviews > 0 && (
               <span className="flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 fill-[#F0624A] text-[#F0624A]" />
+                <Star className="h-3.5 w-3.5 fill-coral text-coral" />
                 {pkg.averageRating.toFixed(1)} ({pkg.totalReviews})
               </span>
             )}
           </div>
           <p
-            className="text-lg font-semibold text-[#F0624A]"
+            className="text-lg font-semibold text-coral"
             style={{ fontFamily: 'var(--font-fraunces)' }}
           >
             RM {pkg.base_price_rmy.toFixed(0)}
@@ -100,11 +100,11 @@ export function PackageCard({ pkg }: { pkg: PackageListing }) {
 
         {pkg.guideName && (
           pkg.agency_id ? (
-            <Link href={`/agencies/${pkg.agency_id}`} className="text-xs text-[#1C2420]/60 hover:text-[#2E7D5B] hover:underline">
+            <Link href={`/agencies/${pkg.agency_id}`} className="text-xs text-body/60 hover:text-leaf hover:underline">
               Hosted by {pkg.guideName}
             </Link>
           ) : (
-            <p className="text-xs text-[#1C2420]/60">Hosted by {pkg.guideName}</p>
+            <p className="text-xs text-body/60">Hosted by {pkg.guideName}</p>
           )
         )}
         <GlassButton asChild size="md" className="mt-1 w-full">

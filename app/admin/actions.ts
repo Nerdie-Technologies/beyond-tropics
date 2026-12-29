@@ -1,9 +1,10 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { PACKAGES_TAG } from '@/lib/supabase/queries'
 
 async function requireAdmin() {
   const supabase = await createClient()
@@ -34,6 +35,7 @@ export async function setGuideVerificationStatus(
   })
 
   if (error) throw new Error(error.message)
+  updateTag(PACKAGES_TAG)
   revalidatePath('/admin')
 }
 
@@ -68,6 +70,7 @@ export async function setUserAccountStatus(
   revalidatePath('/admin')
   revalidatePath('/dashboard/agency')
   revalidatePath('/dashboard/tour-guide')
+  updateTag(PACKAGES_TAG)
 }
 
 export async function setAgencyApplicationStatus(
@@ -85,5 +88,5 @@ export async function setAgencyApplicationStatus(
   if (error) throw new Error(error.message)
   revalidatePath('/admin')
   revalidatePath(`/agencies/${agencyId}`)
-  revalidatePath('/packages')
+  updateTag(PACKAGES_TAG)
 }

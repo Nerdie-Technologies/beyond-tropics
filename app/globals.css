@@ -2,14 +2,42 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark, .dark *));
 
 @theme inline {
+  --color-canvas: var(--bt-canvas);
+  --color-sand: var(--bt-sand);
+  --color-surface: var(--bt-surface);
+  --color-inset: var(--bt-inset);
+  --color-ink: var(--bt-ink);
+  --color-body: var(--bt-body);
+  --color-soft: var(--bt-soft);
+  --color-quiet: var(--bt-quiet);
+  --color-faint: var(--bt-faint);
+  --color-clay: var(--bt-accent);
+  --color-leaf: var(--bt-leaf);
+  --color-leaf-fill: var(--bt-leaf-fill);
+  --color-leaf-hover: var(--bt-leaf-hover);
+  --color-danger: var(--bt-danger);
+  --color-amber: var(--bt-amber);
+  --color-coral: var(--bt-coral);
+  --color-cream: var(--bt-cream);
+  --color-forest: var(--bt-forest);
+  --color-brand: var(--bt-brand);
+  --color-brand-hover: var(--bt-brand-hover);
+  --color-coral-fill: var(--bt-coral-fill);
+  --color-coral-hover: var(--bt-coral-hover);
+  --color-line: var(--bt-line);
+  --color-line-soft: var(--bt-line-soft);
+  --color-sand-line: var(--bt-sand-line);
+  --color-good: var(--bt-good);
+  --color-warn: var(--bt-warn);
+  --color-bad: var(--bt-bad);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-work-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-fraunces);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,24 +77,58 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  color-scheme: light;
+  --bt-canvas: #F4F2EC;
+  --bt-sand: #F2ECD8;
+  --bt-surface: #FFFFFF;
+  --bt-inset: #EFEFE8;
+  --bt-ink: #163A2E;
+  --bt-body: #1C2420;
+  --bt-soft: #46564C;
+  --bt-quiet: #5F6B62;
+  --bt-faint: #6F776E;
+  --bt-accent: #9C5642;
+  --bt-leaf: #2E7D5B;
+  --bt-leaf-fill: #2E7D5B;
+  --bt-leaf-hover: #245F47;
+  --bt-danger: #A43A2E;
+  --bt-amber: #7A5A18;
+  --bt-coral: #F0624A;
+  --bt-cream: #F2ECD8;
+  --bt-forest: #163A2E;
+  --bt-brand: #163A2E;
+  --bt-brand-hover: #27573F;
+  --bt-coral-fill: #C9432C;
+  --bt-coral-hover: #B33A25;
+  --bt-line: #D5D2C7;
+  --bt-line-soft: #E5E3DC;
+  --bt-sand-line: #D9C79C;
+  --bt-good: #DCE9DF;
+  --bt-warn: #F7E9C9;
+  --bt-bad: #F7E2DD;
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-shade: rgb(22 58 46 / 0.07);
+  --glass-drop: 0 1px 2px rgb(22 58 46 / 0.05), 0 10px 28px -14px rgb(22 58 46 / 0.22);
+  --spring: linear(0, 0.1605, 0.4497, 0.7063, 0.8805, 0.9768, 1.0183, 1.0284, 1.0242, 1.0161, 1.0087, 1.0036, 1.0008, 0.9995, 1);
+  --spring-time: 450ms;
+  --background: var(--bt-canvas);
+  --foreground: var(--bt-body);
+  --card: var(--bt-surface);
+  --card-foreground: var(--bt-body);
+  --popover: var(--bt-surface);
+  --popover-foreground: var(--bt-body);
+  --primary: var(--bt-brand);
+  --primary-foreground: var(--bt-cream);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --muted: var(--bt-inset);
+  --muted-foreground: var(--bt-quiet);
+  --accent: var(--bt-inset);
+  --accent-foreground: var(--bt-ink);
+  --destructive: var(--bt-danger);
+  --border: var(--bt-line);
+  --input: var(--bt-line);
+  --ring: var(--bt-leaf);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -84,24 +146,56 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  color-scheme: dark;
+  --bt-canvas: #0D1512;
+  --bt-sand: #0D1512;
+  --bt-surface: #16211C;
+  --bt-inset: #293930;
+  --bt-ink: #E8F0E9;
+  --bt-body: #D9E2DB;
+  --bt-soft: #B7C4BA;
+  --bt-quiet: #9AAA9F;
+  --bt-faint: #8A9A8F;
+  --bt-accent: #E6A48E;
+  --bt-leaf: #74CBA0;
+  --bt-leaf-fill: #2E7D5B;
+  --bt-leaf-hover: #38936C;
+  --bt-danger: #F2978A;
+  --bt-amber: #E5BE72;
+  --bt-coral: #FF8A73;
+  --bt-cream: #F2ECD8;
+  --bt-forest: #10231C;
+  --bt-brand: #256B4F;
+  --bt-brand-hover: #2F8160;
+  --bt-coral-fill: #C9432C;
+  --bt-coral-hover: #DB5139;
+  --bt-line: #2C3B34;
+  --bt-line-soft: #233029;
+  --bt-sand-line: #3A4A41;
+  --bt-good: #1C3B2D;
+  --bt-warn: #3B3119;
+  --bt-bad: #44241F;
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-shade: rgb(0 0 0 / 0.3);
+  --glass-drop: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -16px rgb(0 0 0 / 0.7);
+  --background: var(--bt-canvas);
+  --foreground: var(--bt-body);
+  --card: var(--bt-surface);
+  --card-foreground: var(--bt-body);
+  --popover: var(--bt-surface);
+  --popover-foreground: var(--bt-body);
+  --primary: var(--bt-brand);
+  --primary-foreground: var(--bt-cream);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --muted: var(--bt-inset);
+  --muted-foreground: var(--bt-quiet);
+  --accent: var(--bt-inset);
+  --accent-foreground: var(--bt-ink);
+  --destructive: var(--bt-danger);
+  --border: var(--bt-line);
+  --input: var(--bt-line);
+  --ring: var(--bt-leaf);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -126,5 +220,108 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/*
+ * Liquid glass. Only surfaces that float over moving content (.glass-lens)
+ * sample their backdrop: every backdrop-filter repaints while scrolling, so
+ * cards and panels get the same look from gradients and edge highlights.
+ */
+@layer components {
+  .glass-panel,
+  .glass-card {
+    border: 1px solid var(--bt-line);
+    border-radius: 1.25rem;
+    background: linear-gradient(160deg, var(--bt-surface), color-mix(in oklab, var(--bt-surface) 94%, var(--bt-leaf)));
+    box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-shade), var(--glass-drop);
+  }
+
+  .glass-card {
+    border-radius: 1.75rem;
+  }
+
+  .glass-lens {
+    border: 1px solid color-mix(in oklab, var(--bt-line) 70%, transparent);
+    background: color-mix(in oklab, var(--bt-surface) 82%, transparent);
+    backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-shade), 0 24px 60px -20px rgb(0 0 0 / 0.35);
+  }
+
+  .glass-bar {
+    border-bottom: 1px solid color-mix(in oklab, var(--bt-line) 60%, transparent);
+    background: color-mix(in oklab, var(--bt-sand) 80%, transparent);
+    backdrop-filter: blur(14px) saturate(1.5);
+  }
+
+  .glass-bar-forest {
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    background: color-mix(in oklab, var(--bt-forest) 95%, transparent);
+    backdrop-filter: blur(14px) saturate(1.5);
+  }
+
+  .glass-button {
+    border: 1px solid var(--bt-line);
+    background: linear-gradient(180deg, var(--bt-surface), var(--bt-inset));
+    color: var(--bt-ink);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 1px 2px var(--glass-shade);
+  }
+
+  .press {
+    transition: transform var(--spring-time) var(--spring), background-color 150ms, color 150ms, border-color 150ms;
+  }
+
+  .press:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .lift {
+    transition: transform var(--spring-time) var(--spring);
+  }
+
+  .skeleton {
+    border-radius: 0.75rem;
+    background: var(--bt-inset);
+    animation: skeleton 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes skeleton {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active:not(:disabled),
+  .lift:hover {
+    transform: none;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-lens {
+    background: var(--bt-surface);
+    backdrop-filter: none;
   }
 }
