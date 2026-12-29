@@ -3,6 +3,7 @@
 
 import type { RateUnit, Service } from '@/lib/guide-rates'
 import type { SavedDay } from '@/lib/saved-trips'
+import type { ContentKind, ContentRole, ContentStatus } from '@/lib/content/kinds'
 import type { BadgeCheck, BookingTrip, DepositStatus, GroupRequestRow, GroupTraveller, GroupTripRow, StopKind, StopStatus, StoryRow, StoryVisibility, TrailDay } from '@/lib/trip-types'
 
 export type UserRole = 'explorer' | 'tour_guide' | 'agency' | 'admin'
@@ -382,6 +383,23 @@ export type Database = {
         Update: Record<string, never>
         Relationships: []
       }
+      content_posts: {
+        Row: {
+          id: string; kind: ContentKind; slug: string; title: string; excerpt: string; body: string; cover_path: string | null; cover_alt: string
+          location: string; tags: string[]; author_id: string | null; byline: string; status: ContentStatus; published_at: string | null; is_featured: boolean
+          review_note: string; business_id: string | null; business_name: string; business_address: string; business_url: string; rating: number | null
+          created_at: string; updated_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      content_contributors: {
+        Row: { user_id: string; can_publish: boolean; added_by: string | null; created_at: string }
+        Insert: Record<string, never>
+        Update: { can_publish?: boolean }
+        Relationships: []
+      }
     }
     Views: {
       tour_guide_public_details: {
@@ -486,6 +504,19 @@ export type Database = {
       save_trip_story: { Args: { p_story_id: string; p_author_name: string; p_title: string; p_body: string; p_photos: string[]; p_show_stops: boolean; p_visibility: StoryVisibility }; Returns: undefined }
       set_story_hidden: { Args: { p_story_id: string; p_hidden: boolean }; Returns: undefined }
       read_trip_stories: { Args: { p_story_id?: string; p_host_id?: string; p_limit?: number; p_offset?: number }; Returns: StoryRow[] }
+      content_role: { Args: Record<PropertyKey, never>; Returns: ContentRole | null }
+      create_content_post: { Args: { p_kind: ContentKind }; Returns: string }
+      save_content_post: {
+        Args: {
+          p_post_id: string; p_kind: ContentKind; p_slug: string; p_title: string; p_excerpt: string; p_body: string; p_cover_path: string | null; p_cover_alt: string
+          p_location: string; p_tags: string[]; p_byline: string; p_business_id: string | null; p_business_name: string; p_business_address: string
+          p_business_url: string; p_rating: number | null
+        }
+        Returns: undefined
+      }
+      set_content_post_status: { Args: { p_post_id: string; p_status: ContentStatus; p_publish_at?: string | null; p_note?: string }; Returns: undefined }
+      set_content_post_featured: { Args: { p_post_id: string; p_featured: boolean }; Returns: undefined }
+      add_content_contributor: { Args: { p_email: string; p_can_publish: boolean }; Returns: string }
       claim_trip_plan: { Args: Record<PropertyKey, never>; Returns: boolean }
       close_trip_request: { Args: { p_request_id: string }; Returns: undefined }
       submit_trip_offer: { Args: { p_request_id: string; p_price: number; p_message: string }; Returns: undefined }

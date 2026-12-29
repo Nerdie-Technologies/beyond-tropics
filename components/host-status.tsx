@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { GlassCard } from '@/components/liquid-glass'
 import { PUBLIC_NAV_LINKS, type NavLink } from '@/components/nav-links'
 import { ACCOUNT_PAGES } from '@/lib/account'
-import { getHostApproval, getViewer, getViewerProfile } from '@/lib/supabase/session'
+import { getContentRole, getHostApproval, getViewer, getViewerProfile } from '@/lib/supabase/session'
 
 const EXPLORE = PUBLIC_NAV_LINKS[0]
 
@@ -23,7 +23,7 @@ async function getHostLink(): Promise<NavLink | null> {
  */
 export async function getMenuLinks(): Promise<NavLink[]> {
   if (!(await getViewer())) return PUBLIC_NAV_LINKS
-  const [profile, host] = await Promise.all([getViewerProfile(), getHostLink()])
+  const [profile, host, contentRole] = await Promise.all([getViewerProfile(), getHostLink(), getContentRole()])
   const pages = ACCOUNT_PAGES[profile?.role ?? '']
   if (!pages) return [EXPLORE, { href: '/onboarding', label: 'Finish signing up' }]
   const roleItems = profile?.role === 'explorer'
@@ -32,6 +32,7 @@ export async function getMenuLinks(): Promise<NavLink[]> {
   return [
     EXPLORE,
     ...roleItems,
+    ...(contentRole ? [{ href: '/content', label: 'Content' }] : []),
     { href: pages.dashboard.href, label: 'Dashboard' },
     { href: '/messages', label: 'Messages' },
     ...(pages.profile ? [{ href: pages.profile.href, label: 'Profile' }] : []),

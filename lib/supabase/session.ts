@@ -3,6 +3,7 @@ import { connection } from 'next/server'
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { parseNotificationPrefs, type NotificationPrefs } from '@/lib/notifications'
+import type { ContentRole } from '@/lib/content/kinds'
 
 export type Viewer = {
   id: string
@@ -60,4 +61,14 @@ export const getHostApproval = cache(async (): Promise<'approved' | 'waiting' | 
   ])
   if (!guide && !agency) return null
   return guide?.verification_status === 'verified' || agency?.application_status === 'approved' ? 'approved' : 'waiting'
+})
+
+/** 'admin', 'editor' or 'contributor' when the visitor may write posts; null otherwise. */
+export const getContentRole = cache(async (): Promise<ContentRole | null> => {
+  const viewer = await getViewer()
+  if (!viewer) return null
+  const supabase = await getSupabase()
+  // Fails quietly until the content migration has been applied.
+  const { data } = await supabase.rpc('content_role')
+  return data ?? null
 })
