@@ -27,7 +27,8 @@ export default async function AgencyOnboardingPage() {
           agencyName: profile.full_name ?? '',
           registrationNumber: '',
           companyBio: '',
-          avatarUrl: profile.avatar_url ?? '',
+          avatarUrl: profile.avatar_url,
+          avatarPath: profile.avatar_path,
         }} />
     </SetupShell>
   )
