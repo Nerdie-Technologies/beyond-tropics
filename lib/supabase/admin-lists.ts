@@ -227,11 +227,13 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
       if (query) request = request.ilike('full_name', like(query))
       if (status) request = request.eq('account_status', status)
       const { data, count } = await request.order('created_at', { ascending: false }).range(from, to)
+      // Agencies sign up with a business name only, so their profile has no full_name.
+      const agencies = await agencyNames(supabase, (data ?? []).filter((profile) => profile.role === 'agency').map((profile) => profile.id))
       return {
         total: count ?? 0,
         rows: (data ?? []).map((profile) => ({
           id: profile.id,
-          title: profile.full_name ?? 'Unnamed account',
+          title: profile.full_name?.trim() || agencies.get(profile.id)?.trim() || 'Unnamed account',
           detail: details(ROLE_LABELS[profile.role], profile.phone, profile.status_reason, `Joined ${formatDate(profile.created_at)}`),
           // Administrators cannot be suspended or banned here.
           account: profile.role === 'admin' ? undefined : { id: profile.id, status: profile.account_status },
