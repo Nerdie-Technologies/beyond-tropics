@@ -15,6 +15,49 @@ export type PaymentStatus = 'unpaid' | 'paid' | 'refunded'
 export type AccountStatus = 'active' | 'suspended' | 'banned'
 export type AgencyApplicationStatus = 'pending' | 'approved' | 'rejected'
 
+export type AdPlacement = 'directory_banner' | 'directory_feed' | 'business_page'
+
+/** The columns of a directory listing that administrators write. */
+export type BusinessFields = {
+  slug: string
+  name: string
+  category_id: string | null
+  tagline: string
+  description: string
+  location: string
+  area: string
+  address: string
+  phone: string
+  whatsapp: string
+  email: string
+  website: string
+  instagram: string
+  opening_hours: string
+  price_level: number | null
+  muslim_friendly: boolean
+  logo_path: string | null
+  cover_path: string | null
+  photos: string[]
+  is_published: boolean
+}
+
+/** The columns of a directory advert that administrators write. */
+export type DirectoryAdFields = {
+  placement: AdPlacement
+  title: string
+  body: string
+  cta_label: string
+  business_id: string | null
+  link_url: string
+  image_path: string | null
+  starts_on: string
+  ends_on: string | null
+  is_active: boolean
+  position: number
+  advertiser: string
+  note: string
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -381,6 +424,30 @@ export type Database = {
         Row: { id: string; booking_id: string; author_id: string; author_name: string; title: string; body: string; photos: string[]; stops: string[]; location: string; trip_date: string; host_id: string; visibility: StoryVisibility; is_hidden: boolean; created_at: string; updated_at: string }
         Insert: Record<string, never>
         Update: Record<string, never>
+        Relationships: []
+      }
+      business_categories: {
+        Row: { id: string; slug: string; name: string; position: number; created_at: string }
+        Insert: { slug: string; name: string; position?: number }
+        Update: Partial<Database['public']['Tables']['business_categories']['Insert']>
+        Relationships: []
+      }
+      businesses: {
+        Row: BusinessFields & { id: string; created_at: string; updated_at: string }
+        Insert: BusinessFields
+        Update: Partial<BusinessFields>
+        Relationships: []
+      }
+      featured_businesses: {
+        Row: { business_id: string; starts_on: string; ends_on: string | null; position: number; note: string; featured_by: string | null; created_at: string }
+        Insert: { business_id: string; starts_on?: string; ends_on?: string | null; position?: number; note?: string }
+        Update: { starts_on?: string; ends_on?: string | null; position?: number; note?: string }
+        Relationships: []
+      }
+      directory_ads: {
+        Row: DirectoryAdFields & { id: string; created_by: string | null; created_at: string; updated_at: string }
+        Insert: DirectoryAdFields
+        Update: Partial<DirectoryAdFields>
         Relationships: []
       }
       content_posts: {

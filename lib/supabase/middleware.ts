@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Routes that don't require a signed-in user.
-const PUBLIC_ROUTES = ['/', '/packages', '/free-today', '/trails', '/stories', '/api/search', '/auth/logout', '/account-status', '/auth/confirm', '/auth/confirmed']
+const PUBLIC_ROUTES = ['/', '/packages', '/free-today', '/trails', '/stories', '/directory', '/articles', '/api/search', '/auth/logout', '/account-status', '/auth/confirm', '/auth/confirmed']
 const AUTH_ROUTES = ['/auth/login', '/auth/signup']
 
 // Remembers that an account was active a moment ago, so moving between pages

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { CalendarCheck, Camera, HandCoins, House, ShieldCheck, Sparkles } from 'lucide-react'
+import { CalendarCheck, Camera, HandCoins, House, ShieldCheck, Sparkles, Store } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { HostInvitation } from '@/components/host-status'
 import { SiteFooter } from '@/components/site-footer'
@@ -34,6 +34,7 @@ const QUICK_LINKS = [
   { href: '/trips', icon: Sparkles, label: 'Plan a trip' },
   { href: '/trails', icon: House, label: 'Kampung trails' },
   { href: '/stories', icon: Camera, label: 'Trip stories' },
+  { href: '/directory', icon: Store, label: 'Local businesses' },
 ]
 
 export default function HomePage() {

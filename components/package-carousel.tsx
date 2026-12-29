@@ -13,6 +13,8 @@ type PackageCarouselProps = {
   showAllLink?: string
   /** Shown full width, without the arrows, when there are no packages. */
   emptyState?: ReactNode
+  /** What the cards are, for the arrow buttons' labels. */
+  itemLabel?: string
 }
 
 /**
@@ -24,7 +26,7 @@ type PackageCarouselProps = {
  * without having to accept a className. Leave out `title` inside a panel that
  * already has its own heading and frame.
  */
-export function PackageCarousel({ children, title, subtitle, showAllLink, emptyState }: PackageCarouselProps) {
+export function PackageCarousel({ children, title, subtitle, showAllLink, emptyState, itemLabel = 'tours' }: PackageCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(true)
@@ -75,7 +77,7 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
             ref={scrollRef}
             tabIndex={0}
             role="group"
-            aria-label={title ?? 'Tour packages'}
+            aria-label={title ?? (itemLabel === 'tours' ? 'Tour packages' : itemLabel)}
             onScroll={updateEdges}
             className="px-4 py-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 sm:px-6"
           >
@@ -90,7 +92,7 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
           <div className="flex items-center justify-between px-4 py-2 sm:px-6">
             <button
               type="button"
-              aria-label="Previous tours"
+              aria-label={`Previous ${itemLabel}`}
               onClick={() => scrollBy(-1)}
               disabled={atStart}
               className={`press p-2 rounded-full text-sm font-medium ${
@@ -101,7 +103,7 @@ export function PackageCarousel({ children, title, subtitle, showAllLink, emptyS
             </button>
             <button
               type="button"
-              aria-label="Next tours"
+              aria-label={`Next ${itemLabel}`}
               onClick={() => scrollBy(1)}
               disabled={atEnd}
               className={`press p-2 rounded-full text-sm font-medium ${
