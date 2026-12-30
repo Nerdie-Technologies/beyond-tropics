@@ -15,6 +15,30 @@ export type PaymentStatus = 'unpaid' | 'paid' | 'refunded'
 export type AccountStatus = 'active' | 'suspended' | 'banned'
 export type AgencyApplicationStatus = 'pending' | 'approved' | 'rejected'
 
+export type MessageKind = 'text' | 'voice' | 'file' | 'image' | 'cloud'
+export type ConversationCloseReason = 'trip_completed' | 'trip_cancelled' | 'host' | 'admin'
+export type StatusBackground = 'leaf' | 'clay' | 'coral' | 'forest' | 'ink'
+export type StatusFeedRow = {
+  id: string; author_id: string; author_name: string; avatar_url: string | null; kind: 'text' | 'photo'; body: string
+  background: StatusBackground; photo_path: string | null; created_at: string; expires_at: string; seen: boolean; view_count: number | null
+}
+export type WikiCategory = 'cultural' | 'economic' | 'political' | 'culinary' | 'religion' | 'architecture' | 'lore' | 'directions'
+export type WikiAudience = 'general' | 'guides'
+export type WikiStatus = 'draft' | 'review' | 'published' | 'archived'
+export type WikiLink = { label: string; url: string; kind: 'map' | 'video' | 'link' }
+export type WikiEntryFields = {
+  slug: string; category: WikiCategory; audience: WikiAudience; title: string; summary: string; body: string
+  place: string; state: string; links: WikiLink[]
+}
+export type GuideNoteFields = {
+  kind: 'note' | 'link'; title: string; body: string; url: string | null; preview_title: string; preview_description: string
+  preview_image: string | null; preview_site: string; tags: string[]; pinned: boolean
+}
+export type SharedNoteRow = {
+  id: string; owner_name: string; kind: 'note' | 'link'; title: string; body: string; url: string | null; preview_title: string
+  preview_description: string; preview_image: string | null; preview_site: string; updated_at: string
+}
+
 export type AdPlacement = 'directory_banner' | 'directory_feed' | 'business_page'
 export type ContactTopic = 'general' | 'booking' | 'guide' | 'agency' | 'partnership' | 'privacy' | 'other'
 
@@ -350,7 +374,11 @@ export type Database = {
         Relationships: []
       }
       conversations: {
-        Row: { id: string; booking_id: string; title: string; created_by: string; created_at: string; updated_at: string }
+        Row: {
+          id: string; booking_id: string; title: string; created_by: string; created_at: string; updated_at: string
+          closed_at: string | null; closed_by: string | null; close_reason: ConversationCloseReason | null
+          reopened_at: string | null; reopened_for_booking_id: string | null
+        }
         Insert: Partial<Database['public']['Tables']['conversations']['Row']> & { booking_id: string; created_by: string }
         Update: Partial<Database['public']['Tables']['conversations']['Row']>
         Relationships: []
@@ -362,9 +390,62 @@ export type Database = {
         Relationships: []
       }
       messages: {
-        Row: { id: string; conversation_id: string; sender_id: string; body: string; created_at: string }
-        Insert: { conversation_id: string; sender_id: string; body: string; id?: string; created_at?: string }
+        Row: {
+          id: string; conversation_id: string; sender_id: string; body: string; created_at: string
+          kind: MessageKind; reply_to_id: string | null; attachment_path: string | null; attachment_name: string | null
+          attachment_type: string | null; attachment_size: number | null; duration_ms: number | null; link_url: string | null
+        }
+        Insert: {
+          conversation_id: string; sender_id: string; body: string; id?: string; created_at?: string
+          kind?: MessageKind; reply_to_id?: string | null; attachment_path?: string | null; attachment_name?: string | null
+          attachment_type?: string | null; attachment_size?: number | null; duration_ms?: number | null; link_url?: string | null
+        }
         Update: Partial<Database['public']['Tables']['messages']['Row']>
+        Relationships: []
+      }
+      conversation_reads: {
+        Row: { conversation_id: string; user_id: string; last_read_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      message_reactions: {
+        Row: { message_id: string; user_id: string; emoji: string; created_at: string }
+        Insert: { message_id: string; emoji: string }
+        Update: never
+        Relationships: []
+      }
+      status_updates: {
+        Row: { id: string; author_id: string; kind: 'text' | 'photo'; body: string; background: StatusBackground; photo_path: string | null; created_at: string; expires_at: string }
+        Insert: { kind: 'text' | 'photo'; body?: string; background?: StatusBackground; photo_path?: string | null }
+        Update: never
+        Relationships: []
+      }
+      wiki_entries: {
+        Row: WikiEntryFields & {
+          id: string; status: WikiStatus; review_note: string; author_id: string | null; byline: string
+          published_at: string | null; created_at: string; updated_at: string
+        }
+        Insert: WikiEntryFields & { status?: WikiStatus; byline?: string }
+        Update: Partial<WikiEntryFields & { status: WikiStatus; review_note: string; byline: string }>
+        Relationships: []
+      }
+      guide_notes: {
+        Row: GuideNoteFields & { id: string; owner_id: string; created_at: string; updated_at: string }
+        Insert: Partial<GuideNoteFields> & { title: string }
+        Update: Partial<GuideNoteFields>
+        Relationships: []
+      }
+      guide_note_shares: {
+        Row: { note_id: string; shared_with: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      guide_note_files: {
+        Row: { id: string; note_id: string; owner_id: string; path: string; name: string; mime_type: string; size_bytes: number; created_at: string }
+        Insert: { note_id: string; path: string; name: string; mime_type: string; size_bytes: number }
+        Update: never
         Relationships: []
       }
       reviews: {
@@ -613,6 +694,20 @@ export type Database = {
         Args: { p_conversation_id: string; p_user_id: string }
         Returns: boolean
       }
+      conversation_members: {
+        Args: { p_conversation_id: string }
+        Returns: { user_id: string; participant_role: 'explorer' | 'tour_guide' | 'agency'; display_name: string; avatar_url: string | null; last_read_at: string | null }[]
+      }
+      mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined }
+      my_unread_counts: { Args: Record<PropertyKey, never>; Returns: { conversation_id: string; unread: number }[] }
+      set_conversation_closed: { Args: { p_conversation_id: string; p_closed: boolean }; Returns: undefined }
+      status_feed: { Args: Record<PropertyKey, never>; Returns: StatusFeedRow[] }
+      mark_status_viewed: { Args: { p_status_id: string }; Returns: undefined }
+      status_viewers: { Args: { p_status_id: string }; Returns: { viewer_id: string; display_name: string; viewed_at: string }[] }
+      wiki_role: { Args: Record<PropertyKey, never>; Returns: 'admin' | 'guide' | null }
+      share_guide_note: { Args: { p_note_id: string; p_email: string }; Returns: string }
+      guide_note_share_list: { Args: { p_note_id: string }; Returns: { user_id: string; display_name: string; created_at: string }[] }
+      notes_shared_with_me: { Args: Record<PropertyKey, never>; Returns: SharedNoteRow[] }
     }
   }
 }
