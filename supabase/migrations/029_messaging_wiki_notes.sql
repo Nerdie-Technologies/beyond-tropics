@@ -1,6 +1,6 @@
 -- Advanced messaging, the travel wiki and private guide notes. Run after 028.
 -- Safe to run more than once. Adds columns to conversations and messages,
--- new tables, functions and four private storage buckets. It changes no
+-- new tables, functions and three private storage buckets. It changes no
 -- stored message: every existing message stays a text message.
 --
 --   1. Messages: replies, voice notes, files, photos and cloud links
