@@ -11,6 +11,7 @@ const EXPLORER_LINKS = [
   { href: '/stories', label: 'Trip stories' },
   { href: '/directory', label: 'Local businesses' },
   { href: '/articles', label: 'Articles & travel tips' },
+  { href: '/wiki', label: 'Travel wiki' },
 ]
 
 const HELP_LINKS = [

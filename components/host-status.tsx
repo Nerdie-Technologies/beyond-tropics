@@ -28,7 +28,7 @@ export async function getMenuLinks(): Promise<NavLink[]> {
   if (!pages) return [EXPLORE, { href: '/onboarding', label: 'Finish signing up' }]
   const roleItems = profile?.role === 'explorer'
     ? [{ href: '/trips', label: 'Plan a trip' }, { href: '/groups', label: 'Join a group' }, { href: '/dashboard/explorer#guides', label: 'Recommend a guide' }]
-    : host ? [host, { href: '/trip-requests', label: 'Trip requests' }, ...(profile?.role === 'tour_guide' ? [{ href: '/dashboard/tour-guide/badge', label: 'My badge' }] : [])] : []
+    : host ? [host, { href: '/trip-requests', label: 'Trip requests' }, ...(profile?.role === 'tour_guide' ? [{ href: '/dashboard/tour-guide/badge', label: 'My badge' }, { href: '/wiki', label: 'Wiki' }, { href: '/notes', label: 'My notes' }] : [])] : []
   return [
     EXPLORE,
     ...roleItems,
@@ -147,7 +147,7 @@ async function footerLinks(column: 'explorers' | 'guides' | 'agencies'): Promise
   if (column === 'guides') {
     if (role !== 'tour_guide' || !pages) return [{ href: '/free-today', label: 'Meet guides free today' }, GUIDE_HELP]
     const host = await getHostLink()
-    return [...(host ? [host] : []), { href: '/trip-requests', label: 'Trip requests' }, { href: '/dashboard/tour-guide/badge', label: 'My guide badge' }, pages.dashboard, { href: '/messages', label: 'Messages' }]
+    return [...(host ? [host] : []), { href: '/trip-requests', label: 'Trip requests' }, { href: '/dashboard/tour-guide/badge', label: 'My guide badge' }, { href: '/notes', label: 'My notes' }, pages.dashboard, { href: '/messages', label: 'Messages' }]
   }
   if (role !== 'agency' || !pages) return [AGENCY_HELP]
   const host = await getHostLink()
