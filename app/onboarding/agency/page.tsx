@@ -22,7 +22,7 @@ export default async function AgencyOnboardingPage() {
   if (agency) redirect('/dashboard/agency')
 
   return (
-    <SetupShell title="Create your agency profile" detail="Set up your public company page. You can update these details later.">
+    <SetupShell title="Create your agency profile" detail="Set up your public company page. To change these details later, email support@beyondtropics.asia.">
         <AgencyProfileForm initial={{
           agencyName: profile.full_name ?? '',
           registrationNumber: '',

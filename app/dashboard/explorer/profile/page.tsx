@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { Users } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import Link from 'next/link'
+import { ContactDetails } from '@/components/contact-details'
 
 export default async function ExplorerProfilePage() {
   await connection()
@@ -81,6 +82,10 @@ export default async function ExplorerProfilePage() {
             </div>
           </div>
         </section>
+
+        <div className="mt-8 xl:max-w-xl">
+          <ContactDetails />
+        </div>
 
         <div className="mt-8 flex justify-start gap-4">
           <Link href="/dashboard/explorer" className="inline-flex h-10 items-center gap-2 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover rounded-full press">

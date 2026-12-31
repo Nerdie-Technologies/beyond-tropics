@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { EMAIL_CHANGE_COOKIE } from '@/lib/account'
 
 // Routes that don't require a signed-in user.
 const PUBLIC_ROUTES = ['/', '/packages', '/free-today', '/trails', '/stories', '/directory', '/articles', '/terms', '/privacy', '/contact', '/support', '/api/search', '/auth/logout', '/account-status', '/auth/confirm', '/auth/confirmed']
@@ -71,7 +72,7 @@ export async function updateSession(request: NextRequest) {
 
   // Supabase falls back to the bare site address when a link's own address is
   // not on its allow list. Finish the confirmation from there as well.
-  if (pathname === '/' && (searchParams.has('code') || searchParams.has('error_code'))) {
+  if (pathname === '/' && (searchParams.has('code') || searchParams.has('error_code') || (searchParams.has('message') && request.cookies.has(EMAIL_CHANGE_COOKIE)))) {
     return redirectTo('/auth/confirm', Object.fromEntries(searchParams))
   }
 

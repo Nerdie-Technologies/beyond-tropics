@@ -9,6 +9,7 @@ import { sortRates } from '@/lib/guide-rates'
 import { RateManager } from './rate-manager'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import { PayoutSettings } from '@/components/payout-settings'
+import { ContactDetails } from '@/components/contact-details'
 import Link from 'next/link'
 
 export default async function TourGuideProfilePage() {
@@ -75,6 +76,8 @@ export default async function TourGuideProfilePage() {
             <p className="mt-2 text-sm leading-6 text-soft">{guide.bio}</p>
           </section>
         )}
+
+        <ContactDetails />
 
         <RateManager rates={sortRates(rates ?? [])} />
 

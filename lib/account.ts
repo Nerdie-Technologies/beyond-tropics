@@ -22,3 +22,9 @@ export function landingHref(role: string) {
   const pages = ACCOUNT_PAGES[role]
   return pages?.profile?.href ?? pages?.dashboard.href ?? '/onboarding'
 }
+
+/** Where people write to change profile details they cannot edit themselves. */
+export const SUPPORT_EMAIL = 'support@beyondtropics.asia'
+
+/** Set while an email change waits for its link, so the link leads back to Settings. */
+export const EMAIL_CHANGE_COOKIE = 'bt-email-change'

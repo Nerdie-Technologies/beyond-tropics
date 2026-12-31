@@ -5,6 +5,7 @@ import { UserCheck, Building2 } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import { PayoutSettings } from '@/components/payout-settings'
+import { ContactDetails } from '@/components/contact-details'
 import Link from 'next/link'
 
 export default async function AgencyProfilePage() {
@@ -54,10 +55,13 @@ export default async function AgencyProfilePage() {
           </section>
         )}
 
+        <ContactDetails />
+
         <PayoutSettings />
         </div>
 
-        <div className="mt-8 flex justify-end gap-4">
+        <div className="mt-8 flex flex-wrap justify-end gap-4">
+          {agency.application_status === 'approved' && <Link href={`/agencies/${user.id}`} className="inline-flex h-10 items-center gap-2 border border-line px-4 text-sm font-medium text-ink hover:bg-ink/10 rounded-full press">View public page</Link>}
           <Link href="/dashboard/agency" className="inline-flex h-10 items-center gap-2 bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover rounded-full press">
             Go to dashboard
           </Link>
