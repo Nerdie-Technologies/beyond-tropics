@@ -1,6 +1,6 @@
-import { Ban, Check, PauseCircle, Star, X } from 'lucide-react'
+import { Ban, Check, PauseCircle, Star, Undo2, X } from 'lucide-react'
 import type { AccountStatus } from '@/lib/supabase/database.types'
-import { setAgencyApplicationStatus, setFeaturedUntil, setGuideVerificationStatus, setPackageFeatured, setContactMessageHandled, setStoryHidden, setUserAccountStatus } from './actions'
+import { setAgencyApplicationStatus, setFeaturedUntil, setGuideVerificationStatus, setPackageFeatured, setContactMessageHandled, setStoryHidden, setUserAccountStatus, undoJobCorrection } from './actions'
 
 export function StatusBadge({ status }: { status: AccountStatus }) {
   const styles = status === 'active' ? 'bg-good text-leaf' : status === 'suspended' ? 'bg-warn text-amber' : 'bg-bad text-danger'
@@ -52,4 +52,10 @@ export function FeatureControls({ id, title, published, featured }: { id: string
     </form>
     <form action={setPackageFeatured.bind(null, id, false)}><button type="submit" aria-label={`Remove ${title} from featured`} className={`${button} border-danger text-danger hover:bg-bad`}>Remove</button></form>
   </>
+}
+
+/** Undoes a guide's correction, putting the job back to its earlier status. */
+export function CorrectionControls({ id, undone }: { id: string; undone: boolean }) {
+  if (undone) return null
+  return <form action={undoJobCorrection.bind(null, id)}><button type="submit" className="press inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-body hover:bg-inset"><Undo2 className="h-4 w-4" />Undo correction</button></form>
 }

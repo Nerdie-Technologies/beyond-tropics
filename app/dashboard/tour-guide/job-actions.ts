@@ -71,3 +71,29 @@ export async function deletePastJob(jobId: string): Promise<JobActionState> {
   revalidatePath('/dashboard/tour-guide')
   return { success: 'Job deleted.' }
 }
+
+const correctionSchema = z.object({
+  kind: z.enum(['booking', 'agency']),
+  jobId: z.string().uuid(),
+  reason: z.string().trim().min(5, 'Say in a few words why the job did not happen.').max(500, 'Keep the reason to 500 characters.'),
+})
+
+/**
+ * Marks a past tour or agency job cancelled when it did not happen. The
+ * database checks the job is this guide's, records who changed it and why,
+ * and shows the change to the agency and administrators.
+ */
+export async function correctPastJob(kind: 'booking' | 'agency', jobId: string, reason: string): Promise<JobActionState> {
+  const { supabase } = await requireGuide()
+  const parsed = correctionSchema.safeParse({ kind, jobId, reason })
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the reason.' }
+  const { error } = await supabase.rpc('correct_past_job', {
+    p_booking_id: parsed.data.kind === 'booking' ? parsed.data.jobId : null,
+    p_request_id: parsed.data.kind === 'agency' ? parsed.data.jobId : null,
+    p_reason: parsed.data.reason,
+  })
+  if (error) return { error: error.message }
+  revalidatePath('/dashboard/tour-guide')
+  revalidatePath('/dashboard/agency')
+  return { success: 'Marked as cancelled. Your earnings are updated.' }
+}

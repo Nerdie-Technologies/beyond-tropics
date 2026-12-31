@@ -1,11 +1,12 @@
 import { AppHeader } from '@/components/app-header'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
-import { malaysiaToday } from '@/lib/guide-analytics'
+import { firstMonthStart, malaysiaToday } from '@/lib/guide-analytics'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
 import { AgencyDashboard, type GuestRequest, type GuideOption, type GuideRequestRow } from './agency-dashboard'
 import { tourPhotoUrl } from '@/lib/tour-photos'
 import type { PackageItem } from './package-manager'
+import type { AgencyJobCorrection } from './job-corrections-panel'
 
 export default async function AgencyDashboardPage() {
   await connection()
@@ -13,7 +14,7 @@ export default async function AgencyDashboardPage() {
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Fagency')
 
   const today = malaysiaToday()
-  const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult, guestBookingsResult] = await Promise.all([
+  const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult, guestBookingsResult, correctionsResult] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('agencies')
@@ -49,13 +50,21 @@ export default async function AgencyDashboardPage() {
       // Confirmed tours stay listed after their date until marked complete.
       .or(`booking_date.gte.${today},status.eq.confirmed`)
       .order('booking_date', { ascending: true }),
+    supabase
+      .from('job_corrections')
+      .select('id, tour_guide_id, request_id, job_title, job_date, previous_status, earnings_rmy, was_paid, reason, created_at, flagged_at, flag_note, undone_at')
+      .eq('agency_id', user.id)
+      .gte('job_date', firstMonthStart(today))
+      .order('created_at', { ascending: false })
+      .limit(30),
   ])
   if (profile?.role !== 'agency') redirect('/onboarding')
   if (!agency) redirect('/onboarding/agency')
 
   const guideIds = (guidesResult.data ?? []).map((guide) => guide.id)
+  const correctionRows = correctionsResult.data ?? []
   const guestBookings = guestBookingsResult.data ?? []
-  const [{ data: guidePackages }, { data: freeGuides }] = await Promise.all([
+  const [{ data: guidePackages }, { data: freeGuides }, { data: correctionGuides }] = await Promise.all([
     supabase
       .from('tour_packages')
       .select('id, tg_id, title')
@@ -65,6 +74,10 @@ export default async function AgencyDashboardPage() {
       .from('tour_guide_public_availability')
       .select('tour_guide_id, available_date')
       .in('available_date', [...new Set(guestBookings.map((booking) => booking.booking_date))]),
+    supabase
+      .from('tour_guide_public_details')
+      .select('id, full_name')
+      .in('id', [...new Set(correctionRows.map((row) => row.tour_guide_id))]),
   ])
 
   // Read on their own, so the package list still loads if the photos column is missing.
@@ -111,6 +124,23 @@ export default async function AgencyDashboardPage() {
     freeGuideIds: (freeGuides ?? []).filter((slot) => slot.available_date === booking.booking_date).map((slot) => slot.tour_guide_id),
   }))
 
+  const correctionGuideNames = new Map((correctionGuides ?? []).map((guide) => [guide.id, guide.full_name]))
+  const corrections: AgencyJobCorrection[] = correctionRows.map((row) => ({
+    id: row.id,
+    guideName: correctionGuideNames.get(row.tour_guide_id) ?? guideById.get(row.tour_guide_id) ?? 'Tour guide',
+    job_title: row.job_title,
+    job_date: row.job_date,
+    previous_status: row.previous_status,
+    earnings_rmy: Number(row.earnings_rmy),
+    was_paid: row.was_paid,
+    reason: row.reason,
+    created_at: row.created_at,
+    flagged_at: row.flagged_at,
+    flag_note: row.flag_note,
+    undone_at: row.undone_at,
+    isAgencyJob: row.request_id !== null,
+  }))
+
   const publishedPackages = packages.filter((pkg) => pkg.is_active).length
   const pendingRequests = requests.filter((request) => request.status === 'pending').length
 
@@ -131,6 +161,7 @@ export default async function AgencyDashboardPage() {
         reviews={reviewsResult.data ?? []}
         publishedPackages={publishedPackages}
         pendingRequests={pendingRequests}
+        corrections={corrections}
       />
     </>
   )

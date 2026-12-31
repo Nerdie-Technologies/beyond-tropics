@@ -28,6 +28,7 @@ export async function getNotificationFeed(
     prefs.requests && viewer.role === 'explorer' ? groupItems(supabase) : [],
     prefs.bookings ? paymentItems(supabase, viewer, since) : [],
     prefs.bookings ? stopItems(supabase, viewer, since) : [],
+    prefs.bookings && (viewer.role === 'agency' || viewer.role === 'admin') ? correctionItems(supabase, viewer, since) : [],
     prefs.renewals && viewer.role === 'tour_guide' ? renewalItems(supabase, viewer.id) : [],
   ])
   return groups.flat().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, LIMIT)
@@ -60,7 +61,8 @@ async function bookingItems(supabase: Supabase, { id, role }: { id: string; role
     return (data ?? []).map((booking) => ({
       id: `booking-${booking.id}-${booking.status}`,
       category: 'bookings',
-      title: booking.status === 'cancelled' ? 'Booking declined' : `Booking ${booking.status}`,
+      // A booking cancelled on or after its date was a trip marked as not having happened.
+      title: booking.status === 'cancelled' ? booking.booking_date <= booking.updated_at.slice(0, 10) ? 'Trip marked cancelled' : 'Booking declined' : `Booking ${booking.status}`,
       detail: booking.status === 'completed' ? booking.tg_id ? 'Enjoyed it? Recommend your guide.' : 'Tell the story of your trip.' : `${formatDate(booking.booking_date)} · ${guests(booking.num_pax)}`,
       href: booking.status === 'completed' && booking.tg_id ? `/guides/${booking.tg_id}` : `/bookings/${booking.id}`,
       at: booking.updated_at,
@@ -76,6 +78,22 @@ async function bookingItems(supabase: Supabase, { id, role }: { id: string; role
     detail: `${formatDate(booking.booking_date)} · ${guests(booking.num_pax)}`,
     href: role === 'agency' ? '/messages' : '/dashboard/tour-guide',
     at: booking.created_at,
+  }))
+}
+
+/** Past jobs a guide marked cancelled, for the agency; reviews agencies asked for, for admins. */
+async function correctionItems(supabase: Supabase, { id, role }: { id: string; role: string | null }, since: string): Promise<NotificationItem[]> {
+  const base = supabase.from('job_corrections').select('id, job_title, job_date, created_at, flagged_at')
+  const { data } = role === 'admin'
+    ? await base.is('undone_at', null).gte('flagged_at', since).order('flagged_at', { ascending: false }).limit(LIMIT)
+    : await base.eq('agency_id', id).gte('created_at', since).order('created_at', { ascending: false }).limit(LIMIT)
+  return (data ?? []).map((row) => ({
+    id: `correction-${row.id}${role === 'admin' ? '-flagged' : ''}`,
+    category: 'bookings',
+    title: role === 'admin' ? 'Agency asked to review a cancelled job' : 'A guide marked a past job cancelled',
+    detail: `${row.job_title} · ${formatDate(row.job_date)}`,
+    href: role === 'admin' ? '/admin/corrections' : '/dashboard/agency#job-corrections',
+    at: role === 'admin' ? row.flagged_at ?? row.created_at : row.created_at,
   }))
 }
 

@@ -133,3 +133,14 @@ export async function setContactMessageHandled(messageId: string, handled: boole
   if (error) throw new Error(error.message)
   revalidatePath('/admin', 'layout')
 }
+
+/** Puts a past job back the way it was before a guide marked it cancelled. */
+export async function undoJobCorrection(correctionId: string) {
+  const supabase = await requireAdmin()
+  if (!z.string().uuid().safeParse(correctionId).success) throw new Error('Invalid correction.')
+  const { error } = await supabase.rpc('undo_job_correction', { p_correction_id: correctionId })
+  if (error) throw new Error(error.message)
+  revalidatePath('/admin', 'layout')
+  revalidatePath('/dashboard/tour-guide')
+  revalidatePath('/dashboard/agency')
+}
