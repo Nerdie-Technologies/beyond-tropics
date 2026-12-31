@@ -1,17 +1,17 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { FilePlus2, Lock } from 'lucide-react'
+import { FilePlus2 } from 'lucide-react'
 import { AppHeader } from '@/components/app-header'
 import { outlineClass, primaryClass } from '@/components/form-classes'
 import { getSupabase, getViewer } from '@/lib/supabase/session'
-import { AUDIENCE_LABELS, CATEGORY_INFO, WIKI_STATUS_LABELS } from '@/lib/wiki'
-import type { WikiAudience, WikiCategory, WikiStatus } from '@/lib/supabase/database.types'
+import { CATEGORY_INFO, WIKI_STATUS_LABELS } from '@/lib/wiki'
+import type { WikiCategory, WikiStatus } from '@/lib/supabase/database.types'
 
 export const metadata = { title: 'Write for the wiki · Beyond Tropics', robots: { index: false } }
 
 const TONES: Record<WikiStatus, string> = { draft: 'bg-inset text-soft', review: 'bg-warn text-amber', published: 'bg-good text-leaf', archived: 'bg-inset text-quiet' }
-type Row = { id: string; slug: string; title: string; category: WikiCategory; audience: WikiAudience; status: WikiStatus; byline: string; review_note: string; updated_at: string }
+type Row = { id: string; slug: string; title: string; category: WikiCategory; status: WikiStatus; byline: string; review_note: string; updated_at: string }
 const dateFormat = new Intl.DateTimeFormat('en-MY', { dateStyle: 'medium' })
 
 export default async function WikiWritePage() {
@@ -26,14 +26,14 @@ export default async function WikiWritePage() {
         <AppHeader />
         <main className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
           <h1 className="text-2xl font-semibold text-ink">Writing for the wiki</h1>
-          <p className="mt-2 text-sm text-quiet">Verified tour guides and administrators can add history, culture and directions to the travel wiki.</p>
-          <Link href="/wiki" className={`${outlineClass} mt-6`}>Read the wiki</Link>
+          <p className="mt-2 text-sm text-quiet">The travel wiki is for verified tour guides. It opens, for reading and writing, once your guide account is verified.</p>
+          <Link href="/support#tour-guides" className={`${outlineClass} mt-6`}>Guide help & verification</Link>
         </main>
       </div>
     )
   }
 
-  const columns = 'id, slug, title, category, audience, status, byline, review_note, updated_at'
+  const columns = 'id, slug, title, category, status, byline, review_note, updated_at'
   const [{ data: mine }, { data: waiting }] = await Promise.all([
     supabase.from('wiki_entries').select(columns).eq('author_id', user.id).order('updated_at', { ascending: false }).limit(200),
     role === 'admin'
@@ -50,8 +50,8 @@ export default async function WikiWritePage() {
             <h1 className="text-3xl font-semibold text-ink" style={{ fontFamily: 'var(--font-fraunces)' }}>Write for the wiki</h1>
             <p className="mt-1 max-w-2xl text-sm text-quiet">
               {role === 'admin'
-                ? 'Review entries guides send in, and publish them for everyone.'
-                : 'Entries for everyone are published after an administrator reviews them. Entries for tour guides go live as soon as you publish them.'}
+                ? 'Write and look after entries. Only verified tour guides and administrators can read the wiki.'
+                : 'Entries go live for other verified tour guides as soon as you publish them. Only tour guides and administrators can read the wiki.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -60,7 +60,7 @@ export default async function WikiWritePage() {
           </div>
         </div>
 
-        {role === 'admin' && <EntryTable title="Waiting for review" rows={(waiting ?? []) as Row[]} empty="Nothing is waiting for review." showWriter />}
+        {role === 'admin' && Boolean(waiting?.length) && <EntryTable title="Waiting for review" rows={(waiting ?? []) as Row[]} empty="Nothing is waiting for review." showWriter />}
         <EntryTable title="Your entries" rows={(mine ?? []) as Row[]} empty="You haven’t written an entry yet." />
       </main>
     </div>
@@ -75,7 +75,7 @@ function EntryTable({ title, rows, empty, showWriter = false }: { title: string;
         {rows.map((row) => <li key={row.id}><Link href={`/wiki/write/${row.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 hover:bg-inset/60">
           <span className="min-w-0">
             <span className="block truncate font-medium text-ink">{row.title}</span>
-            <span className="mt-0.5 block text-xs text-quiet">{CATEGORY_INFO[row.category].label} · {row.audience === 'guides' && <Lock className="mr-0.5 inline h-3 w-3" />}{AUDIENCE_LABELS[row.audience]}{showWriter ? ` · ${row.byline}` : ''} · {dateFormat.format(new Date(row.updated_at))}</span>
+            <span className="mt-0.5 block text-xs text-quiet">{CATEGORY_INFO[row.category].label}{showWriter ? ` · ${row.byline}` : ''} · {dateFormat.format(new Date(row.updated_at))}</span>
             {row.review_note && !showWriter && row.status === 'draft' && <span className="mt-1 block text-xs text-amber">Note: {row.review_note}</span>}
           </span>
           <span className={`rounded-full px-3 py-1 text-xs font-medium ${TONES[row.status]}`}>{WIKI_STATUS_LABELS[row.status]}</span>

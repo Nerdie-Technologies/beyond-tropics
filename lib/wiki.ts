@@ -13,11 +13,6 @@ export const CATEGORY_INFO: Record<WikiCategory, { label: string; detail: string
   directions: { label: 'Getting there', detail: 'How to reach popular places, with maps and videos.' },
 }
 
-export const AUDIENCE_LABELS: Record<WikiAudience, string> = {
-  general: 'Everyone',
-  guides: 'Tour guides only',
-}
-
 export const WIKI_STATUS_LABELS: Record<WikiStatus, string> = {
   draft: 'Draft',
   review: 'Waiting for review',
@@ -63,7 +58,7 @@ export function videoEmbedUrl(url: string): string | null {
   return null
 }
 
-/** What visitors and guides read. */
+/** What tour guides and administrators read. */
 export type WikiEntry = {
   id: string
   slug: string

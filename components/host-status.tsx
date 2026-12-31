@@ -5,6 +5,8 @@ import { ACCOUNT_PAGES } from '@/lib/account'
 import { getContentRole, getHostApproval, getViewer, getViewerProfile } from '@/lib/supabase/session'
 
 const EXPLORE = PUBLIC_NAV_LINKS[0]
+const WIKI: NavLink = { href: '/wiki', label: 'Travel wiki' }
+const VERIFIED_GUIDE = 'I am a verified tour guide'
 
 /** How a signed-in host is described wherever visitors are invited to join. */
 async function getHostLink(): Promise<NavLink | null> {
@@ -12,7 +14,7 @@ async function getHostLink(): Promise<NavLink | null> {
   const ownPage = ACCOUNT_PAGES[profile?.role ?? '']?.profile?.href
   if (!viewer || !ownPage) return null
   const approved = approval === 'approved'
-  if (profile?.role === 'tour_guide') return approved ? { href: `/guides/${viewer.id}`, label: 'I am a verified tour guide' } : { href: ownPage, label: 'Guide verification pending' }
+  if (profile?.role === 'tour_guide') return approved ? { href: `/guides/${viewer.id}`, label: VERIFIED_GUIDE } : { href: ownPage, label: 'Guide verification pending' }
   if (profile?.role === 'agency') return approved ? { href: `/agencies/${viewer.id}`, label: 'I am an approved agency' } : { href: ownPage, label: 'Agency approval pending' }
   return null
 }
@@ -28,10 +30,12 @@ export async function getMenuLinks(): Promise<NavLink[]> {
   if (!pages) return [EXPLORE, { href: '/onboarding', label: 'Finish signing up' }]
   const roleItems = profile?.role === 'explorer'
     ? [{ href: '/trips', label: 'Plan a trip' }, { href: '/groups', label: 'Join a group' }, { href: '/dashboard/explorer#guides', label: 'Recommend a guide' }]
-    : host ? [host, { href: '/trip-requests', label: 'Trip requests' }, ...(profile?.role === 'tour_guide' ? [{ href: '/dashboard/tour-guide/badge', label: 'My badge' }, { href: '/wiki', label: 'Wiki' }, { href: '/notes', label: 'My notes' }] : [])] : []
+    : host ? [host, { href: '/trip-requests', label: 'Trip requests' }, ...(profile?.role === 'tour_guide' ? [{ href: '/dashboard/tour-guide/badge', label: 'My badge' }, ...(host.label === VERIFIED_GUIDE ? [WIKI] : []), { href: '/notes', label: 'My notes' }] : [])] : []
   return [
     EXPLORE,
     ...roleItems,
+    // The travel wiki is for verified tour guides; administrators look after it.
+    ...(profile?.role === 'admin' ? [WIKI] : []),
     ...(contentRole ? [{ href: '/content', label: 'Content' }] : []),
     { href: pages.dashboard.href, label: 'Dashboard' },
     { href: '/messages', label: 'Messages' },
@@ -147,7 +151,7 @@ async function footerLinks(column: 'explorers' | 'guides' | 'agencies'): Promise
   if (column === 'guides') {
     if (role !== 'tour_guide' || !pages) return [{ href: '/free-today', label: 'Meet guides free today' }, GUIDE_HELP]
     const host = await getHostLink()
-    return [...(host ? [host] : []), { href: '/trip-requests', label: 'Trip requests' }, { href: '/dashboard/tour-guide/badge', label: 'My guide badge' }, { href: '/notes', label: 'My notes' }, pages.dashboard, { href: '/messages', label: 'Messages' }]
+    return [...(host ? [host] : []), { href: '/trip-requests', label: 'Trip requests' }, { href: '/dashboard/tour-guide/badge', label: 'My guide badge' }, ...(host?.label === VERIFIED_GUIDE ? [WIKI] : []), { href: '/notes', label: 'My notes' }, pages.dashboard, { href: '/messages', label: 'Messages' }]
   }
   if (role !== 'agency' || !pages) return [AGENCY_HELP]
   const host = await getHostLink()

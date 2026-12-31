@@ -21,7 +21,7 @@ export default async function WikiEditPage({ params }: { params: Promise<{ id: s
   let entry: EditorEntry | null = null
   if (id !== 'new') {
     if (!UUID.test(id)) notFound()
-    const { data } = await supabase.from('wiki_entries').select('id, slug, category, audience, title, summary, body, place, state, links, status, review_note, author_id').eq('id', id).maybeSingle()
+    const { data } = await supabase.from('wiki_entries').select('id, slug, category, title, summary, body, place, state, links, status, review_note, author_id').eq('id', id).maybeSingle()
     if (!data) notFound()
     if (role !== 'admin' && data.author_id !== user.id) redirect(`/wiki/${data.slug}`)
     entry = { ...data, links: parseWikiLinks(data.links) }

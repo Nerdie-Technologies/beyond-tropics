@@ -23,7 +23,8 @@ export type StatusFeedRow = {
   background: StatusBackground; photo_path: string | null; created_at: string; expires_at: string; seen: boolean; view_count: number | null
 }
 export type WikiCategory = 'cultural' | 'economic' | 'political' | 'culinary' | 'religion' | 'architecture' | 'lore' | 'directions'
-export type WikiAudience = 'general' | 'guides'
+/** Every wiki entry is for tour guides (migration 031). */
+export type WikiAudience = 'guides'
 export type WikiStatus = 'draft' | 'review' | 'published' | 'archived'
 export type WikiLink = { label: string; url: string; kind: 'map' | 'video' | 'link' }
 export type WikiEntryFields = {

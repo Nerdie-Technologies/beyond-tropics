@@ -2,21 +2,22 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { ArrowLeft, ExternalLink, Lock, Map as MapIcon, MapPin, PenLine, PlayCircle } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Map as MapIcon, MapPin, PenLine, PlayCircle } from 'lucide-react'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { SLUG_PATTERN } from '@/lib/content/kinds'
 import { Markdown, plainText } from '@/lib/content/markdown'
 import { getSupabase, getViewer } from '@/lib/supabase/session'
 import { CATEGORY_INFO, parseWikiLinks, videoEmbedUrl, WIKI_PUBLIC_COLUMNS, WIKI_STATUS_LABELS, type WikiEntry } from '@/lib/wiki'
+import { WikiGuidesOnly } from '../guides-only'
 
 type Props = { params: Promise<{ slug: string }> }
 
 async function findEntry(slug: string) {
   if (!SLUG_PATTERN.test(slug) || slug.length > 80) return null
   const supabase = await getSupabase()
-  // Row-level security decides what this visitor may read: published general
-  // entries for everyone, guide entries for tour guides, drafts for their writer.
+  // Row-level security decides what this visitor may read: published entries
+  // for verified tour guides and administrators, drafts for their writer.
   const { data } = await supabase.from('wiki_entries').select(`${WIKI_PUBLIC_COLUMNS}, status, author_id`).eq('slug', slug).maybeSingle()
   return data as unknown as (WikiEntry & { status: string; author_id: string | null }) | null
 }
@@ -25,12 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const entry = await findEntry(slug)
   if (!entry) return { title: 'Travel wiki · Beyond Tropics', robots: { index: false } }
-  const open = entry.status === 'published' && entry.audience === 'general'
   return {
     title: `${entry.title} · Travel wiki · Beyond Tropics`,
     description: entry.summary || plainText(entry.body).slice(0, 160),
-    alternates: { canonical: `/wiki/${entry.slug}` },
-    robots: open ? undefined : { index: false },
+    robots: { index: false },
   }
 }
 
@@ -50,10 +49,10 @@ const dateFormat = new Intl.DateTimeFormat('en-MY', { dateStyle: 'medium' })
 
 async function EntryContent({ params }: Props) {
   const { slug } = await params
-  const [entry, viewer] = await Promise.all([findEntry(slug), getViewer()])
-  if (!entry) notFound()
-  const supabase = await getSupabase()
+  const [entry, viewer, supabase] = await Promise.all([findEntry(slug), getViewer(), getSupabase()])
   const { data: role } = viewer ? await supabase.rpc('wiki_role') : { data: null }
+  if (!role) return <WikiGuidesOnly />
+  if (!entry) notFound()
   const canEdit = role === 'admin' || (role === 'guide' && entry.author_id === viewer?.id)
   const links = parseWikiLinks(entry.links)
   const videos = links.flatMap((link) => (link.kind === 'video' ? [{ ...link, embed: videoEmbedUrl(link.url) }] : []))
@@ -61,7 +60,7 @@ async function EntryContent({ params }: Props) {
   return (
     <article>
       <Link href="/wiki" className="inline-flex items-center gap-1 text-sm font-medium text-leaf hover:underline"><ArrowLeft className="h-4 w-4" /> Travel wiki</Link>
-      <p className="type-eyebrow mt-6 text-clay">{CATEGORY_INFO[entry.category].label}{entry.audience === 'guides' && <span className="ml-2 inline-flex items-center gap-1 normal-case tracking-normal text-quiet"><Lock className="h-3 w-3" /> For tour guides</span>}</p>
+      <p className="type-eyebrow mt-6 text-clay">{CATEGORY_INFO[entry.category].label}</p>
       <h1 className="mt-1 text-3xl font-semibold leading-tight text-ink sm:text-4xl" style={{ fontFamily: 'var(--font-fraunces)' }}>{entry.title}</h1>
       {(entry.place || entry.state) && <p className="mt-2 flex items-center gap-1 text-sm text-quiet"><MapPin className="h-4 w-4" /> {[entry.place, entry.state].filter(Boolean).join(', ')}</p>}
       <p className="mt-2 text-sm text-quiet">By {entry.byline || 'a Beyond Tropics guide'}{entry.published_at ? ` · ${dateFormat.format(new Date(entry.published_at))}` : ''}</p>
@@ -69,7 +68,7 @@ async function EntryContent({ params }: Props) {
       {canEdit && <Link href={`/wiki/write/${entry.id}`} className="press mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-inset"><PenLine className="h-4 w-4" /> Edit entry</Link>}
 
       {entry.summary && <p className="mt-6 text-lg leading-8 text-soft">{entry.summary}</p>}
-      {entry.body && <Markdown text={entry.body} className="mt-6" />}
+      {entry.body && <Markdown text={entry.body} className="mt-6" media="wiki" />}
 
       {videos.some((video) => video.embed) && <section aria-labelledby="videos" className="mt-10">
         <h2 id="videos" className="text-xl font-semibold text-ink">Videos</h2>
