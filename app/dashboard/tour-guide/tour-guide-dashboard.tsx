@@ -19,6 +19,7 @@ import { MetricCard } from '@/components/metric-card'
 import type { MonthlyEarnings } from '@/lib/guide-analytics'
 import { EarningsAnalytics } from './earnings-analytics'
 import { PastJobs, type PastJob } from './past-jobs'
+import { JobCorrections, type CorrectableJob, type JobCorrection } from './job-corrections'
 import { Certifications, countNeedingRenewal } from './certifications'
 import type { Certification } from '@/lib/certifications'
 import { GuestBookingModal, type GuestBookingDetails } from './guest-booking-modal'
@@ -59,6 +60,8 @@ export function TourGuideDashboard({
   assignedTrips,
   certifications,
   renewalRemindersOn,
+  correctableJobs,
+  corrections,
 }: {
   bookings: Booking[]
   agencyRequests: AgencyRequest[]
@@ -75,6 +78,8 @@ export function TourGuideDashboard({
   assignedTrips: BookingTrip[]
   certifications: Certification[]
   renewalRemindersOn: boolean
+  correctableJobs: CorrectableJob[]
+  corrections: JobCorrection[]
 }) {
   const upcomingBookings = bookings.filter((booking) => booking.booking_date >= localToday)
   const availableDays = availability.filter((slot) => slot.isAvailable).length
@@ -328,6 +333,7 @@ export function TourGuideDashboard({
             </div>
           </div>
           <EarningsAnalytics months={monthlyEarnings} />
+          <JobCorrections jobs={correctableJobs} corrections={corrections} />
           <PastJobs jobs={pastJobs} today={localToday} />
         </section>
       </main>

@@ -153,3 +153,17 @@ export async function assignGuideRequest(requestId: string, bookingId: string | 
   revalidatePath('/dashboard/agency')
   return {}
 }
+
+const flagSchema = z.object({ correctionId: z.string().uuid(), note: z.string().trim().max(500, 'Keep the note to 500 characters.') })
+
+/** Asks Beyond Tropics to review a job a guide marked cancelled. */
+export async function flagJobCorrection(correctionId: string, note: string): Promise<{ error?: string }> {
+  const { supabase } = await requireAgency()
+  const parsed = flagSchema.safeParse({ correctionId, note })
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the note.' }
+  const { error } = await supabase.rpc('flag_job_correction', { p_correction_id: parsed.data.correctionId, p_note: parsed.data.note })
+  if (error) return { error: error.message }
+  revalidatePath('/dashboard/agency')
+  revalidatePath('/dashboard/tour-guide')
+  return {}
+}

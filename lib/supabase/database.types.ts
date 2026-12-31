@@ -557,6 +557,32 @@ export type Database = {
         Update: { can_publish?: boolean }
         Relationships: []
       }
+      job_corrections: {
+        Row: {
+          id: string
+          tour_guide_id: string
+          booking_id: string | null
+          request_id: string | null
+          agency_id: string | null
+          job_date: string
+          job_title: string
+          previous_status: 'confirmed' | 'completed' | 'accepted'
+          new_status: 'cancelled'
+          earnings_rmy: number
+          was_paid: boolean
+          reason: string
+          created_by: string | null
+          created_at: string
+          flagged_at: string | null
+          flagged_by: string | null
+          flag_note: string | null
+          undone_at: string | null
+          undone_by: string | null
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
     }
     Views: {
       tour_guide_public_details: {
@@ -642,6 +668,9 @@ export type Database = {
         Returns: undefined
       }
       assign_guide_request: { Args: { p_request_id: string; p_booking_id: string | null }; Returns: undefined }
+      correct_past_job: { Args: { p_booking_id: string | null; p_request_id: string | null; p_reason: string }; Returns: string }
+      flag_job_correction: { Args: { p_correction_id: string; p_note: string }; Returns: undefined }
+      undo_job_correction: { Args: { p_correction_id: string }; Returns: undefined }
       booking_trip: { Args: { p_booking_id: string }; Returns: BookingTrip | null }
       request_deposit: { Args: { p_booking_id: string; p_amount: number; p_due_date: string | null; p_note: string }; Returns: undefined }
       submit_deposit: { Args: { p_deposit_id: string; p_reference: string }; Returns: undefined }

@@ -51,7 +51,7 @@ export function EarningsAnalytics({ months }: { months: MonthlyEarnings[] }) {
               </table>
             </div>
           </details>
-          <p className="mt-4 text-xs text-quiet">Counts tours you marked complete, and accepted agency jobs once their date has passed, at the agreed price.</p>
+          <p className="mt-4 text-xs text-quiet">Counts tours marked complete, and accepted agency jobs once their date has passed, at the agreed price. Jobs you mark cancelled under Finished jobs are left out.</p>
         </div>
       )}
     </section>

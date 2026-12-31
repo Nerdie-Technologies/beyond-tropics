@@ -20,6 +20,8 @@ export type AdminRow = {
   body?: string
   contact?: { handled: boolean; email: string }
   feature?: { published: boolean; featured: { until: string | null } | null }
+  /** A past job a guide marked cancelled, which an admin can undo. */
+  correction?: { undone: boolean }
 }
 export type AdminListParams = { query: string; status: AccountStatus | null; featured: boolean; from: number; to: number }
 type AdminList = { title: string; searchLabel: string; load: (supabase: Supabase, params: AdminListParams) => Promise<{ rows: AdminRow[]; total: number }> }
@@ -221,6 +223,42 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
         .filter(({ row }) => row.title.toLowerCase().includes(query.toLowerCase()))
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
       return { total: waiting.length, rows: waiting.slice(from, to + 1).map(({ row }) => row) }
+    },
+  },
+  corrections: {
+    title: 'Job corrections',
+    searchLabel: 'Search by job',
+    async load(supabase, { query, from, to }) {
+      let request = supabase.from('job_corrections').select('id, tour_guide_id, agency_id, booking_id, job_title, job_date, previous_status, earnings_rmy, was_paid, reason, created_at, flagged_at, flag_note, undone_at', { count: 'exact' })
+      if (query) request = request.ilike('job_title', like(query))
+      // Reviews agencies asked for come first, then the newest.
+      const { data, count } = await request.order('flagged_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).range(from, to)
+      const rows = data ?? []
+      const [guides, agencies] = await Promise.all([
+        profilesById(supabase, rows.map((row) => row.tour_guide_id)),
+        agencyNames(supabase, rows.map((row) => row.agency_id)),
+      ])
+      return {
+        total: count ?? 0,
+        rows: rows.map((row) => ({
+          id: row.id,
+          title: row.job_title || 'Job',
+          detail: details(
+            `${guides.get(row.tour_guide_id)?.full_name ?? 'Tour guide'} marked it cancelled on ${formatDate(row.created_at)}`,
+            row.booking_id ? 'Booking' : 'Agency job',
+            `job on ${formatDate(row.job_date)}`,
+            `was ${row.previous_status}`,
+            `RM ${ringgit.format(Number(row.earnings_rmy))}`,
+            row.was_paid && 'guest had paid',
+            row.agency_id && (agencies.get(row.agency_id) ?? 'Agency'),
+          ),
+          body: [`Guide's reason: ${row.reason}`, row.flag_note && `Agency's note: ${row.flag_note}`].filter(Boolean).join('\n'),
+          badge: row.undone_at
+            ? { label: 'Undone', tone: 'good' as const }
+            : row.flagged_at ? { label: 'Review requested', tone: 'warn' as const } : { label: 'Cancelled', tone: 'bad' as const },
+          correction: { undone: row.undone_at !== null },
+        })),
+      }
     },
   },
   messages: {

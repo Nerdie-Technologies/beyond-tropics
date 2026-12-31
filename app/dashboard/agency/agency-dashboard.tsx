@@ -10,6 +10,7 @@ import { AgencyCalendar, type CalendarEntry } from './agency-calendar'
 import { MetricCard } from '@/components/metric-card'
 import { Modal } from '@/components/modal'
 import { PackageCarousel } from '@/components/package-carousel'
+import { JobCorrectionsPanel, type AgencyJobCorrection } from './job-corrections-panel'
 
 export type GuideOption = {
   id: string
@@ -63,6 +64,7 @@ export function AgencyDashboard({
   reviews,
   publishedPackages,
   pendingRequests,
+  corrections,
 }: {
   agency: Agency
   packages: PackageItem[]
@@ -74,6 +76,7 @@ export function AgencyDashboard({
   reviews: Review[]
   publishedPackages: number
   pendingRequests: number
+  corrections: AgencyJobCorrection[]
 }) {
   const [query, setQuery] = useState('')
   const [showAllGuides, setShowAllGuides] = useState(false)
@@ -115,6 +118,8 @@ export function AgencyDashboard({
             {requests.length ? <div className="divide-y divide-line-soft border-t border-line-soft">{requests.map((request) => <RequestRow key={request.id} request={request} bookingTitle={bookingById.get(request.booking_id ?? '')?.packageTitle} />)}</div> : <p className="border-t border-line-soft py-6 text-sm text-quiet">Requests you send will be tracked here.</p>}
           </section>
         </div>
+
+        <JobCorrectionsPanel corrections={corrections} />
 
         <section id="reviews" aria-labelledby="agency-reviews-title" className="scroll-mt-24 mt-10 border-t border-line pt-8">
           <div className="flex items-end justify-between gap-4"><div><p className="type-eyebrow text-clay">Guest feedback</p><h2 id="agency-reviews-title" className="type-h2 mt-1 text-ink">Recent reviews</h2></div><span className="text-sm text-quiet">{reviews.length} recent</span></div>

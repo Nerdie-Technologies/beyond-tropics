@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/app-header'
 import { ADMIN_LISTS, type AdminRow } from '@/lib/supabase/admin-lists'
 import type { AccountStatus } from '@/lib/supabase/database.types'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
-import { AccountControls, ContactControls, FeatureControls, ReviewControls, StatusBadge, StoryControls } from '../account-controls'
+import { AccountControls, ContactControls, CorrectionControls, FeatureControls, ReviewControls, StatusBadge, StoryControls } from '../account-controls'
 
 const PAGE_SIZE = 25
 const STATUSES: AccountStatus[] = ['active', 'suspended', 'banned']
@@ -114,6 +114,7 @@ function Row({ row }: { row: AdminRow }) {
         {row.feature && <FeatureControls id={row.id} title={row.title} {...row.feature} />}
         {row.story && <StoryControls id={row.id} hidden={row.story.hidden} />}
         {row.contact && <ContactControls id={row.id} {...row.contact} />}
+        {row.correction && <CorrectionControls id={row.id} undone={row.correction.undone} />}
         {row.account && <AccountControls userId={row.account.id} status={row.account.status} />}
       </div>
     </li>
