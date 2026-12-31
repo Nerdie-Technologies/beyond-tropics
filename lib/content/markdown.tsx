@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { contentMediaUrl, MEDIA_PATH } from '@/lib/content/media'
+import { contentMediaUrl, MEDIA_PATH, wikiMediaUrl } from '@/lib/content/media'
 import { slugify } from '@/lib/content/kinds'
 
 /*
@@ -59,8 +59,11 @@ function safeHref(href: string) {
   return null
 }
 
-function imageSource(src: string) {
-  if (MEDIA_PATH.test(src)) return contentMediaUrl(src)
+/** Where stored pictures live: the public content bucket, or the private wiki bucket. */
+export type MediaStore = 'content' | 'wiki'
+
+function imageSource(src: string, media: MediaStore) {
+  if (MEDIA_PATH.test(src)) return media === 'wiki' ? wikiMediaUrl(src) : contentMediaUrl(src)
   if (/^https:\/\//i.test(src)) return src
   return null
 }
@@ -91,7 +94,7 @@ function inline(text: string, key = 'i'): ReactNode[] {
 }
 
 /** Draws a post's text. */
-export function Markdown({ text, className = '' }: { text: string; className?: string }) {
+export function Markdown({ text, className = '', media = 'content' }: { text: string; className?: string; media?: MediaStore }) {
   const blocks = parseBlocks(text)
   return (
     <div className={`space-y-5 break-words text-base leading-7 text-body ${className}`}>
@@ -111,7 +114,7 @@ export function Markdown({ text, className = '' }: { text: string; className?: s
             return <Tag key={key} className={`space-y-1.5 pl-6 ${block.ordered ? 'list-decimal' : 'list-disc'}`}>{block.items.map((item, itemIndex) => <li key={itemIndex}>{inline(item, `${key}-${itemIndex}`)}</li>)}</Tag>
           }
           case 'image': {
-            const src = imageSource(block.src)
+            const src = imageSource(block.src, media)
             if (!src) return null
             return (
               <figure key={key}>

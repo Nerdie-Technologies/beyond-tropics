@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { slugify } from '@/lib/content/kinds'
-import { CONTENT_BUCKET } from '@/lib/content/media'
+import { WIKI_BUCKET } from '@/lib/content/media'
 import { createClient } from '@/lib/supabase/server'
 import { MAX_WIKI_LINKS, WIKI_CATEGORIES } from '@/lib/wiki'
 
@@ -18,7 +18,6 @@ const linkSchema = z.object({
 
 const entrySchema = z.object({
   category: z.enum(WIKI_CATEGORIES as [string, ...string[]]),
-  audience: z.enum(['general', 'guides']),
   title: z.string().trim().min(3, 'Give the entry a title.').max(120, 'Keep the title under 120 characters.'),
   slug: z.string().trim().toLowerCase().max(80).optional(),
   summary: z.string().trim().max(300, 'Keep the summary under 300 characters.'),
@@ -59,7 +58,7 @@ export async function saveWikiEntry(entryId: string | null, input: WikiEntryInpu
   const fields = {
     slug,
     category: data.category as (typeof WIKI_CATEGORIES)[number],
-    audience: data.audience,
+    audience: 'guides' as const,
     title: data.title,
     summary: data.summary,
     body: data.body,
@@ -86,9 +85,9 @@ export async function deleteWikiEntry(entryId: string): Promise<WikiActionResult
   if (!z.string().uuid().safeParse(entryId).success) return { error: 'That entry could not be found.' }
   const supabase = await signedIn()
   // The photos go first: only someone who may change the entry may remove them.
-  const { data: files } = await supabase.storage.from(CONTENT_BUCKET).list(entryId, { limit: 1000 })
+  const { data: files } = await supabase.storage.from(WIKI_BUCKET).list(entryId, { limit: 1000 })
   if (files?.length) {
-    const { error: removeError } = await supabase.storage.from(CONTENT_BUCKET).remove(files.map((file) => `${entryId}/${file.name}`))
+    const { error: removeError } = await supabase.storage.from(WIKI_BUCKET).remove(files.map((file) => `${entryId}/${file.name}`))
     if (removeError) return { error: removeError.message }
   }
   const { data, error } = await supabase.from('wiki_entries').delete().eq('id', entryId).select('slug')
