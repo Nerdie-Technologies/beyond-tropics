@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowRight, Building2, Check, ShieldCheck, TrendingUp, UserCheck, X } from 'lucide-react'
 import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session'
+import { malaysiaToday } from '@/lib/guide-analytics'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
 import { AccountControls, StatusBadge } from './account-controls'
 import { setAgencyApplicationStatus, setGuideVerificationStatus } from './actions'
@@ -20,7 +21,7 @@ export default async function AdminDashboardPage() {
 
   const now = new Date()
   const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1)
-  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult, storiesResult, featuredResult, businessesResult, postsResult, messagesResult, correctionsResult, flaggedCorrectionsResult, activeResult, suspendedResult, bannedResult] = await Promise.all([
+  const [guidesResult, agenciesResult, explorerResult, bookingsCountResult, packagesResult, bookingsTrendResult, storiesResult, featuredResult, businessesResult, postsResult, messagesResult, correctionsResult, flaggedCorrectionsResult, overduePaymentsResult, activeResult, suspendedResult, bannedResult] = await Promise.all([
     supabase.from('tour_guides').select('id, tg_license_number, age, badge_languages, employment_type, verification_status, created_at').order('created_at', { ascending: false }),
     supabase.from('agencies').select('id, agency_name, registration_number, application_status, created_at').order('created_at', { ascending: false }),
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'explorer'),
@@ -34,6 +35,7 @@ export default async function AdminDashboardPage() {
     supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     supabase.from('job_corrections').select('id', { count: 'exact', head: true }),
     supabase.from('job_corrections').select('id', { count: 'exact', head: true }).not('flagged_at', 'is', null).is('undone_at', null),
+    supabase.from('guide_job_payments').select('id', { count: 'exact', head: true }).eq('status', 'unpaid').lt('due_on', malaysiaToday()),
     ...(['active', 'suspended', 'banned'] as const).map((status) => supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('account_status', status)),
   ])
 
@@ -75,6 +77,7 @@ export default async function AdminDashboardPage() {
     { href: '/content', label: 'Articles', value: postsResult.count ?? 0, detail: 'Published · write and review' },
     { href: '/admin/messages', label: 'Contact messages', value: messagesResult.count ?? 0, detail: 'New · from the Contact page' },
     { href: '/admin/corrections', label: 'Job corrections', value: correctionsResult.count ?? 0, detail: `${flaggedCorrectionsResult.count ?? 0} waiting for review · jobs guides marked cancelled` },
+    { href: '/admin/payments', label: 'Overdue guide payments', value: overduePaymentsResult.count ?? 0, detail: 'Jobs guides marked unpaid, past the due date' },
     { href: '/admin/review', label: 'Needs review', value: pendingGuides.length + pendingAgencies.length },
     { href: '/admin/accounts?status=active', label: 'Active accounts', value: activeResult.count ?? 0, detail: `${suspendedResult.count ?? 0} suspended · ${bannedResult.count ?? 0} banned` },
   ]
