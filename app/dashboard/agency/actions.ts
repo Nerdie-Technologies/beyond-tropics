@@ -1,18 +1,11 @@
 'use server'
 
-import { revalidatePath, updateTag } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
-import { PACKAGES_TAG } from '@/lib/supabase/queries'
 
 export type AgencyActionState = { error?: string; success?: string; fieldErrors?: Record<string, string[]> }
-
-const agencyProfileSchema = z.object({
-  agencyName: z.string().trim().min(2).max(120),
-  registrationNumber: z.string().trim().max(80).optional().or(z.literal('')),
-  companyBio: z.string().trim().max(1200).optional().or(z.literal('')),
-})
 
 const guideRequestSchema = z.object({
   guideId: z.string().uuid(),
@@ -37,31 +30,6 @@ async function requireAgency() {
     .maybeSingle()
   if (profile?.role !== 'agency') redirect('/onboarding')
   return { supabase, agencyId: user.id }
-}
-
-export async function updateAgencyProfile(
-  _previousState: AgencyActionState,
-  formData: FormData,
-): Promise<AgencyActionState> {
-  const { supabase, agencyId } = await requireAgency()
-  const parsed = agencyProfileSchema.safeParse({
-    agencyName: formData.get('agencyName'),
-    registrationNumber: formData.get('registrationNumber'),
-    companyBio: formData.get('companyBio'),
-  })
-  if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors }
-
-  const { error } = await supabase.from('agencies').update({
-    agency_name: parsed.data.agencyName,
-    registration_number: parsed.data.registrationNumber || null,
-    company_bio: parsed.data.companyBio || '',
-  }).eq('id', agencyId)
-  if (error) return { error: error.message }
-
-  revalidatePath('/dashboard/agency')
-  revalidatePath(`/agencies/${agencyId}`)
-  updateTag(PACKAGES_TAG)
-  return { success: 'Agency profile updated.' }
 }
 
 export async function createGuideRequest(

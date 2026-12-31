@@ -33,3 +33,17 @@ export const changePasswordSchema = z
     message: 'Choose a password you are not using now.',
     path: ['newPassword'],
   })
+
+export const changeEmailSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.').max(254, 'That email address is too long.'),
+})
+
+/** A phone number written any common way: digits, spaces, brackets, dashes and a leading +. */
+export const phoneSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .max(24, 'That phone number is too long.')
+    .regex(/^\+?[0-9][0-9 ()-]{6,22}$/, 'Enter a phone number, such as +60 12-345 6789.')
+    .refine((value) => value.replace(/\D/g, '').length >= 8, 'Enter a phone number with at least 8 digits.'),
+})

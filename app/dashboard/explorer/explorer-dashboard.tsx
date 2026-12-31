@@ -1,16 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
-import { ArrowRight, Compass, MapPin, Pencil, Users } from 'lucide-react'
+import { ArrowRight, Compass, MapPin, UserRound, Users } from 'lucide-react'
 import { PackageCard } from '@/components/package-card'
 import { PackageCarousel } from '@/components/package-carousel'
 import type { PackageListing } from '@/lib/supabase/queries'
 import { ProfilePhotoManager } from '@/components/profile-photo-manager'
+import { SupportNote } from '@/components/contact-details-form'
 import { GuideList, type GuideSummary } from './guide-list'
-import { updateExplorerProfile, type ExplorerActionState } from './actions'
-
-const initialState: ExplorerActionState = {}
 
 type ExplorerProfile = {
   name: string
@@ -61,7 +58,7 @@ export function ExplorerDashboard({ profile, packages, guides }: { profile: Expl
               <BriefItem label="Other needs" value={profile.specialRequirements || 'No extra requirements'} />
             </div>
           </div>
-          <ProfileEditor profile={profile} />
+          <YourDetails phone={profile.phone} />
         </section>
 
         <GuideList guides={guides} />
@@ -92,39 +89,17 @@ export function ExplorerDashboard({ profile, packages, guides }: { profile: Expl
   )
 }
 
-function ProfileEditor({ profile }: { profile: ExplorerProfile }) {
-  const [state, formAction, isPending] = useActionState(updateExplorerProfile, initialState)
+/** Where the guest's details live, and who changes the ones they cannot. */
+function YourDetails({ phone }: { phone: string }) {
   return (
-    <details className="group glass-panel self-start">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 [&::-webkit-details-marker]:hidden">
-        <span><span className="block type-eyebrow text-clay">Your details</span><span className="mt-1 block font-medium text-ink">Profile and trip preferences</span></span>
-        <Pencil className="h-4 w-4 text-quiet" />
-      </summary>
-      <form action={formAction} className="grid gap-4 border-t border-line-soft px-4 py-4 sm:grid-cols-2">
-        <Field label="Name" name="fullName" required defaultValue={profile.name} />
-        <Field label="Phone" name="phone" required defaultValue={profile.phone} />
-        <Field label="Country" name="country" required defaultValue={profile.country} />
-        <Field label="Age" name="age" type="number" required defaultValue={profile.age} />
-        <label className="space-y-1 text-xs font-medium text-soft">Travel style<select name="travelStyle" defaultValue={profile.travelStyle} className={inputClass}><option value="solo">Solo</option><option value="group">Group</option><option value="family">Family</option><option value="couple">Couple</option></select></label>
-        <Field label="Planned visit date" name="plannedVisitDate" type="date" required defaultValue={profile.visitDate} />
-        <Field label="Destinations (comma-separated)" name="searchDestinations" defaultValue={profile.destinations} placeholder="Penang, Langkawi" />
-        <label className="space-y-1 text-xs font-medium text-soft">Travelling as<select name="groupType" defaultValue={profile.groupType} className={inputClass}><option value="individual">Individual</option><option value="group">Group</option></select></label>
-        <Field label="Number of guests" name="numPax" type="number" min="1" max="100" required defaultValue={profile.numPax} />
-        <Field label="Group age range" name="groupAgeRange" defaultValue={profile.ageRange} />
-        <Field label="Dietary needs" name="dietaryRequirements" defaultValue={profile.dietary} />
-        <Field label="Budget per guest (RM)" name="budgetPerPerson" type="number" min="0" defaultValue={profile.budget ?? ''} />
-        <label className="space-y-1 text-xs font-medium text-soft sm:col-span-2">Accessibility or other requirements<textarea name="specialRequirements" rows={3} defaultValue={profile.specialRequirements} className={inputClass} /></label>
-        {state.error && <p role="alert" className="text-sm text-danger sm:col-span-2">{state.error}</p>}
-        {state.success && <p role="status" className="text-sm text-leaf sm:col-span-2">{state.success}</p>}
-        {state.fieldErrors && Object.values(state.fieldErrors).flat().map((error) => <p role="alert" key={error} className="text-sm text-danger sm:col-span-2">{error}</p>)}
-        <button type="submit" disabled={isPending} className="h-10 justify-self-start bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50 sm:col-span-2 rounded-full press">{isPending ? 'Saving…' : 'Save preferences'}</button>
-      </form>
-    </details>
+    <aside aria-labelledby="your-details-title" className="glass-panel self-start p-4 sm:p-6">
+      <p className="type-eyebrow text-clay">Your details</p>
+      <h2 id="your-details-title" className="mt-1 font-medium text-ink">Profile and trip preferences</h2>
+      <p className="mt-2 text-sm text-soft">{phone ? `Phone ${phone}. ` : ''}You can change your email and phone number on your profile.</p>
+      <Link href="/dashboard/explorer/profile#contact" className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-ink/10 press"><UserRound className="h-4 w-4" /> Go to my profile</Link>
+      <div className="mt-4"><SupportNote /></div>
+    </aside>
   )
-}
-
-function Field({ label, name, defaultValue, type = 'text', required, min, max, placeholder }: { label: string; name: string; defaultValue: string | number; type?: string; required?: boolean; min?: string; max?: string; placeholder?: string }) {
-  return <label className="space-y-1 text-xs font-medium text-soft">{label}<input name={name} type={type} required={required} min={min} max={max} defaultValue={defaultValue} placeholder={placeholder} className={inputClass} /></label>
 }
 
 function BriefItem({ label, value }: { label: string; value: string }) {
@@ -132,5 +107,3 @@ function BriefItem({ label, value }: { label: string; value: string }) {
 }
 
 function capitalize(value: string) { return value.charAt(0).toUpperCase() + value.slice(1) }
-
-const inputClass = 'w-full border border-line bg-surface px-4 py-2 text-sm text-ink placeholder:text-faint focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/15 rounded-xl'
