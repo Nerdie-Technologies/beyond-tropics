@@ -1,11 +1,14 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Eye, Plus, Trash2 } from 'lucide-react'
+import { Eye, ImagePlus, Plus, Trash2 } from 'lucide-react'
 import { inputClass, labelClass, outlineClass, primaryClass } from '@/components/form-classes'
 import { Markdown } from '@/lib/content/markdown'
+import { CONTENT_BUCKET } from '@/lib/content/media'
+import { createClient } from '@/lib/supabase/client'
 import type { WikiAudience, WikiCategory, WikiLink, WikiStatus } from '@/lib/supabase/database.types'
+import { PHOTO_ACCEPT, preparePhoto } from '@/lib/uploads'
 import { CATEGORY_INFO, MAX_WIKI_LINKS, WIKI_CATEGORIES, WIKI_STATUS_LABELS } from '@/lib/wiki'
 import { deleteWikiEntry, saveWikiEntry, type WikiActionResult } from '../../actions'
 
@@ -45,6 +48,9 @@ export function WikiEditor({ entry, isAdmin }: { entry: EditorEntry | null; isAd
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
+  const [uploading, setUploading] = useState('')
+  const bodyArea = useRef<HTMLTextAreaElement>(null)
+  const photoInput = useRef<HTMLInputElement>(null)
   const set = (key: keyof typeof form) => (event: { target: { value: string } }) => setForm((current) => ({ ...current, [key]: event.target.value }))
 
   function save(next: WikiStatus, note?: string) {
@@ -64,6 +70,41 @@ export function WikiEditor({ entry, isAdmin }: { entry: EditorEntry | null; isAd
       if (!entry && result.id) router.replace(`/wiki/write/${result.id}`)
       else router.refresh()
     })
+  }
+
+  /** Puts a block on its own lines where the cursor is, or at the end. */
+  function insertBlock(text: string) {
+    setForm((current) => {
+      const value = current.body
+      const at = bodyArea.current && !preview ? bodyArea.current.selectionEnd : value.length
+      const before = value.slice(0, at)
+      const gap = before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : ''
+      return { ...current, body: `${before}${gap}${text}\n\n${value.slice(at).replace(/^\n+/, '')}` }
+    })
+  }
+
+  // Photos are stored in the entry's own folder, so the entry has to be saved once first.
+  async function addPhotos(files: FileList | null) {
+    if (!entry || !files?.length) return
+    setError('')
+    setMessage('')
+    try {
+      const chosen = [...files].slice(0, 10)
+      for (const [index, file] of chosen.entries()) {
+        setUploading(`Adding photo ${index + 1} of ${chosen.length}…`)
+        const blob = await preparePhoto(file).catch(() => { throw new Error(`“${file.name}” could not be read. Try a JPG or PNG.`) })
+        const path = `${entry.id}/${crypto.randomUUID()}.jpg`
+        const { error: uploadError } = await createClient().storage.from(CONTENT_BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
+        if (uploadError) throw new Error(uploadError.message)
+        insertBlock(`![Describe the photo](${path})`)
+      }
+      setMessage('Photo added to the entry. Save or publish to keep it.')
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'The photo could not be added.')
+    } finally {
+      setUploading('')
+      if (photoInput.current) photoInput.current.value = ''
+    }
   }
 
   function remove() {
@@ -114,12 +155,19 @@ export function WikiEditor({ entry, isAdmin }: { entry: EditorEntry | null; isAd
         <div className="sm:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="wiki-body" className="text-xs font-medium text-soft">Entry</label>
-            <button type="button" onClick={() => setPreview((current) => !current)} className="inline-flex items-center gap-1 text-xs font-medium text-leaf hover:underline"><Eye className="h-3.5 w-3.5" /> {preview ? 'Write' : 'Preview'}</button>
+            <div className="flex items-center gap-3">
+              {entry
+                ? <button type="button" disabled={Boolean(uploading)} onClick={() => photoInput.current?.click()} className="inline-flex items-center gap-1 text-xs font-medium text-leaf hover:underline disabled:opacity-50"><ImagePlus className="h-3.5 w-3.5" /> Add a photo</button>
+                : <span className="text-xs text-faint">Save a draft to add photos</span>}
+              <button type="button" onClick={() => setPreview((current) => !current)} className="inline-flex items-center gap-1 text-xs font-medium text-leaf hover:underline"><Eye className="h-3.5 w-3.5" /> {preview ? 'Write' : 'Preview'}</button>
+            </div>
           </div>
+          <input ref={photoInput} type="file" accept={PHOTO_ACCEPT} multiple aria-label="Choose photos for the entry" className="sr-only" onChange={(event) => void addPhotos(event.target.files)} />
           {preview
             ? <div className="mt-2 min-h-64 rounded-xl border border-line bg-surface p-4">{form.body ? <Markdown text={form.body} /> : <p className="text-sm text-quiet">Nothing written yet.</p>}</div>
-            : <textarea id="wiki-body" value={form.body} onChange={set('body')} maxLength={40000} rows={16} className={`${inputClass} mt-2 font-mono`} placeholder={'## History\nBuilt in 1801 by Indian Muslim traders…\n\n## Visiting\n- Dress modestly\n- Closed to visitors during prayers'} />}
-          <p className="mt-1 text-xs text-faint">## heading · **bold** · *italic* · - list · &gt; quote · [link text](https://…)</p>
+            : <textarea ref={bodyArea} id="wiki-body" value={form.body} onChange={set('body')} maxLength={40000} rows={16} className={`${inputClass} mt-2 font-mono`} placeholder={'## History\nBuilt in 1801 by Indian Muslim traders…\n\n## Visiting\n- Dress modestly\n- Closed to visitors during prayers'} />}
+          {uploading && <p aria-live="polite" className="mt-1 text-xs text-quiet">{uploading}</p>}
+          <p className="mt-1 text-xs text-faint">## heading · **bold** · *italic* · - list · &gt; quote · [link text](https://…) · ![caption](photo)</p>
         </div>
         <label className={`${labelClass} sm:col-span-2`}><span>Web address</span>
           <span className="flex items-center gap-1 font-normal text-faint">/wiki/<input value={form.slug} onChange={set('slug')} maxLength={80} placeholder="made from the title" className={`${inputClass} flex-1`} /></span>
@@ -147,13 +195,13 @@ export function WikiEditor({ entry, isAdmin }: { entry: EditorEntry | null; isAd
       </label>}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={pending} onClick={() => save('draft')} className={outlineClass}>Save draft</button>
+        <button type="button" disabled={pending || Boolean(uploading)} onClick={() => save('draft')} className={outlineClass}>Save draft</button>
         {isAdmin || forGuides
-          ? <button type="button" disabled={pending} onClick={() => save('published')} className={primaryClass}>{forGuides ? 'Publish to tour guides' : 'Publish'}</button>
-          : <button type="button" disabled={pending} onClick={() => save('review')} className={primaryClass}>Send for review</button>}
+          ? <button type="button" disabled={pending || Boolean(uploading)} onClick={() => save('published')} className={primaryClass}>{forGuides ? 'Publish to tour guides' : 'Publish'}</button>
+          : <button type="button" disabled={pending || Boolean(uploading)} onClick={() => save('review')} className={primaryClass}>Send for review</button>}
         {isAdmin && entry && status === 'review' && <button type="button" disabled={pending || !reviewNote.trim()} onClick={() => save('draft', reviewNote)} className={outlineClass} title="Write a review note first">Send back to the writer</button>}
-        {entry && status === 'published' && <button type="button" disabled={pending} onClick={() => save('archived')} className={outlineClass}>Archive</button>}
-        {entry && <button type="button" disabled={pending} onClick={remove} className="press inline-flex h-10 items-center gap-2 rounded-full border border-danger px-4 text-sm font-medium text-danger hover:bg-bad disabled:opacity-50"><Trash2 className="h-4 w-4" /> Delete</button>}
+        {entry && status === 'published' && <button type="button" disabled={pending || Boolean(uploading)} onClick={() => save('archived')} className={outlineClass}>Archive</button>}
+        {entry && <button type="button" disabled={pending || Boolean(uploading)} onClick={remove} className="press inline-flex h-10 items-center gap-2 rounded-full border border-danger px-4 text-sm font-medium text-danger hover:bg-bad disabled:opacity-50"><Trash2 className="h-4 w-4" /> Delete</button>}
         {entry && status === 'published' && <a href={`/wiki/${form.slug || entry.slug}`} className="text-sm font-medium text-leaf hover:underline">View entry</a>}
       </div>
       {!isAdmin && !forGuides && status === 'published' && <p className="text-xs text-quiet">Saving changes to a published entry for everyone sends it back for review, and it is hidden until an administrator publishes it again.</p>}
