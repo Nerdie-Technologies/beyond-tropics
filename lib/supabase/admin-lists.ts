@@ -261,6 +261,51 @@ export const ADMIN_LISTS: Record<string, AdminList> = {
       }
     },
   },
+  payments: {
+    title: 'Overdue guide payments',
+    searchLabel: 'Search by job',
+    async load(supabase, { query, from, to }) {
+      const today = malaysiaToday()
+      let request = supabase.from('guide_job_payments').select('id, tour_guide_id, agency_id, booking_id, request_id, past_job_id, job_title, job_date, amount_rmy, due_on, note', { count: 'exact' })
+        .eq('status', 'unpaid')
+        .lt('due_on', today)
+      if (query) request = request.ilike('job_title', like(query))
+      const { data, count } = await request.order('due_on', { ascending: true }).range(from, to)
+      const rows = data ?? []
+      const bookingIds = rows.flatMap((row) => row.booking_id ?? [])
+      const requestIds = rows.flatMap((row) => row.request_id ?? [])
+      const [guides, agencies, { data: bookings }, { data: requests }] = await Promise.all([
+        profilesById(supabase, rows.map((row) => row.tour_guide_id)),
+        agencyNames(supabase, rows.map((row) => row.agency_id)),
+        supabase.from('bookings').select('id, status').in('id', bookingIds),
+        supabase.from('agency_guide_requests').select('id, status').in('id', requestIds),
+      ])
+      const cancelled = new Set([...(bookings ?? []).filter((job) => job.status === 'cancelled'), ...(requests ?? []).filter((job) => job.status === 'cancelled')].map((job) => job.id))
+      return {
+        total: count ?? 0,
+        rows: rows.map((row) => {
+          const late = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${row.due_on}T00:00:00Z`)) / 86_400_000)
+          const jobCancelled = cancelled.has(row.booking_id ?? row.request_id ?? '')
+          return {
+            id: row.id,
+            title: row.job_title || 'Job',
+            detail: details(
+              guides.get(row.tour_guide_id)?.full_name ?? 'Tour guide',
+              row.booking_id ? 'Booking' : row.request_id ? 'Agency job' : 'Job the guide added',
+              row.agency_id && `owed by ${agencies.get(row.agency_id) ?? 'agency'}`,
+              `job on ${formatDate(row.job_date)}`,
+              `due ${formatDate(row.due_on)}`,
+              `RM ${ringgit.format(Number(row.amount_rmy))}`,
+            ),
+            body: row.note ? `Guide's note: ${row.note}` : undefined,
+            badge: jobCancelled
+              ? { label: 'Job since cancelled', tone: 'good' as const }
+              : { label: `${late} ${late === 1 ? 'day' : 'days'} overdue`, tone: 'bad' as const },
+          }
+        }),
+      }
+    },
+  },
   messages: {
     title: 'Contact messages',
     searchLabel: 'Search by name or email',

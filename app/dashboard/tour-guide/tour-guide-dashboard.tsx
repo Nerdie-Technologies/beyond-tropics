@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -20,6 +21,8 @@ import type { MonthlyEarnings } from '@/lib/guide-analytics'
 import { EarningsAnalytics } from './earnings-analytics'
 import { PastJobs, type PastJob } from './past-jobs'
 import { JobCorrections, type CorrectableJob, type JobCorrection } from './job-corrections'
+import { JobPayments, overduePayments, type PaymentJob } from './job-payments'
+import { formatRinggit } from './earnings-format'
 import { Certifications, countNeedingRenewal } from './certifications'
 import type { Certification } from '@/lib/certifications'
 import { GuestBookingModal, type GuestBookingDetails } from './guest-booking-modal'
@@ -62,6 +65,7 @@ export function TourGuideDashboard({
   renewalRemindersOn,
   correctableJobs,
   corrections,
+  paymentJobs,
 }: {
   bookings: Booking[]
   agencyRequests: AgencyRequest[]
@@ -80,6 +84,7 @@ export function TourGuideDashboard({
   renewalRemindersOn: boolean
   correctableJobs: CorrectableJob[]
   corrections: JobCorrection[]
+  paymentJobs: PaymentJob[]
 }) {
   const upcomingBookings = bookings.filter((booking) => booking.booking_date >= localToday)
   const availableDays = availability.filter((slot) => slot.isAvailable).length
@@ -92,6 +97,8 @@ export function TourGuideDashboard({
   const [viewingBooking, setViewingBooking] = useState<Booking | null>(null)
   const bookedDates = new Set(reservedDates)
   const needRenewal = countNeedingRenewal(certifications, localToday)
+  const overdue = overduePayments(paymentJobs, localToday)
+  const overdueTotal = overdue.reduce((sum, job) => sum + job.amount, 0)
 
   const dates = monthGrid(month)
   const todayDate = new Date(`${today}T00:00:00`)
@@ -117,6 +124,12 @@ export function TourGuideDashboard({
           <a href="#certifications" className="mb-6 flex items-center gap-4 rounded-2xl border border-line bg-warn px-4 py-4 text-sm text-ink hover:underline">
             <ShieldAlert className="h-5 w-5 shrink-0 text-amber" />
             <span>{needRenewal === 1 ? 'One of your certifications needs renewing soon or has expired.' : `${needRenewal} of your certifications need renewing soon or have expired.`} See the dates</span>
+          </a>
+        )}
+        {overdue.length > 0 && (
+          <a href="#payments" className="mb-6 flex items-center gap-4 rounded-2xl border border-line bg-bad px-4 py-4 text-sm text-ink hover:underline">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
+            <span>{overdue.length === 1 ? `One job you marked unpaid is past its due date (${formatRinggit(overdueTotal)}).` : `${overdue.length} jobs you marked unpaid are past their due date (${formatRinggit(overdueTotal)} in total).`} See which</span>
           </a>
         )}
         <div className="grid items-start gap-8 xl:grid-cols-2 [&>*]:min-w-0">
@@ -333,6 +346,7 @@ export function TourGuideDashboard({
             </div>
           </div>
           <EarningsAnalytics months={monthlyEarnings} />
+          <JobPayments jobs={paymentJobs} today={localToday} />
           <JobCorrections jobs={correctableJobs} corrections={corrections} />
           <PastJobs jobs={pastJobs} today={localToday} />
         </section>

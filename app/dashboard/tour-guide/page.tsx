@@ -5,6 +5,7 @@ import { getSupabase, getViewer, getViewerProfile } from '@/lib/supabase/session
 import { buildMonthlyEarnings, firstMonthStart, malaysiaToday } from '@/lib/guide-analytics'
 import { TourGuideDashboard } from './tour-guide-dashboard'
 import type { CorrectableJob } from './job-corrections'
+import type { PaymentJob } from './job-payments'
 
 async function getBookingChats(supabase: Awaited<ReturnType<typeof getSupabase>>, bookingIds: string[]) {
   const { data: conversations } = bookingIds.length
@@ -29,7 +30,7 @@ export default async function TourGuideDashboardPage() {
   const today = new Date().toISOString().slice(0, 10)
   const localToday = malaysiaToday()
   const earningsSince = firstMonthStart(localToday)
-  const [profile, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult, pastJobsResult, finishedToursResult, agencyJobsResult, certificationsResult, correctionsResult] = await Promise.all([
+  const [profile, bookingsResult, reservedDatesResult, reviewsResult, availabilityResult, agencyRequestsResult, pastJobsResult, finishedToursResult, agencyJobsResult, certificationsResult, correctionsResult, upcomingToursResult, upcomingAgencyJobsResult, paymentsResult] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('bookings')
@@ -72,7 +73,7 @@ export default async function TourGuideDashboardPage() {
     // listed too so the guide can mark either cancelled if it did not happen.
     supabase
       .from('bookings')
-      .select('id, package_id, title, booking_date, num_pax, tg_payout_rmy, status')
+      .select('id, package_id, title, booking_date, num_pax, tg_payout_rmy, status, agency_id')
       .eq('tg_id', user.id)
       .in('status', ['completed', 'confirmed'])
       .gte('booking_date', earningsSince)
@@ -98,6 +99,27 @@ export default async function TourGuideDashboardPage() {
       .eq('tour_guide_id', user.id)
       .order('created_at', { ascending: false })
       .limit(30),
+    // Upcoming jobs, so the guide can mark ones paid in advance.
+    supabase
+      .from('bookings')
+      .select('id, package_id, title, booking_date, num_pax, tg_payout_rmy, agency_id')
+      .eq('tg_id', user.id)
+      .eq('status', 'confirmed')
+      .gt('booking_date', localToday)
+      .order('booking_date', { ascending: true })
+      .limit(100),
+    supabase
+      .from('agency_guide_requests')
+      .select('id, agency_id, package_id, start_date, end_date, guest_count, offered_rate_rmy')
+      .eq('tour_guide_id', user.id)
+      .eq('status', 'accepted')
+      .gt('start_date', localToday)
+      .order('start_date', { ascending: true })
+      .limit(100),
+    supabase
+      .from('guide_job_payments')
+      .select('booking_id, request_id, past_job_id, status, due_on, paid_on, note')
+      .eq('tour_guide_id', user.id),
   ])
   if (profile?.role !== 'tour_guide') redirect('/onboarding')
 
@@ -108,10 +130,12 @@ export default async function TourGuideDashboardPage() {
 
   const finishedTours = finishedToursResult.data ?? []
   const agencyJobs = agencyJobsResult.data ?? []
-  const packageIds = [...new Set([...(bookingsResult.data ?? []), ...(agencyRequestsResult.data ?? []), ...finishedTours, ...agencyJobs].flatMap((row) => row.package_id ?? []))]
+  const upcomingTours = upcomingToursResult.data ?? []
+  const upcomingAgencyJobs = upcomingAgencyJobsResult.data ?? []
+  const packageIds = [...new Set([...(bookingsResult.data ?? []), ...(agencyRequestsResult.data ?? []), ...finishedTours, ...agencyJobs, ...upcomingTours, ...upcomingAgencyJobs].flatMap((row) => row.package_id ?? []))]
   const explorerIds = [...new Set((bookingsResult.data ?? []).map((booking) => booking.explorer_id).filter(Boolean))]
   const bookingIds = (bookingsResult.data ?? []).map((booking) => booking.id)
-  const agencyIds = [...new Set([...(agencyRequestsResult.data ?? []), ...agencyJobs].map((request) => request.agency_id))]
+  const agencyIds = [...new Set([...(agencyRequestsResult.data ?? []), ...agencyJobs, ...upcomingAgencyJobs, ...finishedTours, ...upcomingTours].flatMap((row) => row.agency_id ?? []))]
 
   // Each lookup stays separate so a failure in one never affects the
   // bookings list itself, but they all run at the same time.
@@ -208,6 +232,47 @@ export default async function TourGuideDashboardPage() {
     })),
   ].sort((a, b) => b.date.localeCompare(a.date))
 
+  // Every job the guide can mark paid or unpaid: the last 12 months and upcoming.
+  const paymentByJob = new Map((paymentsResult.data ?? []).map((row) => [row.booking_id ?? row.request_id ?? row.past_job_id ?? '', {
+    status: row.status, due_on: row.due_on, paid_on: row.paid_on, note: row.note,
+  }]))
+  const guests = (count: number) => `${count} ${count === 1 ? 'guest' : 'guests'}`
+  const paymentJobs: PaymentJob[] = [
+    ...[...finishedTours, ...upcomingTours].map((tour): PaymentJob => ({
+      kind: 'booking',
+      id: tour.id,
+      title: tour.title ?? packageTitleById.get(tour.package_id ?? '') ?? 'Tour package',
+      date: tour.booking_date,
+      payer: tour.agency_id ? agencyNameById.get(tour.agency_id) ?? 'Travel agency' : '',
+      detail: [guests(tour.num_pax), tour.booking_date > localToday && 'Upcoming', 'status' in tour && tour.status === 'confirmed' && tour.booking_date <= localToday && 'Not marked complete'].filter(Boolean).join(' · '),
+      amount: Number(tour.tg_payout_rmy),
+      sharedWithAgency: Boolean(tour.agency_id),
+      payment: paymentByJob.get(tour.id) ?? null,
+    })),
+    ...[...agencyJobs, ...upcomingAgencyJobs].map((job): PaymentJob => ({
+      kind: 'agency',
+      id: job.id,
+      title: job.package_id ? packageTitleById.get(job.package_id) ?? 'Agency job' : 'Agency job',
+      date: job.end_date,
+      payer: agencyNameById.get(job.agency_id) ?? 'Travel agency',
+      detail: [guests(job.guest_count), job.end_date >= localToday && (job.start_date > localToday ? 'Upcoming' : 'Under way')].filter(Boolean).join(' · '),
+      amount: Number(job.offered_rate_rmy ?? 0),
+      sharedWithAgency: true,
+      payment: paymentByJob.get(job.id) ?? null,
+    })),
+    ...pastJobs.filter((job) => job.job_date >= earningsSince).map((job): PaymentJob => ({
+      kind: 'logged',
+      id: job.id,
+      title: job.title,
+      date: job.job_date,
+      payer: job.client_name,
+      detail: job.guest_count ? guests(job.guest_count) : '',
+      amount: Number(job.earnings_rmy),
+      sharedWithAgency: false,
+      payment: paymentByJob.get(job.id) ?? null,
+    })),
+  ]
+
   return (
     <>
       <AppHeader />
@@ -228,6 +293,7 @@ export default async function TourGuideDashboardPage() {
         renewalRemindersOn={user.notificationPrefs.renewals}
         correctableJobs={correctableJobs}
         corrections={(correctionsResult.data ?? []).map((row) => ({ ...row, earnings_rmy: Number(row.earnings_rmy) }))}
+        paymentJobs={paymentJobs}
       />
     </>
   )

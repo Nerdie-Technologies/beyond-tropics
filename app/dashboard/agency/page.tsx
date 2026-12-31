@@ -7,6 +7,7 @@ import { AgencyDashboard, type GuestRequest, type GuideOption, type GuideRequest
 import { tourPhotoUrl } from '@/lib/tour-photos'
 import type { PackageItem } from './package-manager'
 import type { AgencyJobCorrection } from './job-corrections-panel'
+import type { AgencyUnpaidJob } from './guide-payments-panel'
 
 export default async function AgencyDashboardPage() {
   await connection()
@@ -14,7 +15,7 @@ export default async function AgencyDashboardPage() {
   if (!user) redirect('/auth/login?next=%2Fdashboard%2Fagency')
 
   const today = malaysiaToday()
-  const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult, guestBookingsResult, correctionsResult] = await Promise.all([
+  const [profile, { data: agency }, packagesResult, guidesResult, requestsResult, reviewsResult, guestBookingsResult, correctionsResult, unpaidResult] = await Promise.all([
     getViewerProfile(),
     supabase
       .from('agencies')
@@ -57,6 +58,13 @@ export default async function AgencyDashboardPage() {
       .gte('job_date', firstMonthStart(today))
       .order('created_at', { ascending: false })
       .limit(30),
+    supabase
+      .from('guide_job_payments')
+      .select('id, tour_guide_id, booking_id, request_id, job_title, job_date, amount_rmy, due_on, note')
+      .eq('agency_id', user.id)
+      .eq('status', 'unpaid')
+      .order('due_on', { ascending: true })
+      .limit(100),
   ])
   if (profile?.role !== 'agency') redirect('/onboarding')
   if (!agency) redirect('/onboarding/agency')
@@ -64,7 +72,9 @@ export default async function AgencyDashboardPage() {
   const guideIds = (guidesResult.data ?? []).map((guide) => guide.id)
   const correctionRows = correctionsResult.data ?? []
   const guestBookings = guestBookingsResult.data ?? []
-  const [{ data: guidePackages }, { data: freeGuides }, { data: correctionGuides }] = await Promise.all([
+  const unpaidRows = unpaidResult.data ?? []
+  const unpaidBookingIds = unpaidRows.flatMap((row) => row.booking_id ?? [])
+  const [{ data: guidePackages }, { data: freeGuides }, { data: correctionGuides }, { data: unpaidBookings }] = await Promise.all([
     supabase
       .from('tour_packages')
       .select('id, tg_id, title')
@@ -77,7 +87,8 @@ export default async function AgencyDashboardPage() {
     supabase
       .from('tour_guide_public_details')
       .select('id, full_name')
-      .in('id', [...new Set(correctionRows.map((row) => row.tour_guide_id))]),
+      .in('id', [...new Set([...correctionRows, ...unpaidRows].map((row) => row.tour_guide_id))]),
+    supabase.from('bookings').select('id, status').in('id', unpaidBookingIds),
   ])
 
   // Read on their own, so the package list still loads if the photos column is missing.
@@ -141,6 +152,22 @@ export default async function AgencyDashboardPage() {
     isAgencyJob: row.request_id !== null,
   }))
 
+  // Jobs since marked cancelled no longer count as owed.
+  const liveRequestIds = new Set((requestsResult.data ?? []).filter((request) => request.status === 'accepted').map((request) => request.id))
+  const liveBookingIds = new Set((unpaidBookings ?? []).filter((booking) => booking.status === 'confirmed' || booking.status === 'completed').map((booking) => booking.id))
+  const unpaidJobs: AgencyUnpaidJob[] = unpaidRows
+    .filter((row) => (row.request_id ? liveRequestIds.has(row.request_id) : liveBookingIds.has(row.booking_id ?? '')))
+    .map((row) => ({
+      id: row.id,
+      guideName: correctionGuideNames.get(row.tour_guide_id) ?? guideById.get(row.tour_guide_id) ?? 'Tour guide',
+      jobTitle: row.job_title || 'Job',
+      jobDate: row.job_date,
+      amount: Number(row.amount_rmy),
+      dueOn: row.due_on,
+      note: row.note,
+      isAgencyJob: row.request_id !== null,
+    }))
+
   const publishedPackages = packages.filter((pkg) => pkg.is_active).length
   const pendingRequests = requests.filter((request) => request.status === 'pending').length
 
@@ -162,6 +189,7 @@ export default async function AgencyDashboardPage() {
         publishedPackages={publishedPackages}
         pendingRequests={pendingRequests}
         corrections={corrections}
+        unpaidJobs={unpaidJobs}
       />
     </>
   )

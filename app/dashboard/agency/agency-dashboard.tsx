@@ -11,6 +11,7 @@ import { MetricCard } from '@/components/metric-card'
 import { Modal } from '@/components/modal'
 import { PackageCarousel } from '@/components/package-carousel'
 import { JobCorrectionsPanel, type AgencyJobCorrection } from './job-corrections-panel'
+import { GuidePaymentsPanel, type AgencyUnpaidJob } from './guide-payments-panel'
 
 export type GuideOption = {
   id: string
@@ -65,6 +66,7 @@ export function AgencyDashboard({
   publishedPackages,
   pendingRequests,
   corrections,
+  unpaidJobs,
 }: {
   agency: Agency
   packages: PackageItem[]
@@ -77,6 +79,7 @@ export function AgencyDashboard({
   publishedPackages: number
   pendingRequests: number
   corrections: AgencyJobCorrection[]
+  unpaidJobs: AgencyUnpaidJob[]
 }) {
   const [query, setQuery] = useState('')
   const [showAllGuides, setShowAllGuides] = useState(false)
@@ -119,6 +122,7 @@ export function AgencyDashboard({
           </section>
         </div>
 
+        <GuidePaymentsPanel jobs={unpaidJobs} today={today} />
         <JobCorrectionsPanel corrections={corrections} />
 
         <section id="reviews" aria-labelledby="agency-reviews-title" className="scroll-mt-24 mt-10 border-t border-line pt-8">
